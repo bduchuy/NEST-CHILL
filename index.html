@@ -39,8 +39,9 @@ h2{font-size:15px;margin:0;font-weight:700}
 .sync{display:none}
 .sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
 .sync.ok i{background:var(--done)}
-.head-tools{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;width:100%}
+.head-tools{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;width:100%}
 .data-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
+.toolbar-caption{margin-left:6px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
 .data-note{margin:6px 0 0!important;text-align:right;font-size:11.5px!important;color:var(--muted)}
 @media(max-width:600px){.head-tools{width:100%;align-items:center}.data-tools{justify-content:flex-end}.data-note{text-align:left}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
@@ -217,6 +218,7 @@ textarea{resize:vertical;min-height:52px}
             <button type="button" data-page="dashboard"><span>📊</span><span><b>Dashboard</b><small>Tổng quan hoạt động kinh doanh</small></span></button>
           </div>
         </div>
+        <span class="toolbar-caption">Đơn và tem Food App</span>
         <div class="data-tools" aria-label="Quản lý dữ liệu">
           <button class="btn small" id="btnExportJson" type="button">↓ Xuất JSON</button>
           <button class="btn small" id="btnImportJson" type="button">↑ Nhập JSON</button>
