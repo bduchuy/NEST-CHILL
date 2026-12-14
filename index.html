@@ -918,7 +918,7 @@ function saveImportedLines(records){
         return store.doc(record.id).set(data);
       }));
     }
-    return writes.then(function(){lines=lines.concat(records);render()});
+    return writes.then(function(){render()});
   }
   var updated=lines.concat(records);
   try{localStorage.setItem(LS,JSON.stringify(updated))}
@@ -956,7 +956,13 @@ function confirmImageImport(){
   if(!pendingImageImport)return;
   var result=pendingImageImport,order=result.order||{},timestamp=Date.now();
   var records=result.lines.map(function(line,index){
-    return Object.assign({},line,{id:newId(),createdAt:timestamp+index,status:'Mới',statusLocked:false});
+    var existing=lines.filter(function(l){return l.date===line.date&&l.code===line.code})[0];
+    return Object.assign({},line,{
+      id:newId(),
+      createdAt:timestamp+index,
+      status:existing&&existing.statusLocked?existing.status:'Mới',
+      statusLocked:!!(existing&&existing.statusLocked)
+    });
   });
   $('imageImportSave').disabled=true;
   saveImportedLines(records).then(function(){
