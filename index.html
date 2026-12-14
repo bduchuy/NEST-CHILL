@@ -183,6 +183,7 @@ textarea{resize:vertical;min-height:52px}
 .menu-admin-row .actions{margin:0}
 .menu-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}
 .menu-editor-heading h2{margin:0}
+.menu-editor .actions #menuReset{margin-left:auto}
 .menu-editor textarea,.options-editor textarea{min-height:86px}
 .options-editor{margin-top:14px}
 .options-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -317,7 +318,7 @@ textarea{resize:vertical;min-height:52px}
         <div class="field"><label for="mName">Tên món</label><input id="mName" type="text" placeholder="Ví dụ: Matcha latte"></div>
         <div class="field"><label for="mGroup">Nhóm món</label><input id="mGroup" type="text" list="menuGroups" placeholder="Ví dụ: Matcha"><datalist id="menuGroups"></datalist></div>
         <div class="field"><label for="mPrices">Size và giá (mỗi dòng một size, định dạng: size=giá)</label><textarea id="mPrices" rows="4" placeholder="500 ml=69000&#10;700 ml=88000"></textarea><span class="hint">Ví dụ: 500 ml=69000. Giá nhập bằng số, không cần dấu chấm.</span></div>
-        <div class="actions"><button class="btn primary" id="menuSave" type="button">Lưu món</button><button class="btn" id="menuReset" type="button">Làm mới</button><button class="btn danger" id="menuDelete" type="button" hidden>Xóa món</button></div>
+        <div class="actions"><button class="btn primary" id="menuSave" type="button">Lưu món</button><button class="btn danger" id="menuDelete" type="button" hidden>Xóa món</button><button class="btn" id="menuReset" type="button">Làm mới</button></div>
         <p class="hint" id="menuEditorHint">Thay đổi sẽ được lưu trên trình duyệt này và áp dụng ngay cho form nhập đơn.</p>
       </div>
     </div>
@@ -596,7 +597,7 @@ var view={date:todayStr(),app:'',status:'',q:''};
 var currentOrderPage=1,ordersPerPage=5;
 var sel=new Set();
 var deleteSel=new Set();
-var f={code:'',app:'',date:view.date,time:nowTime(),group:GROUPS[0]||'',item:(MENU.filter(function(m){return m.g===GROUPS[0]})[0]||{}).n||'',size:'500 ml',ice:'Đá chung',sweet:'Ngọt ít',qty:1,note:'',options:{}};
+var f={code:'',app:'',date:'',time:'',group:'',item:'',size:'',ice:'',sweet:'',qty:0,note:'',options:{}};
 var editing=null;
 
 /* ---------- Tính nhóm đơn ---------- */
@@ -769,18 +770,18 @@ function renderForm(){
   $('fApp').innerHTML=APPS.map(function(a){return '<button type="button" class="chip app" data-app="'+a.n+'" style="'+(f.app===a.n?'background:'+a.c:'')+'" aria-pressed="'+(f.app===a.n)+'">'+a.n+'</button>'}).join('');
   $('fGroup').innerHTML=GROUPS.map(function(g){return '<button type="button" class="chip" data-group="'+g+'" aria-pressed="'+(f.group===g)+'">'+g+'</button>'}).join('');
   var items=MENU.filter(function(m){return m.g===f.group});
-  if(f.group&&!items.some(function(m){return m.n===f.item}))f.item=items.length?items[0].n:'';
-  $('fItem').innerHTML=items.map(function(m){return '<option value="'+esc(m.n)+'"'+(m.n===f.item?' selected':'')+'>'+esc(menuDisplayName(m))+'</option>'}).join('');
+  if(f.item&&!items.some(function(m){return m.n===f.item}))f.item='';
+  $('fItem').innerHTML='<option value=""'+(f.item?'':' selected')+'>'+(f.group?'Chọn món':'Chọn nhóm thức uống trước')+'</option>'+items.map(function(m){return '<option value="'+esc(m.n)+'"'+(m.n===f.item?' selected':'')+'>'+esc(menuDisplayName(m))+'</option>'}).join('');
   var m=menuItem(f.item),sizes=m?Object.keys(m.p):[];
-  if(f.item&&sizes.indexOf(f.size)<0)f.size=sizes[0]||'';
+  if(f.size&&sizes.indexOf(f.size)<0)f.size='';
   $('fSize').innerHTML=sizes.map(function(s){return '<button type="button" class="chip size" data-size="'+esc(s)+'" aria-pressed="'+(f.size===s)+'">'+esc(s)+'<small>'+money(m.p[s])+'</small></button>'}).join('');
-  if(f.item&&ICE.indexOf(f.ice)<0)f.ice=ICE[0]||'';
+  if(f.ice&&ICE.indexOf(f.ice)<0)f.ice='';
   if(SWEET.indexOf(f.sweet)<0)f.sweet='';
-  $('fIce').innerHTML='<option value="">Không chọn</option>'+ICE.map(function(x){return '<option'+(x===f.ice?' selected':'')+'>'+x+'</option>'}).join('');
-  $('fSweet').innerHTML='<option value=""'+(f.sweet?'':' selected')+'>Không chọn</option>'+SWEET.map(function(x){return '<option'+(x===f.sweet?' selected':'')+'>'+x+'</option>'}).join('');
+  $('fIce').innerHTML='<option value=""'+(f.ice?'':' selected')+'>Chọn đá</option>'+ICE.map(function(x){return '<option'+(x===f.ice?' selected':'')+'>'+x+'</option>'}).join('');
+  $('fSweet').innerHTML='<option value=""'+(f.sweet?'':' selected')+'>Chọn độ ngọt</option>'+SWEET.map(function(x){return '<option'+(x===f.sweet?' selected':'')+'>'+x+'</option>'}).join('');
   $('noteChips').innerHTML=NOTES.map(function(n){return '<button type="button" class="chip" data-note="'+esc(n)+'">'+esc(n)+'</button>'}).join('');
   $('extraOptionsForm').innerHTML=EXTRA_OPTIONS.map(function(opt,i){var val=(f.options||{})[opt.name]||'';return '<div class="field"><label for="extraOpt'+i+'">'+esc(opt.name)+'</label><select id="extraOpt'+i+'" data-extra-option="'+esc(opt.name)+'"><option value="">Không chọn</option>'+opt.values.map(function(v){return '<option'+(v===val?' selected':'')+'>'+esc(v)+'</option>'}).join('')+'</select></div>'}).join('');
-  $('fCode').value=f.code;$('fDate').value=f.date;$('fTime').value=f.time;$('fNote').value=f.note;$('qVal').textContent=f.qty;
+  $('fCode').value=f.code;$('fDate').value=f.date;$('fTime').value=f.time;$('fNote').value=f.note;$('qVal').textContent=f.qty||'';
   $('formTitle').textContent=editing?'Sửa món':'Nhập món';
   $('btnAdd').textContent=editing?'Lưu thay đổi':'Thêm món';
   $('btnCancelEdit').hidden=!editing;
@@ -794,11 +795,12 @@ function updateNote(){
   n.hidden=false;n.className='note'+(f.app&&g.app!==f.app?' warn':'');
   n.textContent=(f.app&&g.app!==f.app?'Mã này đã có ở '+g.app+', khác app bạn chọn. ':'')+'Món này sẽ thêm vào đơn #'+g.stt+' ('+g.app+', '+g.time+').';
 }
-function resetItem(){f.group='';f.item='';f.size='';f.ice='';f.sweet='';f.qty=1;f.note='';f.options={};}
-function newOrder(){editing=null;f.code='';f.time=nowTime();f.date=view.date;f.qty=1;f.note='';$('fErr').textContent='';renderForm()}
+function resetItem(){f.group='';f.item='';f.size='';f.ice='';f.sweet='';f.qty=0;f.note='';f.options={};}
+function newOrder(){editing=null;f={code:'',app:'',date:'',time:'',group:'',item:'',size:'',ice:'',sweet:'',qty:0,note:'',options:{}};$('fErr').textContent='';renderForm()}
 function addOrSave(){
   var miss=[];
   if(!f.code.trim())miss.push('mã đơn');if(!f.app)miss.push('Food App');if(!f.date)miss.push('ngày');if(!f.time)miss.push('giờ');if(!f.item)miss.push('tên món');if(!f.size)miss.push('kích thước');
+  if(f.qty<1)miss.push('số lượng');
   if(miss.length){$('fErr').textContent='Còn thiếu: '+miss.join(', ')+'.';return}
   $('fErr').textContent='';
   var code=f.code.trim();
@@ -855,7 +857,7 @@ document.addEventListener('click',function(e){
   if(b.id==='btnClearSample'){var ids=lines.filter(function(l){return l.sample}).map(function(l){return l.id});sel.clear();Promise.all(ids.map(removeLine)).then(function(){toast('Đã xóa đơn mẫu')});return}
   if(b.id==='btnDeleteSelected'){requestDeleteOrders(new Set(deleteSel));return}
   if(b.dataset.app!==undefined&&b.closest('#fApp')){f.app=b.dataset.app;renderForm();return}
-  if(b.dataset.group&&b.closest('#fGroup')){f.group=b.dataset.group;var it=MENU.filter(function(m){return m.g===f.group})[0];f.item=it.n;renderForm();return}
+  if(b.dataset.group&&b.closest('#fGroup')){f.group=b.dataset.group;f.item='';f.size='';f.ice='';f.sweet='';f.options={};renderForm();return}
   if(b.dataset.size&&b.closest('#fSize')){f.size=b.dataset.size;renderForm();return}
   if(b.dataset.note&&b.closest('#noteChips')){f.note=f.note?f.note+', '+b.dataset.note:b.dataset.note;$('fNote').value=f.note;return}
   if(b.dataset.st!==undefined&&b.closest('#stats')){view.status=view.status===b.dataset.st?'':b.dataset.st;render();return}
@@ -891,22 +893,22 @@ $('fCode').addEventListener('change',function(){
 });
 $('fDate').addEventListener('change',function(e){f.date=e.target.value;updateNote()});
 $('fTime').addEventListener('change',function(e){f.time=e.target.value});
-$('fItem').addEventListener('change',function(e){f.item=e.target.value;renderForm()});
+$('fItem').addEventListener('change',function(e){f.item=e.target.value;f.size='';f.ice='';f.sweet='';f.options={};renderForm()});
 $('fIce').addEventListener('change',function(e){f.ice=e.target.value});
 $('fSweet').addEventListener('change',function(e){f.sweet=e.target.value});
 $('fNote').addEventListener('input',function(e){f.note=e.target.value});
 document.addEventListener('change',function(e){var n=e.target.dataset&&e.target.dataset.extraOption;if(n){f.options=f.options||{};f.options[n]=e.target.value}});
-$('qMinus').onclick=function(){f.qty=Math.max(1,f.qty-1);$('qVal').textContent=f.qty};
-$('qPlus').onclick=function(){f.qty=Math.min(50,f.qty+1);$('qVal').textContent=f.qty};
+$('qMinus').onclick=function(){f.qty=Math.max(0,f.qty-1);$('qVal').textContent=f.qty||''};
+$('qPlus').onclick=function(){f.qty=Math.min(50,f.qty+1);$('qVal').textContent=f.qty||''};
 $('btnAdd').onclick=addOrSave;
-$('btnResetItem').onclick=function(){if(editing){editing=null;f.code='';f.app='';f.date=view.date;f.time=nowTime()}resetItem();$('fErr').textContent='';renderForm();toast('Đã làm mới các tùy chọn món')};
+$('btnResetItem').onclick=function(){if(editing){editing=null;f.code='';f.app='';f.date='';f.time=''}resetItem();$('fErr').textContent='';renderForm();toast('Đã làm mới các tùy chọn món')};
 $('btnNewOrder').onclick=newOrder;
 $('btnCancelEdit').onclick=function(){editing=null;resetItem();renderForm()};
 $('fCode').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addOrSave()}});
-$('vDate').addEventListener('change',function(e){if(e.target.value){view.date=e.target.value;f.date=view.date;sel.clear();render();renderForm()}});
-$('dPrev').onclick=function(){view.date=addDays(view.date,-1);f.date=view.date;sel.clear();render();renderForm()};
-$('dNext').onclick=function(){view.date=addDays(view.date,1);f.date=view.date;sel.clear();render();renderForm()};
-$('dToday').onclick=function(){view.date=todayStr();f.date=view.date;sel.clear();render();renderForm()};
+$('vDate').addEventListener('change',function(e){if(e.target.value){view.date=e.target.value;sel.clear();render();renderForm()}});
+$('dPrev').onclick=function(){view.date=addDays(view.date,-1);sel.clear();render();renderForm()};
+$('dNext').onclick=function(){view.date=addDays(view.date,1);sel.clear();render();renderForm()};
+$('dToday').onclick=function(){view.date=todayStr();sel.clear();render();renderForm()};
 $('vSearch').addEventListener('input',function(e){view.q=e.target.value;currentOrderPage=1;render()});
 $('orderSort').addEventListener('change',function(){currentOrderPage=1;render()});
 $('btnSelNone').onclick=function(){sel.clear();render()};
