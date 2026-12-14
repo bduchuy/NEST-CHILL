@@ -93,6 +93,10 @@ textarea{resize:vertical;min-height:52px}
 .order.sel{box-shadow:0 0 0 2px var(--accent)}
 .order.cancelled{opacity:.62}
 .order .head{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.order-pick{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:12px;white-space:nowrap}
+.order-pick input{margin:0;accent-color:var(--danger)}
+.order-bulk-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-4px 0 10px}
+.order-bulk-actions span{color:var(--muted);font-size:12px}
 .stt{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
 .code{font-weight:700;overflow-wrap:anywhere}
 .appname{font-weight:700;font-size:13px}
@@ -140,18 +144,18 @@ textarea{resize:vertical;min-height:52px}
 .seg button.on-rep[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:no-preference){.order{transition:box-shadow .15s}}
-.cancel-dialog{width:min(420px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.24)}
-.cancel-dialog::backdrop{background:rgba(10,18,13,.48);backdrop-filter:blur(2px)}
-.cancel-dialog .dlg-body{padding:22px}
-.cancel-dialog .dlg-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cancel-bg);color:var(--cancel);font-size:23px;font-weight:800;margin-bottom:14px}
-.cancel-dialog h2{font-size:17px;margin:0 0 7px}
-.cancel-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
-.cancel-dialog .order-ref{display:block;margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-weight:700;color:var(--ink)}
-.cancel-dialog .dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
-.cancel-dialog .dlg-actions button{min-height:38px;padding:8px 14px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
-.cancel-dialog .dlg-back{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.cancel-dialog .dlg-confirm{border:1px solid var(--cancel);background:var(--cancel);color:#fff}
-@media(max-width:480px){.cancel-dialog .dlg-body{padding:18px}.cancel-dialog .dlg-actions button{flex:1}}
+.confirm-dialog{width:min(420px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.24)}
+.confirm-dialog::backdrop{background:rgba(10,18,13,.48);backdrop-filter:blur(2px)}
+.confirm-dialog .dlg-body{padding:22px}
+.confirm-dialog .dlg-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cancel-bg);color:var(--cancel);font-size:23px;font-weight:800;margin-bottom:14px}
+.confirm-dialog h2{font-size:17px;margin:0 0 7px}
+.confirm-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.confirm-dialog .order-ref{display:block;margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-weight:700;color:var(--ink)}
+.confirm-dialog .dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.confirm-dialog .dlg-actions button{min-height:38px;padding:8px 14px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.confirm-dialog .dlg-back{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.confirm-dialog .dlg-confirm{border:1px solid var(--cancel);background:var(--cancel);color:#fff}
+@media(max-width:480px){.confirm-dialog .dlg-body{padding:18px}.confirm-dialog .dlg-actions button{flex:1}}
 </style>
 
 <div class="wrap">
@@ -208,6 +212,7 @@ textarea{resize:vertical;min-height:52px}
         <div class="chips" id="vApp" role="group" aria-label="Lọc theo Food App"></div>
       </div>
       <div class="tools" style="margin-top:-2px"><span class="lab">Trạng thái</span><div class="chips" id="vStatus" role="group" aria-label="Lọc theo trạng thái"></div></div>
+      <div class="order-bulk-actions"><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger" id="btnDeleteSelected" type="button" disabled>Xóa đơn đã chọn</button></div>
       <div class="list" id="list"></div>
     </main>
   </div>
@@ -244,15 +249,15 @@ textarea{resize:vertical;min-height:52px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<dialog class="cancel-dialog" id="cancelDialog" aria-labelledby="cancelDialogTitle" aria-describedby="cancelDialogDesc">
+<dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogDesc">
   <div class="dlg-body">
     <div class="dlg-icon" aria-hidden="true">!</div>
-    <h2 id="cancelDialogTitle">Xác nhận hủy đơn?</h2>
-    <p id="cancelDialogDesc">Bạn có chắc chắn muốn hủy đơn hàng này không? Sau khi hủy, đơn sẽ được đánh dấu là đã hủy, làm mờ và khóa các thao tác chỉnh sửa.</p>
-    <span class="order-ref" id="cancelOrderRef"></span>
+    <h2 id="confirmDialogTitle"></h2>
+    <p id="confirmDialogDesc"></p>
+    <span class="order-ref" id="confirmDialogRef"></span>
     <div class="dlg-actions">
-      <button class="dlg-back" id="cancelDialogBack" type="button">Không, giữ đơn</button>
-      <button class="dlg-confirm" id="cancelDialogConfirm" type="button">Xác nhận hủy</button>
+      <button class="dlg-back" id="confirmDialogBack" type="button">Quay lại</button>
+      <button class="dlg-confirm" id="confirmDialogConfirm" type="button">Xác nhận</button>
     </div>
   </div>
 </dialog>
@@ -298,26 +303,29 @@ var appColor=function(n){var a=APPS.filter(function(x){return x.n===n})[0];retur
 var statusMeta=function(k){return STATUS.filter(function(s){return s.k===k})[0]||STATUS[0]};
 var toastTimer;
 function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},2600)}
-var pendingCancelKey=null;
-function openCancelDialog(key,stt,code){
-  pendingCancelKey=key;
-  $('cancelOrderRef').textContent='Đơn #'+stt+' · Mã đơn '+code;
-  $('cancelDialog').showModal();
+var pendingConfirmAction=null;
+function openConfirmDialog(title,description,reference,confirmLabel,action){
+  pendingConfirmAction=action;
+  $('confirmDialogTitle').textContent=title;
+  $('confirmDialogDesc').textContent=description;
+  $('confirmDialogRef').textContent=reference;
+  $('confirmDialogConfirm').textContent=confirmLabel;
+  $('confirmDialog').showModal();
 }
-function closeCancelDialog(){
-  $('cancelDialog').close();
-  pendingCancelKey=null;
+function closeConfirmDialog(){
+  $('confirmDialog').close();
+  pendingConfirmAction=null;
 }
-$('cancelDialogBack').addEventListener('click',closeCancelDialog);
-$('cancelDialog').addEventListener('click',function(e){
-  if(e.target===$('cancelDialog'))closeCancelDialog();
+$('confirmDialogBack').addEventListener('click',closeConfirmDialog);
+$('confirmDialog').addEventListener('click',function(e){
+  if(e.target===$('confirmDialog'))closeConfirmDialog();
 });
-$('cancelDialog').addEventListener('close',function(){pendingCancelKey=null});
-$('cancelDialogConfirm').addEventListener('click',function(){
-  if(!pendingCancelKey)return;
-  var key=pendingCancelKey;
-  closeCancelDialog();
-  setStatus(new Set([key]),'Hủy').then(function(){toast('Đã hủy đơn hàng')});
+$('confirmDialog').addEventListener('close',function(){pendingConfirmAction=null});
+$('confirmDialogConfirm').addEventListener('click',function(){
+  if(!pendingConfirmAction)return;
+  var action=pendingConfirmAction;
+  closeConfirmDialog();
+  action();
 });
 
 /* ---------- Tải file: trong Claude dùng downloads, mở bằng trình duyệt thì tải trực tiếp ---------- */
@@ -370,7 +378,7 @@ function importJsonFile(file){
       try{
         downloadJson(old,'don-va-tem-truoc-khi-nhap-'+todayStr()+'.json');
         localStorage.setItem(LS,JSON.stringify(data));
-        lines=data;sel.clear();editing=null;render();toast('Đã nhập '+data.length+' dòng đơn hàng');
+        lines=data;sel.clear();deleteSel.clear();editing=null;render();toast('Đã nhập '+data.length+' dòng đơn hàng');
       }catch(err){
         try{localStorage.setItem(LS,JSON.stringify(old))}catch(ignore){}
         lines=old;render();throw new Error('Không ghi được dữ liệu vào trình duyệt. Có thể bộ nhớ đã đầy.');
@@ -393,6 +401,30 @@ function removeLine(id){
   lines=lines.filter(function(x){return x.id!==id});render();
   if(mode==='db')return store.doc(id).delete().catch(function(){toast('Chưa xóa được, thử lại sau')});
   lsSave();return Promise.resolve();
+}
+function deleteOrders(keys){
+  var ids=lines.filter(function(l){return keys.has(l.date+'|'+l.code)}).map(function(l){return l.id});
+  if(!ids.length){toast('Không tìm thấy đơn cần xóa');return Promise.resolve()}
+  function finish(){
+    lines=lines.filter(function(l){return !keys.has(l.date+'|'+l.code)});
+    keys.forEach(function(k){sel.delete(k);deleteSel.delete(k)});
+    render();
+    toast('Đã xóa '+keys.size+' đơn hàng');
+  }
+  if(mode==='db')return Promise.all(ids.map(function(id){return store.doc(id).delete()})).then(finish,function(){toast('Chưa xóa được toàn bộ đơn, vui lòng thử lại')});
+  finish();lsSave();return Promise.resolve();
+}
+function requestDeleteOrders(keys){
+  var orders=groupsOf(view.date).filter(function(g){return keys.has(g.key)});
+  if(!orders.length){toast('Không tìm thấy đơn cần xóa');return}
+  var count=orders.length,reference=count===1?'Đơn #'+orders[0].stt+' · Mã đơn '+orders[0].code:count+' đơn được chọn';
+  openConfirmDialog(
+    count===1?'Xóa đơn hàng?':'Xóa các đơn hàng?',
+    'Thao tác này sẽ xóa vĩnh viễn '+(count===1?'toàn bộ món trong đơn này.':'toàn bộ món trong '+count+' đơn đã chọn.')+' Không thể hoàn tác.',
+    reference,
+    count===1?'Xóa đơn':'Xóa '+count+' đơn',
+    function(){deleteOrders(new Set(orders.map(function(g){return g.key})))}
+  );
 }
 function setStatus(keys,status){
   var ps=[];
@@ -419,6 +451,7 @@ function initData(){
 /* ---------- Trạng thái giao diện ---------- */
 var view={date:todayStr(),app:'',status:'',q:''};
 var sel=new Set();
+var deleteSel=new Set();
 var f={code:'',app:'',date:view.date,time:nowTime(),group:'Cà phê',item:'Cà phê đen',size:'500 ml',ice:'Đá chung',sweet:'Ngọt ít',qty:1,note:''};
 var editing=null;
 
@@ -543,11 +576,12 @@ function renderList(gs){
         '<div class="acts"><button class="btn small" data-edit="'+l.id+'" type="button"'+(g.status==='Hủy'?' disabled':'')+'>Sửa</button><button class="btn small danger" data-del="'+l.id+'" type="button"'+(g.status==='Hủy'?' disabled':'')+'>Xóa</button></div></li>';
     }).join('');
     return '<article class="order'+(sel.has(g.key)?' sel':'')+(g.status==='Hủy'?' cancelled':'')+'" style="border-left-color:'+appColor(g.app)+'" data-key="'+esc(g.key)+'">'+
-      '<div class="head"><span class="stt">#'+g.stt+'</span><span class="code">'+esc(g.code)+'</span><span class="appname" style="color:'+appColor(g.app)+'">'+esc(g.app)+'</span><span class="time">'+esc(g.time)+'</span>'+
+      '<div class="head"><label class="order-pick"><input type="checkbox" data-delete-select '+(deleteSel.has(g.key)?'checked ':'')+'aria-label="Chọn đơn #'+g.stt+' '+esc(g.code)+' để xóa"><span>Chọn xóa</span></label><span class="stt">#'+g.stt+'</span><span class="code">'+esc(g.code)+'</span><span class="appname" style="color:'+appColor(g.app)+'">'+esc(g.app)+'</span><span class="time">'+esc(g.time)+'</span>'+
       (g.mixed?'<span class="pill warn">Trùng mã khác app</span>':'')+'<span class="spacer"></span><span class="pill '+sm.c+'">'+sm.lab+'</span></div>'+
       '<ul class="lines">'+ls+'</ul>'+
       '<div class="foot"><div class="seg" role="group" aria-label="Trạng thái đơn '+esc(g.code)+'">'+STATUS.map(function(s){return '<button type="button" class="s-'+s.c+'" data-set="'+s.k+'" aria-pressed="'+(g.status===s.k)+'"'+(g.status==='Hủy'?' disabled':'')+'>'+s.lab+'</button>'}).join('')+'</div>'+
       '<button class="btn small" data-add="'+esc(g.code)+'" type="button"'+(g.status==='Hủy'?' disabled':'')+'>Thêm món</button>'+
+      '<button class="btn small danger" data-delete-order type="button">Xóa đơn</button>'+
       '<span class="spacer"></span>'+(g.qty?'<button class="btn small'+(sel.has(g.key)?' primary':'')+'" data-sel="1" type="button">'+(sel.has(g.key)?'Đang xem ':'Xem ')+'tem '+(g.t1===g.t2?g.t1:g.t1+'–'+g.t2)+'</button>':'')+
       '<b style="font-variant-numeric:tabular-nums">'+money(g.total)+'</b></div></article>';
   }).join('');
@@ -570,6 +604,9 @@ var lastTems=[];
 function render(){
   var gs=groupsOf(view.date);
   sel.forEach(function(k){if(!gs.some(function(g){return g.key===k}))sel.delete(k)});
+  deleteSel.forEach(function(k){if(!gs.some(function(g){return g.key===k}))deleteSel.delete(k)});
+  $('deleteSelectionInfo').textContent=deleteSel.size+' đơn được chọn';
+  $('btnDeleteSelected').disabled=!deleteSel.size;
   renderStats(gs);renderList(gs);renderTems(gs);
   if(ready&&lines.some(function(l){return l.sample}))$('list').insertAdjacentHTML('beforeend','<div class="hint" style="text-align:center;padding:6px"><button class="btn small danger" id="btnClearSample" type="button">Xóa tất cả đơn mẫu</button></div>');
   lastTems=[];gs.filter(function(g){return sel.has(g.key)}).forEach(function(g){lastTems=lastTems.concat(temsOf(g))});
@@ -647,6 +684,13 @@ $('btnImportJson').addEventListener('click',function(){
 $('jsonFileInput').addEventListener('change',function(e){
   var file=e.target.files&&e.target.files[0];importJsonFile(file);e.target.value='';
 });
+document.addEventListener('change',function(e){
+  var input=e.target.closest('input[data-delete-select]');
+  if(!input)return;
+  var card=input.closest('.order');if(!card)return;
+  if(input.checked)deleteSel.add(card.dataset.key);else deleteSel.delete(card.dataset.key);
+  render();
+});
 document.addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
   if(b.dataset.png!==undefined&&b.closest('#temgrid')){
@@ -655,6 +699,7 @@ document.addEventListener('click',function(e){
     return;
   }
   if(b.id==='btnClearSample'){var ids=lines.filter(function(l){return l.sample}).map(function(l){return l.id});sel.clear();Promise.all(ids.map(removeLine)).then(function(){toast('Đã xóa đơn mẫu')});return}
+  if(b.id==='btnDeleteSelected'){requestDeleteOrders(new Set(deleteSel));return}
   if(b.dataset.app!==undefined&&b.closest('#fApp')){f.app=b.dataset.app;renderForm();return}
   if(b.dataset.group&&b.closest('#fGroup')){f.group=b.dataset.group;var it=MENU.filter(function(m){return m.g===f.group})[0];f.item=it.n;renderForm();return}
   if(b.dataset.size&&b.closest('#fSize')){f.size=b.dataset.size;renderForm();return}
@@ -667,9 +712,13 @@ document.addEventListener('click',function(e){
   if(card){
     var key=card.dataset.key,g=groupsOf(view.date).filter(function(x){return x.key===key})[0];
     if(b.dataset.set){
-      if(b.dataset.set==='Hủy'&&g.status!=='Hủy'){openCancelDialog(key,g.stt,g.code);return}
+      if(b.dataset.set==='Hủy'&&g.status!=='Hủy'){
+        openConfirmDialog('Xác nhận hủy đơn?','Bạn có chắc chắn muốn hủy đơn hàng này không? Sau khi hủy, đơn sẽ được đánh dấu là đã hủy, làm mờ và khóa các thao tác chỉnh sửa.','Đơn #'+g.stt+' · Mã đơn '+g.code,'Xác nhận hủy',function(){setStatus(new Set([key]),'Hủy').then(function(){toast('Đã hủy đơn hàng')})});
+        return;
+      }
       setStatus(new Set([key]),b.dataset.set);return;
     }
+    if(b.dataset.deleteOrder!==undefined){requestDeleteOrders(new Set([key]));return}
     if(b.dataset.sel){if(sel.has(key))sel.delete(key);else{sel.clear();sel.add(key)}render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}
     if(b.dataset.add&&g){f.code=g.code;f.app=g.app;f.time=g.time;f.date=g.date;editing=null;resetItem();renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'});$('fItem').focus();return}
     if(b.dataset.edit){var l=lines.filter(function(x){return x.id===b.dataset.edit})[0];if(l){editing=l.id;f={code:l.code,app:l.app,date:l.date,time:l.time,group:l.group||menuItem(l.item).g,item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,qty:l.qty||1,note:l.note||''};renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'})}return}
