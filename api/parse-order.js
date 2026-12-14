@@ -4,7 +4,7 @@
  * POST /api/parse-order
  *
  * Đọc ảnh chụp màn hình đơn Food App (GrabFood, ShopeeFood, beFood, Xanh SM)
- * bằng Vision AI (Claude) và trả về JSON đúng cấu trúc "line" mà index.html đang dùng.
+ * bằng Gemini Vision và trả về JSON đúng cấu trúc "line" mà index.html đang dùng.
  *
  * Body (JSON):
  *   image        string   Ảnh dạng data URL ("data:image/jpeg;base64,...") hoặc base64 thuần
@@ -15,14 +15,13 @@
  *   extraOptions array    (tùy chọn) [{name:"Topping", values:["Trân châu","Thạch"]}]
  *
  * Biến môi trường:
- *   ANTHROPIC_API_KEY  (bắt buộc)
- *   ANTHROPIC_MODEL    (tùy chọn, mặc định claude-sonnet-5-5)
+ *   GEMINI_API_KEY     (bắt buộc)
+ *   GEMINI_MODEL       (tùy chọn, mặc định gemini-2.5-flash)
  *   ALLOWED_ORIGINS    (tùy chọn) Danh sách origin được phép, ngăn cách bằng dấu phẩy
  */
 
-const ANTHROPIC_URL = 'https://api.anthropic.com/v1/messages';
-const ANTHROPIC_VERSION = '2023-06-01';
-const DEFAULT_MODEL = 'claude-sonnet-5-5';
+const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
+const DEFAULT_MODEL = 'gemini-2.5-flash';
 const TIMEOUT_MS = 25000;
 const MAX_IMAGES = 4;
 // Vercel giới hạn body 4.5 MB; base64 là chuỗi nên đếm theo số ký tự.
@@ -142,57 +141,53 @@ function parseImage(input) {
 }
 
 /* ---------- Prompt và schema ---------- */
-function buildTool() {
+function buildResponseSchema() {
   return {
-    name: 'submit_order',
-    description: 'Gửi kết quả đọc đơn hàng từ ảnh chụp màn hình.',
-    input_schema: {
-      type: 'object',
-      properties: {
-        is_order_screenshot: {
-          type: 'boolean',
-          description: 'false nếu ảnh không phải màn hình/đơn hàng của một Food App.',
-        },
-        app: { type: 'string', enum: APPS, description: 'Food App của đơn. Dùng "Khác" nếu không chắc.' },
-        order_code: { type: 'string', description: 'Mã đơn đúng như hiển thị. Chuỗi rỗng nếu không thấy.' },
-        date: { type: 'string', description: 'Ngày đặt, định dạng YYYY-MM-DD. Chuỗi rỗng nếu không thấy.' },
-        time: { type: 'string', description: 'Giờ đặt 24h, định dạng HH:MM. Chuỗi rỗng nếu không thấy.' },
-        order_note: { type: 'string', description: 'Ghi chú chung của cả đơn (nếu có).' },
-        total: { type: 'number', description: 'Tổng tiền đơn (VND) như hiển thị, 0 nếu không thấy.' },
-        confidence: { type: 'string', enum: ['high', 'medium', 'low'] },
+    type: 'OBJECT',
+    properties: {
+      is_order_screenshot: {
+        type: 'BOOLEAN',
+        description: 'false nếu ảnh không phải màn hình/đơn hàng của một Food App.',
+      },
+      app: { type: 'STRING', enum: APPS, description: 'Food App của đơn. Dùng "Khác" nếu không chắc.' },
+      order_code: { type: 'STRING', description: 'Mã đơn đúng như hiển thị. Chuỗi rỗng nếu không thấy.' },
+      date: { type: 'STRING', description: 'Ngày đặt, định dạng YYYY-MM-DD. Chuỗi rỗng nếu không thấy.' },
+      time: { type: 'STRING', description: 'Giờ đặt 24h, định dạng HH:MM. Chuỗi rỗng nếu không thấy.' },
+      order_note: { type: 'STRING', description: 'Ghi chú chung của cả đơn (nếu có).' },
+      total: { type: 'NUMBER', description: 'Tổng tiền đơn (VND) như hiển thị, 0 nếu không thấy.' },
+      confidence: { type: 'STRING', enum: ['high', 'medium', 'low'] },
+      items: {
+        type: 'ARRAY',
+        description: 'Mỗi dòng đồ uống khác nhau là một phần tử.',
         items: {
-          type: 'array',
-          description: 'Mỗi dòng đồ uống khác nhau là một phần tử.',
-          items: {
-            type: 'object',
-            properties: {
-              name: { type: 'string', description: 'Tên món (tên trong menu nếu khớp, ngược lại giữ nguyên tên in trên ảnh).' },
-              size: { type: 'string', description: 'Ví dụ "500 ml" hoặc "700 ml". Rỗng nếu không thấy.' },
-              ice: { type: 'string', description: 'Chỉ dùng giá trị trong danh sách cho phép, nếu không khớp thì để rỗng.' },
-              sweet: { type: 'string', description: 'Chỉ dùng giá trị trong danh sách cho phép, nếu không khớp thì để rỗng.' },
-              qty: { type: 'integer', minimum: 1, description: 'Số lượng của dòng này.' },
-              note: { type: 'string', description: 'Ghi chú của khách cho riêng món này, giữ nguyên lời khách.' },
-              options: {
-                type: 'array',
-                description: 'Tùy chọn thêm như Topping.',
-                items: {
-                  type: 'object',
-                  properties: { name: { type: 'string' }, value: { type: 'string' } },
-                  required: ['name', 'value'],
-                },
+          type: 'OBJECT',
+          properties: {
+            name: { type: 'STRING', description: 'Tên món trong menu nếu khớp, ngược lại giữ nguyên tên in trên ảnh.' },
+            size: { type: 'STRING', description: 'Ví dụ "500 ml" hoặc "700 ml". Rỗng nếu không thấy.' },
+            ice: { type: 'STRING', description: 'Chỉ dùng giá trị trong danh sách cho phép, nếu không khớp thì để rỗng.' },
+            sweet: { type: 'STRING', description: 'Chỉ dùng giá trị trong danh sách cho phép, nếu không khớp thì để rỗng.' },
+            qty: { type: 'INTEGER', description: 'Số lượng của dòng này, tối thiểu là 1.' },
+            note: { type: 'STRING', description: 'Ghi chú của khách cho riêng món này, giữ nguyên lời khách.' },
+            options: {
+              type: 'ARRAY',
+              description: 'Tùy chọn thêm như Topping.',
+              items: {
+                type: 'OBJECT',
+                properties: { name: { type: 'STRING' }, value: { type: 'STRING' } },
+                required: ['name', 'value'],
               },
             },
-            required: ['name', 'qty'],
           },
+          required: ['name', 'qty'],
         },
       },
-      required: ['is_order_screenshot', 'app', 'order_code', 'items'],
     },
+    required: ['is_order_screenshot', 'app', 'order_code', 'items'],
   };
 }
 
 const SYSTEM_PROMPT = [
-  'Bạn đọc ảnh chụp màn hình đơn hàng trên các Food App (GrabFood, ShopeeFood, beFood, Xanh SM) cho một quán nước yến, cà phê, matcha, trà ở Việt Nam, rồi trả kết quả bằng cách gọi công cụ submit_order.',
+  'Bạn đọc ảnh chụp màn hình đơn hàng trên các Food App (GrabFood, ShopeeFood, beFood, Xanh SM) cho một quán nước yến, cà phê, matcha, trà ở Việt Nam, rồi trả kết quả dưới dạng JSON theo schema được cung cấp.',
   '',
   'Quy tắc:',
   '- Chỉ đọc những gì nhìn thấy. Không bịa mã đơn, món, số lượng, ngày giờ. Trường không thấy thì để chuỗi rỗng.',
@@ -223,7 +218,7 @@ function buildUserText({ menu, ice, sweet, extraOptions, today }) {
     `Giá trị độ ngọt cho phép: ${sweet.join(' | ')}`,
     `Tùy chọn thêm cho phép: ${extra}`,
     '',
-    'Hãy đọc đơn hàng trong ảnh và gọi submit_order.',
+    'Hãy đọc đơn hàng trong ảnh và trả về JSON theo schema.',
   ].join('\n');
 }
 
@@ -413,8 +408,8 @@ module.exports = async function handler(req, res) {
     return fail(res, 405, 'method_not_allowed', 'Chỉ hỗ trợ POST.');
   }
 
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) return fail(res, 500, 'server_not_configured', 'Server chưa cấu hình ANTHROPIC_API_KEY.');
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return fail(res, 500, 'server_not_configured', 'Server chưa cấu hình GEMINI_API_KEY.');
 
   let body = req.body;
   if (typeof body === 'string') {
@@ -451,38 +446,37 @@ module.exports = async function handler(req, res) {
     extraOptions: sanitizeExtraOptions(body.extraOptions),
   };
 
-  const model = process.env.ANTHROPIC_MODEL || DEFAULT_MODEL;
-  const content = images.map((img) => ({
-    type: 'image',
-    source: { type: 'base64', media_type: img.mediaType, data: img.data },
+  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  const parts = images.map((img) => ({
+    inlineData: { mimeType: img.mediaType, data: img.data },
   }));
-  content.push({ type: 'text', text: buildUserText({ ...cfg, today: vnNow().date }) });
+  parts.push({ text: buildUserText({ ...cfg, today: vnNow().date }) });
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   let upstream;
   try {
-    upstream = await fetch(ANTHROPIC_URL, {
+    upstream = await fetch(`${GEMINI_URL}/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
       signal: controller.signal,
       headers: {
         'content-type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': ANTHROPIC_VERSION,
+        'x-goog-api-key': apiKey,
       },
       body: JSON.stringify({
-        model,
-        max_tokens: 2000,
-        temperature: 0,
-        system: SYSTEM_PROMPT,
-        tools: [buildTool()],
-        tool_choice: { type: 'tool', name: 'submit_order' },
-        messages: [{ role: 'user', content }],
+        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        contents: [{ role: 'user', parts }],
+        generationConfig: {
+          temperature: 0,
+          maxOutputTokens: 2000,
+          responseMimeType: 'application/json',
+          responseSchema: buildResponseSchema(),
+        },
       }),
     });
   } catch (err) {
     if (err && err.name === 'AbortError') return fail(res, 504, 'upstream_timeout', 'Vision AI phản hồi quá lâu, vui lòng thử lại.');
-    console.error('parse-order: lỗi mạng khi gọi Anthropic', err);
+    console.error('parse-order: lỗi mạng khi gọi Gemini', err);
     return fail(res, 502, 'upstream_unreachable', 'Không kết nối được tới Vision AI.');
   } finally {
     clearTimeout(timer);
@@ -490,8 +484,10 @@ module.exports = async function handler(req, res) {
 
   if (!upstream.ok) {
     const detail = await upstream.text().catch(() => '');
-    console.error(`parse-order: Anthropic trả HTTP ${upstream.status}`, detail.slice(0, 500));
-    if (upstream.status === 429) return fail(res, 429, 'rate_limited', 'Vision AI đang quá tải, thử lại sau ít giây.');
+    console.error(`parse-order: Gemini trả HTTP ${upstream.status}`, detail.slice(0, 500));
+    if (upstream.status === 429 || upstream.status === 503) {
+      return fail(res, 429, 'rate_limited', 'Gemini đang quá tải hoặc đã chạm giới hạn miễn phí, thử lại sau.');
+    }
     return fail(res, 502, 'upstream_error', `Vision AI báo lỗi (HTTP ${upstream.status}).`);
   }
 
@@ -501,20 +497,34 @@ module.exports = async function handler(req, res) {
   } catch (e) {
     return fail(res, 502, 'bad_model_output', 'Vision AI trả về dữ liệu không đọc được.');
   }
-  const block = Array.isArray(data.content) ? data.content.find((b) => b.type === 'tool_use' && b.name === 'submit_order') : null;
-  if (!block || !block.input || typeof block.input !== 'object') {
+  const candidate = Array.isArray(data.candidates) ? data.candidates[0] : null;
+  const text = candidate && candidate.content && Array.isArray(candidate.content.parts)
+    ? candidate.content.parts.map((part) => part.text || '').join('').trim()
+    : '';
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    return fail(res, 502, 'bad_model_output', 'Vision AI không trả về kết quả đúng cấu trúc.');
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return fail(res, 502, 'bad_model_output', 'Vision AI không trả về kết quả đúng cấu trúc.');
   }
 
-  if (block.input.is_order_screenshot === false) {
+  if (parsed.is_order_screenshot === false) {
     return fail(res, 422, 'not_an_order', 'Ảnh này không giống màn hình đơn hàng Food App.');
   }
 
-  const result = normalize(block.input, cfg);
+  const result = normalize(parsed, cfg);
   return res.status(200).json({
     ok: true,
     ...result,
-    model: data.model || model,
-    usage: data.usage ? { input_tokens: data.usage.input_tokens, output_tokens: data.usage.output_tokens } : undefined,
+    model: data.modelVersion || model,
+    usage: data.usageMetadata
+      ? {
+          input_tokens: data.usageMetadata.promptTokenCount,
+          output_tokens: data.usageMetadata.candidatesTokenCount,
+        }
+      : undefined,
   });
 };

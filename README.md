@@ -3,13 +3,16 @@ Manage orders on Food Apps
 
 ## API đọc ảnh đơn bằng Vision AI
 
-`POST /api/parse-order` là một Vercel Function đọc ảnh chụp màn hình đơn GrabFood, ShopeeFood, beFood, Xanh SM bằng Claude (Vision) và trả về JSON đúng cấu trúc dòng đơn mà `index.html` đang lưu.
+`POST /api/parse-order` là một Vercel Function đọc ảnh chụp màn hình đơn GrabFood, ShopeeFood, beFood, Xanh SM bằng Gemini Vision qua Google AI Studio và trả về JSON đúng cấu trúc dòng đơn mà `index.html` đang lưu.
 
 ### Cài đặt
 
-1. Trong Vercel, vào Project Settings > Environment Variables, thêm `ANTHROPIC_API_KEY`.
-2. Tùy chọn: `ANTHROPIC_MODEL` (mặc định `claude-sonnet-5-5`, có thể đổi sang `claude-haiku-5-5` cho rẻ hơn) và `ALLOWED_ORIGINS` (xem mục Bảo mật).
-3. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
+1. Tạo Gemini API key tại [Google AI Studio](https://aistudio.google.com/apikey).
+2. Trong Vercel, vào Project Settings > Environment Variables, thêm `GEMINI_API_KEY` dạng Secret.
+3. Tùy chọn: `GEMINI_MODEL` (mặc định `gemini-2.5-flash`; cần model hỗ trợ ảnh) và `ALLOWED_ORIGINS` (xem mục Bảo mật).
+4. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
+
+Quota miễn phí và model khả dụng phụ thuộc vào tài khoản, khu vực và chính sách hiện hành của Google AI Studio. Kiểm tra quota trước khi dùng thực tế.
 
 ### Gọi API
 
@@ -48,7 +51,7 @@ Thành công (HTTP 200):
   "warnings": [
     { "index": 0, "field": "size", "message": "Món \"...\" chưa xác định được size." }
   ],
-  "model": "claude-sonnet-5-5",
+  "model": "gemini-2.5-flash",
   "usage": { "input_tokens": 1800, "output_tokens": 150 }
 }
 ```
@@ -69,10 +72,10 @@ Lỗi trả về `{ "ok": false, "error": "<mã>", "message": "<nội dung tiế
 | 415 | `unsupported_image` | Không phải JPEG, PNG, WebP, GIF (không hỗ trợ HEIC) |
 | 422 | `not_an_order` | Ảnh không phải màn hình đơn hàng |
 | 429 / 502 / 504 | `rate_limited`, `upstream_error`, `upstream_timeout` | Lỗi từ Vision AI |
-| 500 | `server_not_configured` | Thiếu `ANTHROPIC_API_KEY` |
+| 500 | `server_not_configured` | Thiếu `GEMINI_API_KEY` |
 
 ### Lưu ý
 
 - Vercel giới hạn body 4.5 MB. Trước khi gửi, nên thu nhỏ ảnh bằng canvas về cạnh dài khoảng 1600 px và xuất JPEG chất lượng 0.85. Cỡ này đủ để đọc chữ trên màn hình đơn.
-- Bảo mật: endpoint này tốn tiền API nên không nên để mở hoàn toàn. Đặt `ALLOWED_ORIGINS` là tên miền của app (origin phải khớp chính xác, ví dụ `https://nest-chill.vercel.app`) để chặn gọi từ trang web khác. Cách này không chặn được script tự gọi trực tiếp, vì vậy nên bật thêm Rate Limiting trong Vercel Firewall cho đường dẫn `/api/parse-order`, hoặc bật Deployment Protection nếu chỉ dùng nội bộ.
+- Bảo mật: endpoint này sử dụng quota API nên không nên để mở hoàn toàn. Đặt `ALLOWED_ORIGINS` là tên miền của app (origin phải khớp chính xác, ví dụ `https://nest-chill.vercel.app`) để chặn gọi từ trang web khác. Cách này không chặn được script tự gọi trực tiếp, vì vậy nên bật thêm Rate Limiting trong Vercel Firewall cho đường dẫn `/api/parse-order`, hoặc bật Deployment Protection nếu chỉ dùng nội bộ.
 - Kết quả do AI đọc nên có thể sai ở ảnh mờ, bị che hoặc tiếng lóng. Luôn cho người dùng xem lại trước khi lưu.
