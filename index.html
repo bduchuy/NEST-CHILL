@@ -171,7 +171,7 @@ textarea{resize:vertical;min-height:52px}
 .current-page{font-weight:700;color:var(--muted);font-size:13px}
 .page-panel{margin:0 0 20px}
 .page-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 16px}
-.page-heading p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.page-heading>.btn,.page-heading>.dash-date{margin-left:auto}
 .menu-admin-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:14px;align-items:start}
 .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .menu-admin-list{display:flex;flex-direction:column;gap:8px}
@@ -202,7 +202,7 @@ textarea{resize:vertical;min-height:52px}
 .dash-footnote{margin-top:12px}
 .empty-mini{color:var(--muted);padding:12px 0;font-size:13px}
 @media(max-width:850px){.menu-admin-grid,.options-grid,.dashboard-grid{grid-template-columns:1fr}.dash-wide{grid-column:auto}}
-@media(max-width:560px){.page-heading{align-items:flex-start;flex-direction:column}.dash-date{width:100%}.dash-date input{flex:1}.bar-row{grid-template-columns:90px minmax(30px,1fr) auto}.current-page{font-size:12px}}
+@media(max-width:560px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading>.btn,.page-heading>.dash-date{margin-left:0}.dash-date{width:100%}.dash-date input{flex:1}.bar-row{grid-template-columns:90px minmax(30px,1fr) auto}.current-page{font-size:12px}}
 </style>
 
 <div class="wrap">
@@ -221,7 +221,7 @@ textarea{resize:vertical;min-height:52px}
         </div>
         <div class="toolbar-caption" aria-live="polite">
           <strong id="toolbarCaptionTitle">Đơn và tem Food App</strong>
-          <span class="toolbar-caption-description" id="toolbarCaptionDescription" hidden></span>
+          <span class="toolbar-caption-description" id="toolbarCaptionDescription">Nhập đơn GrabFood, ShopeeFood, beFood, Xanh SM, xem tem 50x30 mm và tải file in cho máy ZYWELL.</span>
         </div>
         <div class="data-tools" aria-label="Quản lý dữ liệu">
           <button class="btn small" id="btnExportJson" type="button">↓ Xuất JSON</button>
@@ -306,7 +306,7 @@ textarea{resize:vertical;min-height:52px}
 </div>
 
   <section class="page-panel" id="page-menu" hidden>
-    <div class="page-heading"><div><h1>Quản lý Menu</h1><p>Chỉnh sửa danh sách món, nhóm, giá theo size và các tùy chọn áp dụng khi nhập đơn.</p></div><button class="btn primary" id="menuNew" type="button">＋ Thêm món mới</button></div>
+    <div class="page-heading"><button class="btn primary" id="menuNew" type="button">＋ Thêm món mới</button></div>
     <div class="menu-admin-grid">
       <div class="card">
         <div class="section-title"><h2>Danh sách món</h2><span class="hint" id="menuCount"></span></div>
@@ -330,7 +330,7 @@ textarea{resize:vertical;min-height:52px}
   </section>
 
   <section class="page-panel" id="page-dashboard" hidden>
-    <div class="page-heading"><div><h1>Dashboard</h1><p>Tổng quan đơn hàng và doanh thu theo ngày đang chọn.</p></div><div class="dash-date"><label for="dashDate">Ngày thống kê</label><input id="dashDate" type="date"></div></div>
+    <div class="page-heading"><div class="dash-date"><label for="dashDate">Ngày thống kê</label><input id="dashDate" type="date"></div></div>
     <div class="dash-cards" id="dashCards"></div>
     <div class="dashboard-grid">
       <div class="card"><h2>Đơn hàng theo trạng thái</h2><div id="dashStatus" class="bar-list"></div></div>
@@ -1161,7 +1161,7 @@ function showPage(page){
   activePage=page;
   ['orders','menu','dashboard'].forEach(function(k){$('page-'+k).hidden=k!==page});
   var caption={
-    orders:['Đơn và tem Food App',''],
+    orders:['Đơn và tem Food App','Nhập đơn GrabFood, ShopeeFood, beFood, Xanh SM, xem tem 50x30 mm và tải file in cho máy ZYWELL.'],
     menu:['Quản lý Menu','Chỉnh sửa danh sách món, nhóm, giá theo size và các tùy chọn áp dụng khi nhập đơn.'],
     dashboard:['Dashboard','Tổng quan đơn hàng và doanh thu theo ngày đang chọn.']
   }[page];
