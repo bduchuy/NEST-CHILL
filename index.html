@@ -140,6 +140,18 @@ textarea{resize:vertical;min-height:52px}
 .seg button.on-rep[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:no-preference){.order{transition:box-shadow .15s}}
+.cancel-dialog{width:min(420px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.24)}
+.cancel-dialog::backdrop{background:rgba(10,18,13,.48);backdrop-filter:blur(2px)}
+.cancel-dialog .dlg-body{padding:22px}
+.cancel-dialog .dlg-icon{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--cancel-bg);color:var(--cancel);font-size:23px;font-weight:800;margin-bottom:14px}
+.cancel-dialog h2{font-size:17px;margin:0 0 7px}
+.cancel-dialog p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+.cancel-dialog .order-ref{display:block;margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font-weight:700;color:var(--ink)}
+.cancel-dialog .dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+.cancel-dialog .dlg-actions button{min-height:38px;padding:8px 14px;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
+.cancel-dialog .dlg-back{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.cancel-dialog .dlg-confirm{border:1px solid var(--cancel);background:var(--cancel);color:#fff}
+@media(max-width:480px){.cancel-dialog .dlg-body{padding:18px}.cancel-dialog .dlg-actions button{flex:1}}
 </style>
 
 <div class="wrap">
@@ -232,6 +244,19 @@ textarea{resize:vertical;min-height:52px}
 </div>
 <div class="toast" id="toast" hidden></div>
 
+<dialog class="cancel-dialog" id="cancelDialog" aria-labelledby="cancelDialogTitle" aria-describedby="cancelDialogDesc">
+  <div class="dlg-body">
+    <div class="dlg-icon" aria-hidden="true">!</div>
+    <h2 id="cancelDialogTitle">Xác nhận hủy đơn?</h2>
+    <p id="cancelDialogDesc">Bạn có chắc chắn muốn hủy đơn hàng này không? Sau khi hủy, đơn sẽ được đánh dấu là đã hủy, làm mờ và khóa các thao tác chỉnh sửa.</p>
+    <span class="order-ref" id="cancelOrderRef"></span>
+    <div class="dlg-actions">
+      <button class="dlg-back" id="cancelDialogBack" type="button">Không, giữ đơn</button>
+      <button class="dlg-confirm" id="cancelDialogConfirm" type="button">Xác nhận hủy</button>
+    </div>
+  </div>
+</dialog>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
 <script>
 (function(){
@@ -273,6 +298,27 @@ var appColor=function(n){var a=APPS.filter(function(x){return x.n===n})[0];retur
 var statusMeta=function(k){return STATUS.filter(function(s){return s.k===k})[0]||STATUS[0]};
 var toastTimer;
 function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.hidden=true},2600)}
+var pendingCancelKey=null;
+function openCancelDialog(key,stt,code){
+  pendingCancelKey=key;
+  $('cancelOrderRef').textContent='Đơn #'+stt+' · Mã đơn '+code;
+  $('cancelDialog').showModal();
+}
+function closeCancelDialog(){
+  $('cancelDialog').close();
+  pendingCancelKey=null;
+}
+$('cancelDialogBack').addEventListener('click',closeCancelDialog);
+$('cancelDialog').addEventListener('click',function(e){
+  if(e.target===$('cancelDialog'))closeCancelDialog();
+});
+$('cancelDialog').addEventListener('close',function(){pendingCancelKey=null});
+$('cancelDialogConfirm').addEventListener('click',function(){
+  if(!pendingCancelKey)return;
+  var key=pendingCancelKey;
+  closeCancelDialog();
+  setStatus(new Set([key]),'Hủy').then(function(){toast('Đã hủy đơn hàng')});
+});
 
 /* ---------- Tải file: trong Claude dùng downloads, mở bằng trình duyệt thì tải trực tiếp ---------- */
 function saveFile(name,data,mime){
@@ -621,7 +667,7 @@ document.addEventListener('click',function(e){
   if(card){
     var key=card.dataset.key,g=groupsOf(view.date).filter(function(x){return x.key===key})[0];
     if(b.dataset.set){
-      if(b.dataset.set==='Hủy'&&g.status!=='Hủy'&&!confirm('Bạn có chắc muốn hủy đơn #'+g.stt+' ('+g.code+') không? Đơn đã hủy sẽ bị làm mờ và khóa thao tác.'))return;
+      if(b.dataset.set==='Hủy'&&g.status!=='Hủy'){openCancelDialog(key,g.stt,g.code);return}
       setStatus(new Set([key]),b.dataset.set);return;
     }
     if(b.dataset.sel){if(sel.has(key))sel.delete(key);else{sel.clear();sel.add(key)}render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}
