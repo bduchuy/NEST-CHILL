@@ -69,8 +69,10 @@ textarea{resize:vertical;min-height:52px}
 .chip.size{min-width:84px;text-align:center}
 .chip small{display:block;font-size:11px;opacity:.8;font-weight:500}
 .chip:disabled{opacity:.4;cursor:not-allowed}
-.qty{display:inline-grid;grid-template-columns:38px 34px 38px;width:110px;justify-self:start;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.qty{display:grid;grid-template-columns:1fr 34px 1fr;width:100%;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
 .qty button{border:0;background:transparent;width:38px;height:38px;font-size:18px;text-align:center}
+.qty button:first-child{justify-self:start}
+.qty button:last-child{justify-self:end}
 .qty output{width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600;min-height:38px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
