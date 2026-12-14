@@ -172,6 +172,8 @@ textarea{resize:vertical;min-height:52px}
 .menu-admin-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(300px,.85fr);gap:14px;align-items:start}
 .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .menu-admin-list{display:flex;flex-direction:column;gap:8px}
+.menu-admin-group{margin-bottom:16px}
+.menu-admin-group h3{margin:0 0 8px;color:var(--accent);font-size:14px}
 .menu-admin-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:10px}
 .menu-admin-row b,.menu-admin-row small{display:block}
 .menu-admin-row small{color:var(--muted);margin-top:3px}
@@ -362,26 +364,42 @@ textarea{resize:vertical;min-height:52px}
 'use strict';
 /* ---------- Dữ liệu menu (lấy từ file Thông tin nước uống SR40) ---------- */
 var MENU=[
- {g:'Cà phê',n:'Cà phê đen',p:{'500 ml':44000}},
- {g:'Cà phê',n:'Cà phê sữa',p:{'500 ml':62000}},
- {g:'Cà phê',n:'Cà phê latte',p:{'500 ml':74000}},
- {g:'Cà phê',n:'Cà phê ngũ cốc',p:{'500 ml':87000}},
- {g:'Matcha',n:'Matcha Nước Yến',p:{'500 ml':69000,'700 ml':88000}},
- {g:'Matcha',n:'Matcha ngũ cốc',p:{'500 ml':78000,'700 ml':99000}},
- {g:'Matcha',n:'Matcha latte',p:{'500 ml':78000,'700 ml':99000}},
- {g:'Matcha',n:'Matcha cam',p:{'500 ml':78000,'700 ml':99000}},
- {g:'Trà',n:'Trà hoa đậu biếc',p:{'500 ml':65000,'700 ml':75000}},
- {g:'Trà',n:'Trà hoa astiso',p:{'500 ml':65000,'700 ml':75000}},
- {g:'Trà',n:'Trà sữa gạo rang',p:{'500 ml':65000,'700 ml':75000}},
- {g:'Trà',n:'Trà sữa ô long',p:{'500 ml':65000,'700 ml':75000}},
- {g:'Khác',n:'Nước yến dưỡng nhan',p:{'700 ml':87000}}
+ {g:'GU ĐẬM VỊ',n:'Cà phê đen',label:'Yến Gu đậm',p:{'500 ml':44000}},
+ {g:'GU ĐẬM VỊ',n:'Cà phê sữa',label:'Yến Gu ngọt',p:{'500 ml':62000}},
+ {g:'GU ĐẬM VỊ',n:'Cà phê latte',label:'Yến Gu béo',p:{'500 ml':74000}},
+ {g:'GU ĐẬM VỊ',n:'Cà phê ngũ cốc',label:'Yến Gu bùi',p:{'500 ml':87000}},
+ {g:'GU NGỌT NGÀO',n:'Matcha Nước Yến',label:'Yến Xanh mật',p:{'500 ml':69000,'700 ml':88000}},
+ {g:'GU NGỌT NGÀO',n:'Matcha ngũ cốc',label:'Yến Xanh bùi',p:{'500 ml':78000,'700 ml':99000}},
+ {g:'GU NGỌT NGÀO',n:'Matcha latte',label:'Yến Xanh béo',p:{'500 ml':78000,'700 ml':99000}},
+ {g:'GU NGỌT NGÀO',n:'Matcha cam',label:'Yến Xanh Nắng',p:{'500 ml':78000,'700 ml':99000}},
+ {g:'GU HEALTHY',n:'Trà hoa đậu biếc',label:'Yến mây biếc',p:{'500 ml':65000,'700 ml':75000}},
+ {g:'GU HEALTHY',n:'Trà hoa astiso',label:'Yến nhiệt đới',p:{'500 ml':65000,'700 ml':75000}},
+ {g:'GU HEALTHY',n:'Trà sữa gạo rang',label:'Yến bếp rang',p:{'500 ml':65000,'700 ml':75000}},
+ {g:'GU HEALTHY',n:'Trà sữa ô long',label:'Yến khói trà',p:{'500 ml':65000,'700 ml':75000}},
+ {g:'GU HEALTHY',n:'Nước yến dưỡng nhan',label:'Yến dưỡng nhan',p:{'700 ml':87000}}
 ];
-var GROUPS=['Cà phê','Matcha','Trà','Khác'];
+var GROUPS=['GU ĐẬM VỊ','GU NGỌT NGÀO','GU HEALTHY'];
 var APPS=[{n:'GrabFood',c:'var(--grab)'},{n:'ShopeeFood',c:'var(--shopee)'},{n:'beFood',c:'var(--befood)'},{n:'Xanh SM',c:'var(--xanh)'},{n:'Khác',c:'var(--other)'}];
 var ICE=['Đá chung','Đá riêng','Ít đá','Không đá'], SWEET=['Ngọt ít','Ngọt nhiều'];
 var NOTES=['Ít đá hơn','Ít ngọt hơn','Không ống hút','Đá để riêng','Giao nhanh giúp mình'];
 var STATUS=[{k:'Mới',c:'new',lab:'Chưa in'},{k:'Đã in',c:'printed',lab:'Đã in'},{k:'Đã giao',c:'done',lab:'Đã giao'},{k:'Hủy',c:'cancel',lab:'Hủy'}];
-var MENU_CONFIG_KEY='foodapp_menu_config_v1';
+var MENU_CONFIG_KEY='foodapp_menu_config_v1',MENU_CONFIG_VERSION=2;
+var MENU_GROUP_MIGRATION={
+ 'Cà phê đen':['GU ĐẬM VỊ','Yến Gu đậm'],
+ 'Cà phê sữa':['GU ĐẬM VỊ','Yến Gu ngọt'],
+ 'Cà phê latte':['GU ĐẬM VỊ','Yến Gu béo'],
+ 'Cà phê ngũ cốc':['GU ĐẬM VỊ','Yến Gu bùi'],
+ 'Matcha Nước Yến':['GU NGỌT NGÀO','Yến Xanh mật'],
+ 'Matcha ngũ cốc':['GU NGỌT NGÀO','Yến Xanh bùi'],
+ 'Matcha latte':['GU NGỌT NGÀO','Yến Xanh béo'],
+ 'Matcha cam':['GU NGỌT NGÀO','Yến Xanh Nắng'],
+ 'Trà hoa đậu biếc':['GU HEALTHY','Yến mây biếc'],
+ 'Trà hoa astiso':['GU HEALTHY','Yến nhiệt đới'],
+ 'Trà sữa gạo rang':['GU HEALTHY','Yến bếp rang'],
+ 'Trà sữa ô long':['GU HEALTHY','Yến khói trà'],
+ 'Nước yến dưỡng nhan':['GU HEALTHY','Yến dưỡng nhan']
+};
+var CORE_MENU_GROUPS=['GU ĐẬM VỊ','GU NGỌT NGÀO','GU HEALTHY','Cà phê','Matcha','Trà','Khác'];
 function loadMenuConfig(){
   try{
     var config=JSON.parse(localStorage.getItem(MENU_CONFIG_KEY)||'null');
@@ -391,11 +409,23 @@ function loadMenuConfig(){
     if(Array.isArray(config.ice))ICE=config.ice;
     if(Array.isArray(config.sweet))SWEET=config.sweet;
     if(Array.isArray(config.notes))NOTES=config.notes;
+    if((config.version||1)<MENU_CONFIG_VERSION){
+      MENU.forEach(function(item){
+        var mapping=MENU_GROUP_MIGRATION[item.n];
+        if(mapping){item.g=mapping[0];item.label=mapping[1]}
+        else if(item.g==='Cà phê')item.g='GU ĐẬM VỊ';
+        else if(item.g==='Matcha')item.g='GU NGỌT NGÀO';
+        else if(item.g==='Trà'||item.g==='Khác')item.g='GU HEALTHY';
+      });
+      GROUPS=['GU ĐẬM VỊ','GU NGỌT NGÀO','GU HEALTHY'];
+      MENU.forEach(function(item){if(GROUPS.indexOf(item.g)<0)GROUPS.push(item.g)});
+      localStorage.setItem(MENU_CONFIG_KEY,JSON.stringify({version:MENU_CONFIG_VERSION,menu:MENU,groups:GROUPS,ice:ICE,sweet:SWEET,notes:NOTES}));
+    }
   }catch(e){console.error('Không thể tải cấu hình menu',e)}
 }
 function saveMenuConfig(){
   try{
-    localStorage.setItem(MENU_CONFIG_KEY,JSON.stringify({menu:MENU,groups:GROUPS,ice:ICE,sweet:SWEET,notes:NOTES}));
+    localStorage.setItem(MENU_CONFIG_KEY,JSON.stringify({version:MENU_CONFIG_VERSION,menu:MENU,groups:GROUPS,ice:ICE,sweet:SWEET,notes:NOTES}));
     return true;
   }catch(e){toast('Không thể lưu menu vào bộ nhớ trình duyệt');return false}
 }
@@ -411,6 +441,7 @@ var addDays=function(s,k){var p=s.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]+
 var vnDate=function(s){var p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0]};
 var money=function(n){return n.toLocaleString('vi-VN')+'đ'};
 var menuItem=function(n){return MENU.filter(function(m){return m.n===n})[0]};
+var menuDisplayName=function(item){return item?item.n+(item.label?' - '+item.label:''):''};
 var priceOf=function(l){var m=menuItem(l.item),unit=Number.isFinite(Number(l.unitPrice))?Number(l.unitPrice):(m&&m.p[l.size]||0);return unit*(l.qty||1)};
 var appColor=function(n){var a=APPS.filter(function(x){return x.n===n})[0];return a?a.c:'var(--other)'};
 var statusMeta=function(k){return STATUS.filter(function(s){return s.k===k})[0]||STATUS[0]};
@@ -565,7 +596,7 @@ function initData(){
 var view={date:todayStr(),app:'',status:'',q:''};
 var sel=new Set();
 var deleteSel=new Set();
-var f={code:'',app:'',date:view.date,time:nowTime(),group:'Cà phê',item:'Cà phê đen',size:'500 ml',ice:'Đá chung',sweet:'Ngọt ít',qty:1,note:''};
+var f={code:'',app:'',date:view.date,time:nowTime(),group:GROUPS[0]||'',item:(MENU.filter(function(m){return m.g===GROUPS[0]})[0]||{}).n||'',size:'500 ml',ice:'Đá chung',sweet:'Ngọt ít',qty:1,note:''};
 var editing=null;
 
 /* ---------- Tính nhóm đơn ---------- */
@@ -737,7 +768,7 @@ function renderForm(){
   $('fGroup').innerHTML=GROUPS.map(function(g){return '<button type="button" class="chip" data-group="'+g+'" aria-pressed="'+(f.group===g)+'">'+g+'</button>'}).join('');
   var items=MENU.filter(function(m){return m.g===f.group});
   if(!items.some(function(m){return m.n===f.item}))f.item=items.length?items[0].n:'';
-  $('fItem').innerHTML=items.map(function(m){return '<option'+(m.n===f.item?' selected':'')+'>'+esc(m.n)+'</option>'}).join('');
+  $('fItem').innerHTML=items.map(function(m){return '<option value="'+esc(m.n)+'"'+(m.n===f.item?' selected':'')+'>'+esc(menuDisplayName(m))+'</option>'}).join('');
   var m=menuItem(f.item),sizes=m?Object.keys(m.p):[];
   if(sizes.indexOf(f.size)<0)f.size=sizes[0]||'';
   $('fSize').innerHTML=sizes.map(function(s){return '<button type="button" class="chip size" data-size="'+esc(s)+'" aria-pressed="'+(f.size===s)+'">'+esc(s)+'<small>'+money(m.p[s])+'</small></button>'}).join('');
@@ -839,7 +870,7 @@ document.addEventListener('click',function(e){
     if(b.dataset.deleteOrder!==undefined){requestDeleteOrders(new Set([key]));return}
     if(b.dataset.sel){if(sel.has(key))sel.delete(key);else{sel.clear();sel.add(key)}render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}
     if(b.dataset.add&&g){f.code=g.code;f.app=g.app;f.time=g.time;f.date=g.date;editing=null;resetItem();renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'});$('fItem').focus();return}
-    if(b.dataset.edit){var l=lines.filter(function(x){return x.id===b.dataset.edit})[0];if(l){editing=l.id;f={code:l.code,app:l.app,date:l.date,time:l.time,group:l.group||menuItem(l.item).g,item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,qty:l.qty||1,note:l.note||''};renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'})}return}
+    if(b.dataset.edit){var l=lines.filter(function(x){return x.id===b.dataset.edit})[0];if(l){editing=l.id;f={code:l.code,app:l.app,date:l.date,time:l.time,group:(menuItem(l.item)||{}).g||l.group||'',item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,qty:l.qty||1,note:l.note||''};renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'})}return}
     if(b.dataset.del){
       if(b.dataset.armed){removeLine(b.dataset.del);toast('Đã xóa món');return}
       b.dataset.armed='1';b.textContent='Bấm lại để xóa';setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent='Xóa'}},3000);return;
@@ -1141,9 +1172,15 @@ function resetMenuEditor(){
 function renderMenuAdmin(){
   $('menuCount').textContent=MENU.length+' món';
   $('menuGroups').innerHTML=GROUPS.map(function(g){return '<option value="'+esc(g)+'"></option>'}).join('');
-  $('menuAdminList').innerHTML=MENU.map(function(m){
-    var prices=Object.keys(m.p).map(function(size){return size+': '+money(m.p[size])}).join(' · ');
-    return '<div class="menu-admin-row"><div><b>'+esc(m.n)+'</b><small>'+esc(m.g)+' · '+esc(prices)+'</small></div><div class="actions"><button class="btn small" type="button" data-menu-edit="'+esc(m.n)+'">Sửa</button></div></div>';
+  var groups=GROUPS.slice();
+  MENU.forEach(function(item){if(groups.indexOf(item.g)<0)groups.push(item.g)});
+  $('menuAdminList').innerHTML=groups.map(function(group){
+    var items=MENU.filter(function(item){return item.g===group});
+    if(!items.length)return '';
+    return '<section class="menu-admin-group"><h3>'+esc(group)+'</h3>'+items.map(function(item){
+      var prices=Object.keys(item.p).map(function(size){return size+': '+money(item.p[size])}).join(' · ');
+      return '<div class="menu-admin-row"><div><b>'+esc(menuDisplayName(item))+'</b><small>'+esc(prices)+'</small></div><div class="actions"><button class="btn small" type="button" data-menu-edit="'+esc(item.n)+'">Sửa</button></div></div>';
+    }).join('')+'</section>';
   }).join('')||'<div class="empty-mini">Chưa có món nào. Hãy thêm món mới.</div>';
   $('optIce').value=ICE.join('\n');$('optSweet').value=SWEET.join('\n');$('optNotes').value=NOTES.join('\n');
 }
@@ -1176,7 +1213,7 @@ $('menuSave').onclick=function(){
     if(f.item===editingMenuName){f.item=name;f.group=group}
     snapshotMenuPrices(editingMenuName);
     var index=MENU.findIndex(function(item){return item.n===editingMenuName});
-    if(index>=0)MENU[index]={g:group,n:name,p:prices};
+    if(index>=0)MENU[index]={g:group,n:name,label:MENU[index].label||'',p:prices};
   }else MENU.push({g:group,n:name,p:prices});
   if(GROUPS.indexOf(group)<0)GROUPS.push(group);
   if(!saveMenuConfig())return;
