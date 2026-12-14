@@ -494,14 +494,14 @@ function renderList(gs){
       var cx=l.status==='Hủy';
       return '<li class="line"><div class="nm">'+esc(l.item)+' ('+esc(l.size)+') × '+(l.qty||1)+(cx?' <span class="pill cancel">hủy</span>':'')+'</div><div class="pr">'+money(priceOf(l))+'</div>'+
         '<div class="opt">'+esc(l.ice||'')+(l.sweet?' · '+esc(l.sweet):'')+(l.note?' · '+esc(l.note):'')+'</div>'+
-        '<div class="acts"><button class="btn small" data-edit="'+l.id+'" type="button">Sửa</button><button class="btn small danger" data-del="'+l.id+'" type="button">Xóa</button></div></li>';
+        '<div class="acts"><button class="btn small" data-edit="'+l.id+'" type="button"'+(g.status==='Hủy'?' disabled':'')+'>Sửa</button><button class="btn small danger" data-del="'+l.id+'" type="button"'+(g.status==='Hủy'?' disabled':'')+'>Xóa</button></div></li>';
     }).join('');
     return '<article class="order'+(sel.has(g.key)?' sel':'')+(g.status==='Hủy'?' cancelled':'')+'" style="border-left-color:'+appColor(g.app)+'" data-key="'+esc(g.key)+'">'+
       '<div class="head"><span class="stt">#'+g.stt+'</span><span class="code">'+esc(g.code)+'</span><span class="appname" style="color:'+appColor(g.app)+'">'+esc(g.app)+'</span><span class="time">'+esc(g.time)+'</span>'+
       (g.mixed?'<span class="pill warn">Trùng mã khác app</span>':'')+'<span class="spacer"></span><span class="pill '+sm.c+'">'+sm.lab+'</span></div>'+
       '<ul class="lines">'+ls+'</ul>'+
-      '<div class="foot"><div class="seg" role="group" aria-label="Trạng thái đơn '+esc(g.code)+'">'+STATUS.map(function(s){return '<button type="button" class="s-'+s.c+'" data-set="'+s.k+'" aria-pressed="'+(g.status===s.k)+'">'+s.lab+'</button>'}).join('')+'</div>'+
-      '<button class="btn small" data-add="'+esc(g.code)+'" type="button">Thêm món</button>'+
+      '<div class="foot"><div class="seg" role="group" aria-label="Trạng thái đơn '+esc(g.code)+'">'+STATUS.map(function(s){return '<button type="button" class="s-'+s.c+'" data-set="'+s.k+'" aria-pressed="'+(g.status===s.k)+'"'+(g.status==='Hủy'?' disabled':'')+'>'+s.lab+'</button>'}).join('')+'</div>'+
+      '<button class="btn small" data-add="'+esc(g.code)+'" type="button"'+(g.status==='Hủy'?' disabled':'')+'>Thêm món</button>'+
       '<span class="spacer"></span>'+(g.qty?'<button class="btn small'+(sel.has(g.key)?' primary':'')+'" data-sel="1" type="button">'+(sel.has(g.key)?'Đang xem ':'Xem ')+'tem '+(g.t1===g.t2?g.t1:g.t1+'–'+g.t2)+'</button>':'')+
       '<b style="font-variant-numeric:tabular-nums">'+money(g.total)+'</b></div></article>';
   }).join('');
@@ -620,7 +620,10 @@ document.addEventListener('click',function(e){
   var card=b.closest('.order');
   if(card){
     var key=card.dataset.key,g=groupsOf(view.date).filter(function(x){return x.key===key})[0];
-    if(b.dataset.set){setStatus(new Set([key]),b.dataset.set);return}
+    if(b.dataset.set){
+      if(b.dataset.set==='Hủy'&&g.status!=='Hủy'&&!confirm('Bạn có chắc muốn hủy đơn #'+g.stt+' ('+g.code+') không? Đơn đã hủy sẽ bị làm mờ và khóa thao tác.'))return;
+      setStatus(new Set([key]),b.dataset.set);return;
+    }
     if(b.dataset.sel){if(sel.has(key))sel.delete(key);else{sel.clear();sel.add(key)}render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}
     if(b.dataset.add&&g){f.code=g.code;f.app=g.app;f.time=g.time;f.date=g.date;editing=null;resetItem();renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'});$('fItem').focus();return}
     if(b.dataset.edit){var l=lines.filter(function(x){return x.id===b.dataset.edit})[0];if(l){editing=l.id;f={code:l.code,app:l.app,date:l.date,time:l.time,group:l.group||menuItem(l.item).g,item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,qty:l.qty||1,note:l.note||''};renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'})}return}
