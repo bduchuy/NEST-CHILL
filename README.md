@@ -14,6 +14,10 @@ Manage orders on Food Apps
 
 Quota miễn phí và model khả dụng phụ thuộc vào tài khoản, khu vực và chính sách hiện hành của Google AI Studio. Kiểm tra quota trước khi dùng thực tế.
 
+### Nhập đơn từ ảnh
+
+Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh chụp của cùng một đơn (có thể dùng nhiều ảnh khi đơn bị cuộn dài), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình `GEMINI_API_KEY` và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
+
 ### Gọi API
 
 ```js
