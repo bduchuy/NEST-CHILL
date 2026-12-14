@@ -545,7 +545,7 @@ function renderForm(){
   if(sizes.indexOf(f.size)<0)f.size=sizes[0]||'';
   $('fSize').innerHTML=['500 ml','700 ml'].map(function(s){var ok=sizes.indexOf(s)>=0;return '<button type="button" class="chip size" data-size="'+s+'" '+(ok?'':'disabled ')+'aria-pressed="'+(f.size===s)+'">'+s+'<small>'+(ok?money(m.p[s]):'không có')+'</small></button>'}).join('');
   $('fIce').innerHTML=ICE.map(function(x){return '<option'+(x===f.ice?' selected':'')+'>'+x+'</option>'}).join('');
-  $('fSweet').innerHTML=SWEET.map(function(x){return '<option'+(x===f.sweet?' selected':'')+'>'+x+'</option>'}).join('');
+  $('fSweet').innerHTML='<option value=""'+(f.sweet?'':' selected')+'>Không chọn</option>'+SWEET.map(function(x){return '<option'+(x===f.sweet?' selected':'')+'>'+x+'</option>'}).join('');
   $('noteChips').innerHTML=NOTES.map(function(n){return '<button type="button" class="chip" data-note="'+esc(n)+'">'+esc(n)+'</button>'}).join('');
   $('fCode').value=f.code;$('fDate').value=f.date;$('fTime').value=f.time;$('fNote').value=f.note;$('qVal').textContent=f.qty;
   $('formTitle').textContent=editing?'Sửa món':'Nhập món';
