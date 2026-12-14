@@ -204,7 +204,6 @@ textarea{resize:vertical;min-height:52px}
     <div class="temhead">
       <div><h2>Tem đã chọn</h2><p id="temInfo">Chọn đơn ở danh sách để xem tem của đơn đó.</p></div>
       <div class="actions" style="margin:0">
-        <button class="btn small" id="btnSelNew" type="button">Chọn các đơn chưa in</button>
         <button class="btn small ghost" id="btnSelNone" type="button">Bỏ chọn</button>
         <button class="btn primary" id="btnDownload" type="button" disabled>Tải file in tem</button>
         <button class="btn" id="btnMarkPrinted" type="button" disabled>Đánh dấu đã in</button>
@@ -517,7 +516,7 @@ function renderTems(gs){
     $('temInfo').textContent=chosen.length?'Đơn đã chọn không có tem để in.':'Chọn đơn ở danh sách để xem tem của đơn đó.';
     grid.innerHTML='';return;
   }
-  $('temInfo').textContent=chosen.length+' đơn, '+tems.length+' tem. Mỗi tem là một ảnh 50 x 30 mm.';
+  $('temInfo').textContent='1 đơn, '+tems.length+' tem. Mỗi tem là một ảnh 50 x 30 mm.';
   TEMIMG=tems.map(function(t,k){return {url:temImage(t),name:'tem-'+t.date+'-'+t.stt+'-'+t.code.replace(/[^A-Za-z0-9_-]/g,'')+'-tem'+(k+1)+'.png',alt:'Tem '+t.app+' '+t.code+' '+t.item+' '+t.size+', ly '+t.i+'/'+t.n}});
   grid.innerHTML=tems.map(function(t,i){return '<div class="tembox"><div class="cap">#'+t.stt+' · Tem '+(i+1)+'/'+tems.length+'</div><img class="temimg" src="'+TEMIMG[i].url+'" alt="'+esc(TEMIMG[i].alt)+'" width="591" height="354"><div class="tact"><button class="btn small" type="button" data-png="'+i+'">Tải ảnh PNG</button></div></div>'}).join('');
 }
@@ -622,7 +621,7 @@ document.addEventListener('click',function(e){
   if(card){
     var key=card.dataset.key,g=groupsOf(view.date).filter(function(x){return x.key===key})[0];
     if(b.dataset.set){setStatus(new Set([key]),b.dataset.set);return}
-    if(b.dataset.sel){if(sel.has(key))sel.delete(key);else sel.add(key);render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}
+    if(b.dataset.sel){if(sel.has(key))sel.delete(key);else{sel.clear();sel.add(key)}render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}
     if(b.dataset.add&&g){f.code=g.code;f.app=g.app;f.time=g.time;f.date=g.date;editing=null;resetItem();renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'});$('fItem').focus();return}
     if(b.dataset.edit){var l=lines.filter(function(x){return x.id===b.dataset.edit})[0];if(l){editing=l.id;f={code:l.code,app:l.app,date:l.date,time:l.time,group:l.group||menuItem(l.item).g,item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,qty:l.qty||1,note:l.note||''};renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'})}return}
     if(b.dataset.del){
@@ -654,7 +653,6 @@ $('dPrev').onclick=function(){view.date=addDays(view.date,-1);f.date=view.date;s
 $('dNext').onclick=function(){view.date=addDays(view.date,1);f.date=view.date;sel.clear();render();renderForm()};
 $('dToday').onclick=function(){view.date=todayStr();f.date=view.date;sel.clear();render();renderForm()};
 $('vSearch').addEventListener('input',function(e){view.q=e.target.value;render()});
-$('btnSelNew').onclick=function(){groupsOf(view.date).forEach(function(g){if(g.status==='Mới')sel.add(g.key)});render()};
 $('btnSelNone').onclick=function(){sel.clear();render()};
 $('btnMarkPrinted').onclick=function(){
   var gs=groupsOf(view.date).filter(function(g){return sel.has(g.key)&&g.status==='Mới'});
