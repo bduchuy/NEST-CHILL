@@ -1,0 +1,7 @@
+{
+  "functions": {
+    "api/parse-order.js": {
+      "maxDuration": 30
+    }
+  }
+}
