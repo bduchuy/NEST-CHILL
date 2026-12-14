@@ -41,7 +41,8 @@ h2{font-size:15px;margin:0;font-weight:700}
 .sync.ok i{background:var(--done)}
 .head-tools{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;width:100%}
 .data-tools{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin-left:auto}
-.toolbar-caption{margin-left:6px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap}
+.toolbar-caption{display:flex;flex:1 1 120px;flex-direction:column;gap:2px;min-width:0;margin-left:6px;color:var(--muted);font-size:13px;font-weight:600}
+.toolbar-caption-description{font-size:11px;font-weight:400}
 .data-note{margin:6px 0 0!important;text-align:right;font-size:11.5px!important;color:var(--muted)}
 @media(max-width:600px){.head-tools{width:100%;align-items:center}.data-tools{justify-content:flex-end}.data-note{text-align:left}}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
@@ -218,7 +219,10 @@ textarea{resize:vertical;min-height:52px}
             <button type="button" data-page="dashboard"><span>📊</span><span><b>Dashboard</b><small>Tổng quan hoạt động kinh doanh</small></span></button>
           </div>
         </div>
-        <span class="toolbar-caption">Đơn và tem Food App</span>
+        <div class="toolbar-caption" aria-live="polite">
+          <strong id="toolbarCaptionTitle">Đơn và tem Food App</strong>
+          <span class="toolbar-caption-description" id="toolbarCaptionDescription" hidden></span>
+        </div>
         <div class="data-tools" aria-label="Quản lý dữ liệu">
           <button class="btn small" id="btnExportJson" type="button">↓ Xuất JSON</button>
           <button class="btn small" id="btnImportJson" type="button">↑ Nhập JSON</button>
@@ -1156,6 +1160,14 @@ var activePage='orders',editingMenuName=null;
 function showPage(page){
   activePage=page;
   ['orders','menu','dashboard'].forEach(function(k){$('page-'+k).hidden=k!==page});
+  var caption={
+    orders:['Đơn và tem Food App',''],
+    menu:['Quản lý Menu','Chỉnh sửa danh sách món, nhóm, giá theo size và các tùy chọn áp dụng khi nhập đơn.'],
+    dashboard:['Dashboard','Tổng quan đơn hàng và doanh thu theo ngày đang chọn.']
+  }[page];
+  $('toolbarCaptionTitle').textContent=caption[0];
+  $('toolbarCaptionDescription').textContent=caption[1];
+  $('toolbarCaptionDescription').hidden=!caption[1];
   if($('currentPageLabel'))$('currentPageLabel').textContent=page==='orders'?'Đơn':page==='menu'?'Menu':'Dashboard';
   $('navDropdown').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');
   if(page==='menu')renderMenuAdmin();
