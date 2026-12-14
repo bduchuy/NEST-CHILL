@@ -59,6 +59,15 @@ button.stat[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0
 .form{position:sticky;top:12px}
 @media (max-width:900px){.form{position:static}}
 .form h2{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.form-head-actions{display:flex;align-items:center;gap:6px}
+.image-import-dialog{width:min(600px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
+.image-import-dialog .dlg-body>p{white-space:pre-line}
+.import-preview{max-height:240px;overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:9px;padding:4px 12px}
+.import-preview-item{padding:9px 0;border-top:1px dashed var(--line)}
+.import-preview-item:first-child{border-top:0}
+.import-preview-item b,.import-preview-item span{display:block}
+.import-preview-item span{font-size:12px;color:var(--muted);margin-top:2px}
+.import-warnings{margin-top:10px}
 .field{display:flex;flex-direction:column;gap:4px;margin-bottom:11px;min-width:0}
 .field>label,.lab{font-size:12px;font-weight:600;color:var(--muted)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -241,7 +250,8 @@ textarea{resize:vertical;min-height:52px}
 
   <div class="layout">
     <aside class="card form" id="formCard" aria-label="Nhập món">
-      <h2><span id="formTitle">Nhập món</span><button class="btn small ghost" id="btnNewOrder" type="button">Đơn mới</button></h2>
+      <h2><span id="formTitle">Nhập món</span><span class="form-head-actions"><button class="btn small" id="btnImportImage" type="button">↑ Nhập ảnh đơn</button><button class="btn small ghost" id="btnNewOrder" type="button">Đơn mới</button></span></h2>
+      <input id="orderImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
       <div class="note" id="formNote" hidden></div>
       <div class="field"><label for="fCode">Mã đơn</label><input type="text" id="fCode" autocomplete="off" placeholder="Ví dụ GF-2363"></div>
       <div class="field"><span class="lab" id="lApp">Food App</span><div class="chips" id="fApp" role="group" aria-labelledby="lApp"></div></div>
@@ -352,6 +362,19 @@ textarea{resize:vertical;min-height:52px}
     <div class="dlg-actions">
       <button class="dlg-back" id="confirmDialogBack" type="button">Quay lại</button>
       <button class="dlg-confirm" id="confirmDialogConfirm" type="button">Xác nhận</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="confirm-dialog image-import-dialog" id="imageImportDialog" aria-labelledby="imageImportTitle">
+  <div class="dlg-body">
+    <h2 id="imageImportTitle">Kiểm tra thông tin đơn</h2>
+    <p id="imageImportSummary"></p>
+    <div class="import-preview" id="imageImportPreview"></div>
+    <div class="import-warnings" id="imageImportWarnings"></div>
+    <div class="dlg-actions">
+      <button class="dlg-back" id="imageImportCancel" type="button">Hủy</button>
+      <button class="dlg-confirm" id="imageImportSave" type="button">Lưu đơn</button>
     </div>
   </div>
 </dialog>
@@ -829,6 +852,129 @@ function loadSample(){
   Promise.all(arr.map(saveLine)).then(function(){toast('Đã nạp đơn mẫu')});
 }
 
+function compressOrderImage(file){
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(file),image=new Image();
+    image.onerror=function(){URL.revokeObjectURL(url);reject(new Error('Không đọc được ảnh "'+file.name+'". Ảnh HEIC chưa được hỗ trợ; hãy chuyển sang JPEG.'))};
+    image.onload=function(){
+      URL.revokeObjectURL(url);
+      var scale=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
+      var canvas=document.createElement('canvas');
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      var context=canvas.getContext('2d');
+      if(!context){reject(new Error('Trình duyệt không thể xử lý ảnh này.'));return}
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      canvas.toBlob(function(blob){
+        if(!blob){reject(new Error('Không thể nén ảnh "'+file.name+'".'));return}
+        var reader=new FileReader();
+        reader.onload=function(){resolve(String(reader.result||''))};
+        reader.onerror=function(){reject(new Error('Không thể đọc ảnh "'+file.name+'".'))};
+        reader.readAsDataURL(blob);
+      },'image/jpeg',0.85);
+    };
+    image.src=url;
+  });
+}
+function openImageImport(result){
+  pendingImageImport=result;
+  var order=result.order||{},confidence={high:'cao',medium:'trung bình',low:'thấp'}[order.confidence]||'trung bình';
+  var summary=[order.code||'Chưa rõ mã đơn',order.app||'Chưa rõ ứng dụng',order.date||'',order.time||'',
+    order.total?money(order.total):'', 'Tin cậy '+confidence].filter(Boolean).join(' · ');
+  $('imageImportSummary').textContent=summary+'\nKiểm tra thông tin và các cảnh báo trước khi lưu. Kết quả AI có thể cần chỉnh sửa.';
+  var preview=$('imageImportPreview');preview.textContent='';
+  result.lines.forEach(function(line,index){
+    var item=document.createElement('div'),name=document.createElement('b'),details=document.createElement('span');
+    item.className='import-preview-item';
+    name.textContent=(index+1)+'. '+(line.item||'Chưa rõ tên món')+' × '+(line.qty||1);
+    details.textContent=[line.size,line.ice,line.sweet,
+      Object.keys(line.options||{}).map(function(key){return key+': '+line.options[key]}).join(', '),
+      line.note].filter(Boolean).join(' · ')||'Chưa có tùy chọn';
+    item.appendChild(name);item.appendChild(details);preview.appendChild(item);
+  });
+  var warnings=$('imageImportWarnings');warnings.textContent='';
+  (result.warnings||[]).forEach(function(warning){
+    var note=document.createElement('div');note.className='note warn';
+    note.textContent=(warning.index==null?'':('Dòng '+(warning.index+1)+': '))+warning.message;
+    warnings.appendChild(note);
+  });
+  $('imageImportSave').textContent='Lưu '+result.lines.length+' dòng';
+  $('imageImportSave').disabled=!result.lines.length;
+  $('imageImportDialog').showModal();
+}
+function saveImportedLines(records){
+  if(mode==='db'){
+    var writes;
+    if(store&&store.firestore&&typeof store.firestore.batch==='function'){
+      var batch=store.firestore.batch();
+      records.forEach(function(record){
+        var data=Object.assign({},record);delete data.id;
+        batch.set(store.doc(record.id),data);
+      });
+      writes=batch.commit();
+    }else{
+      writes=Promise.all(records.map(function(record){
+        var data=Object.assign({},record);delete data.id;
+        return store.doc(record.id).set(data);
+      }));
+    }
+    return writes.then(function(){render()});
+  }
+  var updated=lines.concat(records);
+  try{localStorage.setItem(LS,JSON.stringify(updated))}
+  catch(err){return Promise.reject(new Error('Không thể lưu đơn vào bộ nhớ trình duyệt.'))}
+  lines=updated;render();return Promise.resolve();
+}
+var pendingImageImport=null;
+function importOrderImages(files){
+  if(!files.length)return;
+  if(!ready){toast('Đơn hàng chưa tải xong, vui lòng thử lại');return}
+  if(files.length>4){toast('Chọn tối đa 4 ảnh của cùng một đơn');return}
+  var button=$('btnImportImage'),oldLabel=button.textContent;
+  button.disabled=true;button.textContent='Đang đọc ảnh…';
+  Promise.all(files.map(compressOrderImage)).then(function(images){
+    var size=images.reduce(function(total,image){return total+image.length},0);
+    if(size>4000000)throw new Error('Ảnh vẫn còn quá lớn. Hãy chọn ít ảnh hơn hoặc thu nhỏ ảnh rồi thử lại.');
+    return fetch('/api/parse-order',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({images:images,menu:MENU,ice:ICE,sweet:SWEET,extraOptions:EXTRA_OPTIONS})
+    });
+  }).then(function(response){
+    return response.text().then(function(text){
+      var result;
+      try{result=JSON.parse(text)}catch(err){throw new Error('API không trả về dữ liệu hợp lệ. Hãy kiểm tra API đã được deploy trên Vercel.')}
+      if(!response.ok||!result.ok)throw new Error(result.message||'Không đọc được ảnh đơn hàng.');
+      if(!Array.isArray(result.lines))throw new Error('Dữ liệu đơn hàng trả về không hợp lệ.');
+      if(!result.lines.length)throw new Error('Không nhận diện được món nào trong ảnh.');
+      openImageImport(result);
+    });
+  }).catch(function(err){toast(err.message||'Không thể đọc ảnh đơn hàng')})
+    .then(function(){button.disabled=false;button.textContent=oldLabel});
+}
+function confirmImageImport(){
+  if(!pendingImageImport)return;
+  var result=pendingImageImport,order=result.order||{},timestamp=Date.now();
+  var records=result.lines.map(function(line,index){
+    var existing=lines.filter(function(l){return l.date===line.date&&l.code===line.code})[0];
+    return Object.assign({},line,{
+      id:newId(),
+      createdAt:timestamp+index,
+      status:existing&&existing.statusLocked?existing.status:'Mới',
+      statusLocked:!!(existing&&existing.statusLocked)
+    });
+  });
+  $('imageImportSave').disabled=true;
+  saveImportedLines(records).then(function(){
+    pendingImageImport=null;$('imageImportDialog').close();
+    view.date=order.date||records[0].date||todayStr();sel.clear();currentOrderPage=1;render();
+    toast('Đã nhập '+records.length+' dòng từ ảnh');
+  }).catch(function(err){
+    $('imageImportSave').disabled=false;
+    toast('Không lưu được đơn: '+(err.message||'vui lòng thử lại'));
+  });
+}
+
 /* ---------- Sự kiện ---------- */
 $('btnExportJson').addEventListener('click',exportJson);
 $('btnImportJson').addEventListener('click',function(){
@@ -838,6 +984,22 @@ $('btnImportJson').addEventListener('click',function(){
 $('jsonFileInput').addEventListener('change',function(e){
   var file=e.target.files&&e.target.files[0];importJsonFile(file);e.target.value='';
 });
+$('btnImportImage').addEventListener('click',function(){
+  if(!ready){toast('Đơn hàng chưa tải xong, vui lòng thử lại');return}
+  $('orderImageInput').click();
+});
+$('orderImageInput').addEventListener('change',function(e){
+  var files=Array.prototype.slice.call(e.target.files||[]);
+  e.target.value='';importOrderImages(files);
+});
+$('imageImportCancel').addEventListener('click',function(){
+  pendingImageImport=null;$('imageImportDialog').close();
+});
+$('imageImportSave').addEventListener('click',confirmImageImport);
+$('imageImportDialog').addEventListener('click',function(e){
+  if(e.target===$('imageImportDialog')){pendingImageImport=null;$('imageImportDialog').close()}
+});
+$('imageImportDialog').addEventListener('cancel',function(){pendingImageImport=null});
 document.addEventListener('change',function(e){
   var input=e.target.closest('input[data-delete-select]');
   if(!input)return;
