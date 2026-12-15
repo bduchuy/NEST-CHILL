@@ -154,8 +154,7 @@ textarea{resize:vertical;min-height:52px}
 .tembox .tact{display:flex;gap:6px;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;font-size:13px;z-index:20;max-width:calc(100vw - 32px)}
 .seg button.on-rep[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
-.pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.page-info{font-size:12px;color:var(--muted);padding:0 6px}.options-admin-card{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}.options-admin-card .category-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.options-admin-card .field{margin:8px 0 0}@keyframes fadeSlide{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}@keyframes dropIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:no-preference){.order{transition:box-shadow .18s,transform .18s,opacity .18s}.order:hover{transform:translateY(-1px)}.navdropdown-panel:not([hidden]){animation:dropIn .18s ease-out}.list .order{animation:fadeSlide .2s ease-out}.page-panel:not([hidden]){animation:fadeSlide .22s ease-out}.tembox{animation:fadeSlide .2s ease-out}}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-@media (prefers-reduced-motion:no-preference){.order{transition:box-shadow .15s}}
+.pagination{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}.page-info{font-size:12px;color:var(--muted);padding:0 6px}.options-admin-card{border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}.options-admin-card .category-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.options-admin-card .field{margin:8px 0 0}@keyframes fadeSlide{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}@keyframes dropIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:no-preference){.order{transition:box-shadow .18s,transform .18s,opacity .18s}.order:hover{transform:translateY(-1px)}.list .order{animation:fadeSlide .2s ease-out}.page-panel:not([hidden]){animation:fadeSlide .22s ease-out}.tembox{animation:fadeSlide .2s ease-out}}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .confirm-dialog{width:min(420px,calc(100vw - 32px));padding:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.24)}
 .confirm-dialog::backdrop{background:rgba(10,18,13,.48);backdrop-filter:blur(2px)}
 .confirm-dialog .dlg-body{padding:22px}
@@ -214,6 +213,65 @@ textarea{resize:vertical;min-height:52px}
 .empty-mini{color:var(--muted);padding:12px 0;font-size:13px}
 @media(max-width:850px){.menu-admin-grid,.options-grid,.dashboard-grid{grid-template-columns:1fr}.dash-wide{grid-column:auto}}
 @media(max-width:560px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading>.btn,.page-heading>.dash-date{margin-left:0}.dash-date{width:100%}.dash-date input{flex:1}.bar-row{grid-template-columns:90px minmax(30px,1fr) auto}.current-page{font-size:12px}}
+
+/* ---------- Hiệu ứng chuyển động: button, dropdown, nội dung xổ xuống ---------- */
+:root{--ease:cubic-bezier(.22,.61,.36,1)}
+
+/* Trạng thái đóng/mở (không phụ thuộc chuyển động, nên vẫn đúng khi người dùng tắt animation) */
+.navdropdown-panel{opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-8px) scale(.97);transform-origin:top left}
+.navdropdown-panel.open{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+.navarrow{display:inline-block}
+.navtoggle[aria-expanded="true"] .navarrow{transform:rotate(180deg)}
+.collapse{display:grid;grid-template-rows:0fr}
+.collapse.open{grid-template-rows:1fr}
+.collapse-inner{min-height:0;overflow:hidden;padding:3px;margin:-3px;opacity:0;visibility:hidden}
+.collapse.open .collapse-inner{opacity:1;visibility:visible}
+
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}
+@keyframes dlgIn{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes backdropIn{from{opacity:0}to{opacity:1}}
+
+@media (prefers-reduced-motion:no-preference){
+  /* Mọi button: đổi màu/viền/bóng/nâng nhẹ mượt thay vì nhảy tức thì */
+  .btn,.chip,button.stat,.seg button,.qty button,.navdropdown-panel button,.confirm-dialog .dlg-actions button{
+    transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),box-shadow .18s var(--ease),transform .16s var(--ease),filter .18s var(--ease),opacity .18s var(--ease)}
+  .navdropdown-panel button:hover{transform:translateX(3px)}
+  .stat,.dash-card{transition:border-color .18s var(--ease),box-shadow .18s var(--ease),transform .16s var(--ease)}
+  .order{transition:box-shadow .18s var(--ease),transform .18s var(--ease),opacity .18s var(--ease)}
+
+  /* Dropdown menu: mờ dần + trượt nhẹ khi mở, đóng cũng mượt (visibility trễ để thấy hiệu ứng đóng) */
+  .navdropdown-panel{transition:opacity .18s var(--ease),transform .2s var(--ease),visibility 0s linear .2s}
+  .navdropdown-panel.open{transition-delay:0s}
+  .navarrow{transition:transform .22s var(--ease)}
+
+  /* Nội dung xổ xuống: chiều cao trượt mượt 0fr -> 1fr */
+  .collapse{transition:grid-template-rows .28s var(--ease)}
+  .collapse-inner{transition:opacity .22s var(--ease),visibility 0s linear .28s}
+  .collapse.open .collapse-inner{transition-delay:0s}
+
+  /* Ghi chú trong form, toast và hộp thoại xuất hiện mượt */
+  .note:not([hidden]){animation:dropIn .2s var(--ease)}
+  .toast:not([hidden]){animation:toastIn .24s var(--ease)}
+  .confirm-dialog[open]{animation:dlgIn .22s var(--ease)}
+  .confirm-dialog[open]::backdrop{animation:backdropIn .22s ease-out}
+}
+
+/* Hover chỉ áp dụng trên thiết bị có chuột, tránh bị "dính" hover trên điện thoại */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  :where(.btn:not(:disabled)):hover{transform:translateY(-1px);box-shadow:0 3px 10px #0000001f;border-color:var(--accent)}
+  :where(.btn.primary:not(:disabled)):hover{filter:brightness(1.08)}
+  :where(.btn.danger:not(:disabled)):hover{border-color:var(--danger);background:var(--cancel-bg)}
+  :where(.chip:not(:disabled):not([aria-pressed="true"])):hover{background:var(--accent-soft);border-color:var(--accent);transform:translateY(-1px)}
+  :where(.chip[aria-pressed="true"]:not(:disabled)):hover{filter:brightness(1.07)}
+  :where(.seg button:not(:disabled):not([aria-pressed="true"])):hover{background:var(--surface2)}
+  :where(.qty button:not(:disabled)):hover{background:var(--surface2)}
+  :where(button.stat:not([aria-pressed="true"])):hover{border-color:var(--accent);box-shadow:0 6px 16px #0000001a;transform:translateY(-2px)}
+  :where(.confirm-dialog .dlg-actions button):hover{filter:brightness(1.06);transform:translateY(-1px)}
+}
+/* Nhấn xuống: co nhẹ lại (đặt sau hover để luôn thắng) */
+@media (prefers-reduced-motion:no-preference){
+  :where(.btn:not(:disabled)):active,:where(.chip:not(:disabled)):active,:where(.seg button:not(:disabled)):active,.qty button:not(:disabled):active,button.stat:active,.confirm-dialog .dlg-actions button:active{transform:scale(.96);box-shadow:none}
+}
 </style>
 
 <div class="wrap">
@@ -223,8 +281,8 @@ textarea{resize:vertical;min-height:52px}
       <div class="head-tools">
         <span class="sync sr" id="sync" role="status" aria-live="polite"><i></i><span id="syncTxt">Đang kết nối…</span></span>
         <div class="navdropdown">
-          <button class="btn small primary navtoggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navDropdown">☰ Menu <span aria-hidden="true">▾</span></button>
-          <div class="navdropdown-panel" id="navDropdown" hidden>
+          <button class="btn small primary navtoggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="navDropdown">☰ Menu <span class="navarrow" aria-hidden="true">▾</span></button>
+          <div class="navdropdown-panel" id="navDropdown">
             <button type="button" data-page="orders"><span>📦</span><span><b>Đơn hàng</b><small>Quản lý đơn, trạng thái và in tem</small></span></button>
             <button type="button" data-page="menu"><span>🍹</span><span><b>Menu</b><small>Chỉnh sửa món, giá, size và tùy chọn</small></span></button>
             <button type="button" data-page="dashboard"><span>📊</span><span><b>Dashboard</b><small>Tổng quan hoạt động kinh doanh</small></span></button>
@@ -307,12 +365,13 @@ textarea{resize:vertical;min-height:52px}
         <button class="btn primary" id="btnReport" type="button">Tải báo cáo (.xlsx)</button>
       </div>
     </div>
-    <div class="row2" id="repRange" style="margin-bottom:10px;max-width:560px" hidden>
+    <div class="collapse" id="repRangeWrap"><div class="collapse-inner">
+    <div class="row2" id="repRange" style="margin-bottom:10px;max-width:560px">
       <div class="field"><label for="rFrom">Từ ngày</label><input type="date" id="rFrom"></div>
       <div class="field"><label for="rT1">Từ giờ</label><input type="time" id="rT1"></div>
       <div class="field"><label for="rTo">Đến ngày</label><input type="date" id="rTo"></div>
       <div class="field"><label for="rT2">Đến giờ</label><input type="time" id="rT2"></div>
-    </div>
+    </div></div></div>
     <p class="hint" style="margin:0">Ngày, Tuần, Tháng tính theo ngày đang xem ở trên: Ngày là đúng ngày đó, Tuần là thứ Hai đến Chủ nhật chứa ngày đó, Tháng là cả tháng chứa ngày đó. Tùy chọn lấy các đơn có ngày giờ nằm trong khoảng bạn nhập. File gồm 6 sheet: Tổng quan, Theo ngày, Theo món, Theo giờ, Tùy chọn và ghi chú, Chi tiết đơn. Không có thông tin tiền.</p>
   </section>
 </div>
@@ -1128,7 +1187,7 @@ function renderReportInfo(){
   var el=$('repInfo');if(!el)return;
   var per=periodOf(repKind,view.date),c=collect(per);
   var act=c.orders.filter(function(g){return g.status!=='Hủy'}),cups=act.reduce(function(s,g){return s+g.qty},0);
-  $('repRange').hidden=repKind!=='custom';
+  $('repRangeWrap').classList.toggle('open',repKind==='custom');
   var bad=repKind==='custom'?rangeError():'';
   el.textContent=bad?bad:per.label+': '+c.orders.length+' đơn ('+act.length+' đơn không hủy), '+cups+' ly.';
   $('repKind').innerHTML=KINDS.map(function(k){return '<button type="button" class="on-rep" data-rep="'+k.k+'" aria-pressed="'+(repKind===k.k)+'">'+k.lab+'</button>'}).join('');
@@ -1333,18 +1392,21 @@ function showPage(page){
   $('toolbarCaptionDescription').textContent=caption[1];
   $('toolbarCaptionDescription').hidden=!caption[1];
   if($('currentPageLabel'))$('currentPageLabel').textContent=page==='orders'?'Đơn':page==='menu'?'Menu':'Dashboard';
-  $('navDropdown').hidden=true;$('menuToggle').setAttribute('aria-expanded','false');
+  setNav(false);
   if(page==='menu')renderMenuAdmin();
   if(page==='dashboard'){$('dashDate').value=view.date;renderDashboard()}
 }
+function setNav(open){$('navDropdown').classList.toggle('open',open);$('menuToggle').setAttribute('aria-expanded',String(open))}
 $('menuToggle').addEventListener('click',function(){
-  var open=$('navDropdown').hidden;
-  $('navDropdown').hidden=!open;$('menuToggle').setAttribute('aria-expanded',String(open));
+  setNav(!$('navDropdown').classList.contains('open'));
 });
 document.addEventListener('click',function(e){
   var item=e.target.closest('[data-page]');
   if(item&&item.closest('#navDropdown')){showPage(item.dataset.page);return}
-  if(!e.target.closest('.navdropdown')){$('navDropdown').hidden=true;$('menuToggle').setAttribute('aria-expanded','false')}
+  if(!e.target.closest('.navdropdown'))setNav(false);
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&$('navDropdown').classList.contains('open')){setNav(false);$('menuToggle').focus()}
 });
 function resetMenuEditor(){
   editingMenuName=null;$('menuEditorTitle').textContent='Thêm món mới';$('mName').value='';
