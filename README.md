@@ -18,7 +18,20 @@ Quota miễn phí và model khả dụng phụ thuộc vào tài khoản, khu v�
 
 Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh chụp của cùng một đơn (có thể dùng nhiều ảnh khi đơn bị cuộn dài), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình `GEMINI_API_KEY` và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
 
-### Gọi API
+### Nhập menu từ ảnh
+
+Trên trang **Menu**, bấm **Nhập ảnh menu** ở đầu mục Danh sách món (hoặc kéo thả / dán Ctrl+V ảnh vào trang), chọn tối đa 4 ảnh của cùng một menu. Ảnh được gửi tới `/api/parse-menu` (cùng `GEMINI_API_KEY` với `/api/parse-order`), AI đọc ra danh sách món rồi mở hộp thoại để bạn kiểm tra:
+
+- Món chưa có trong menu được thêm mới với tên, nhóm, giá theo size mà AI đọc được. Bạn sửa trực tiếp từng ô hoặc bỏ chọn món không muốn thêm.
+- Món đã có (khớp theo tên hoặc tên hiển thị, không phân biệt hoa thường và dấu) chỉ được cập nhật giá theo size; tên, nhóm và tên hiển thị giữ nguyên. Giá cũ vẫn được giữ cho các đơn đã ghi nhận.
+- Nhóm tùy chọn đọc được như Topping có thể gộp vào mục Tùy chọn đi kèm.
+- Giá ghi theo nghìn đồng ("45") được hiểu là 45.000đ và có cảnh báo; giá không đọc được để 0đ và có cảnh báo; menu không ghi size dùng size "Mặc định".
+
+Menu vẫn lưu trên trình duyệt (`localStorage`) như khi sửa tay. Chụp rõ chữ giá; menu rất dài nên chia thành nhiều ảnh.
+
+`POST /api/parse-menu` nhận `{ images: [dataUrl, ...], menu: [{n, label}], groups: [...] }` (hai trường sau tùy chọn) và trả `{ ok, confidence, items: [{g, n, p, match}], extraOptions, warnings }`; `match` là tên món đã có trong menu nếu trùng, rỗng nếu là món mới. Mã lỗi tương tự bảng bên dưới, thêm `422 not_a_menu` (ảnh không phải menu) và `502 output_truncated` (menu quá dài, hãy chia ảnh).
+
+### Gọi API đọc đơn
 
 ```js
 const res = await fetch('/api/parse-order', {

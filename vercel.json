@@ -2,6 +2,9 @@
   "functions": {
     "api/parse-order.js": {
       "maxDuration": 30
+    },
+    "api/parse-menu.js": {
+      "maxDuration": 60
     }
   }
 }
