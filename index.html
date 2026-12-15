@@ -393,12 +393,13 @@ textarea{resize:vertical;min-height:52px}
       <div><h2>Tem đã chọn</h2><p id="temInfo">Chọn đơn ở danh sách để xem tem của đơn đó.</p></div>
       <div class="actions" style="margin:0">
         <button class="btn small ghost" id="btnSelNone" type="button">Bỏ chọn</button>
-        <button class="btn primary" id="btnDownload" type="button" disabled>Tải file in tem</button>
+        <button class="btn primary" id="btnPrint" type="button" disabled title="Mở hộp thoại in cho tất cả tem đang xem">🖨 In tem</button>
+        <button class="btn" id="btnDownload" type="button" disabled>Tải file in tem</button>
         <button class="btn" id="btnMarkPrinted" type="button" disabled>Đánh dấu đã in</button>
       </div>
     </div>
     <div class="temgrid" id="temgrid"></div>
-    <p class="hint" id="temHelp" style="margin:12px 0 0">In từng tem: bấm chuột phải vào ảnh tem, chọn “Mở hình ảnh trong thẻ mới”, rồi bấm Ctrl+P và chọn khổ giấy 50x30 mm. Cũng có thể “Sao chép hình ảnh” hoặc “Lưu hình ảnh thành…”. In nhiều tem một lần thì dùng “Tải file in tem”. Sau khi in bấm “Đánh dấu đã in”.</p>
+    <p class="hint" id="temHelp" style="margin:12px 0 0">Bấm “In tem” để in tất cả tem đang xem (chọn khổ giấy 50x30 mm, lề 0 trong hộp thoại in). In từng tem: bấm chuột phải vào ảnh tem, chọn “Mở hình ảnh trong thẻ mới”, rồi bấm Ctrl+P và chọn khổ giấy 50x30 mm. Cũng có thể “Sao chép hình ảnh” hoặc “Lưu hình ảnh thành…”. In nhiều tem một lần thì dùng “Tải file in tem”. Sau khi in bấm “Đánh dấu đã in”.</p>
   </section>
 
   <section class="card temsec" id="reportsec" aria-label="Báo cáo Excel">
@@ -880,6 +881,7 @@ function renderTems(gs){
   var tems=[];chosen.forEach(function(g){tems=tems.concat(temsOf(g))});
   var grid=$('temgrid');
   $('btnDownload').disabled=!tems.length;
+  $('btnPrint').disabled=!tems.length;
   $('btnMarkPrinted').disabled=!chosen.length;
   if(!tems.length){
     $('temInfo').textContent=chosen.length?'Đơn đã chọn không có tem để in.':'Chọn đơn ở danh sách để xem tem của đơn đó.';
@@ -1418,6 +1420,25 @@ $('btnMarkPrinted').onclick=function(){
   if(!gs.length){toast('Các đơn đã chọn đã in rồi');return}
   openConfirmDialog('Xác nhận cập nhật trạng thái?','Sau khi xác nhận, trạng thái các đơn đã chọn sẽ bị khóa và không thể thay đổi thêm.',gs.length+' đơn · Đã in','Xác nhận',function(){setStatus(new Set(gs.map(function(g){return g.key})),'Đã in').then(function(){toast('Đã khóa trạng thái '+gs.length+' đơn')})});
 };
+/* In thẳng: nạp bố cục tem vào iframe ẩn rồi gọi hộp thoại in, không cần mở tab mới hay tải file */
+function printTems(){
+  if(!lastTems.length){toast('Chưa có tem để in');return}
+  var old=$('printFrame');if(old&&old.parentNode)old.parentNode.removeChild(old);
+  var frame=document.createElement('iframe');
+  frame.id='printFrame';frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
+  frame.style.cssText='position:fixed;right:0;bottom:0;width:60mm;height:40mm;border:0;opacity:0;pointer-events:none';
+  var cleanup=function(){setTimeout(function(){if(frame.parentNode)frame.parentNode.removeChild(frame)},1000)};
+  var fail=function(){cleanup();toast('Không mở được hộp thoại in, hãy dùng “Tải file in tem”')};
+  document.body.appendChild(frame);
+  try{
+    /* Ghi thẳng nội dung rồi in sau một nhịp ngắn, không chờ sự kiện load (iframe trắng cũng bắn load trước khi có nội dung) */
+    var win=frame.contentWindow,d=win.document;
+    d.open();d.write(printFile(lastTems));d.close();
+    win.addEventListener('afterprint',cleanup);
+    setTimeout(function(){try{win.focus();win.print()}catch(err){fail()}},300);
+  }catch(err){fail()}
+}
+$('btnPrint').onclick=printTems;
 $('btnDownload').onclick=function(){
   if(!lastTems.length)return;
   var name='tem-'+view.date+'-'+lastTems.length+'-ly.html',data=printFile(lastTems);
