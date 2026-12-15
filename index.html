@@ -911,7 +911,7 @@ function render(){
   $('vDate').value=view.date;
   renderReportInfo();
   if(activePage==='dashboard')renderDashboard();
-  $('vApp').innerHTML='<button type="button" class="chip" data-vapp="" aria-pressed="'+(!view.app)+'">Tất cả app</button>'+APPS.slice(0,4).map(function(a){return '<button type="button" class="chip" data-vapp="'+a.n+'" aria-pressed="'+(view.app===a.n)+'">'+a.n+'</button>'}).join('');
+  $('vApp').innerHTML='<button type="button" class="chip" data-vapp="" aria-pressed="'+(!view.app)+'">Tất cả app</button>'+APPS.map(function(a){return '<button type="button" class="chip" data-vapp="'+a.n+'" aria-pressed="'+(view.app===a.n)+'">'+a.n+'</button>'}).join('');
 }
 
 /* ---------- Form nhập ---------- */
