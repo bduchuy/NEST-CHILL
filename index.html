@@ -841,7 +841,7 @@ function printFile(tems){
 function renderStats(gs){
   var c={'Mới':0,'Đã in':0,'Đã giao':0,'Hủy':0},cups=0,rev=0;
   gs.forEach(function(g){c[g.status]++;cups+=g.qty;rev+=g.total});
-  var h='';
+  var h='<button type="button" class="stat" data-st="" aria-pressed="'+(!view.status)+'"><b>'+gs.length+'</b><span>Tất cả</span></button>';
   STATUS.forEach(function(s){h+='<button type="button" class="stat s-'+s.c+'" data-st="'+s.k+'" aria-pressed="'+(view.status===s.k)+'"><b>'+c[s.k]+'</b><span>'+s.lab+'</span></button>'});
   h+='<div class="stat"><b>'+cups+'</b><span>Tổng ly</span></div><div class="stat money"><b>'+money(rev)+'</b><span>Doanh thu (không tính đơn hủy)</span></div>';
   $('stats').innerHTML=h;
@@ -1355,7 +1355,7 @@ document.addEventListener('click',function(e){
   if(b.dataset.group&&b.closest('#fGroup')){f.group=b.dataset.group;f.item='';f.size='';f.ice='';f.sweet='';f.options={};renderForm();return}
   if(b.dataset.size&&b.closest('#fSize')){f.size=b.dataset.size;renderForm();return}
   if(b.dataset.note&&b.closest('#noteChips')){f.note=f.note?f.note+', '+b.dataset.note:b.dataset.note;$('fNote').value=f.note;return}
-  if(b.dataset.st!==undefined&&b.closest('#stats')){view.status=view.status===b.dataset.st?'':b.dataset.st;render();return}
+  if(b.dataset.st!==undefined&&b.closest('#stats')){view.status=view.status===b.dataset.st?'':b.dataset.st;currentOrderPage=1;render();return}
   if(b.dataset.rep&&b.closest('#repKind')){repKind=b.dataset.rep;render();return}
   if(b.dataset.vapp!==undefined&&b.closest('#vApp')){view.app=b.dataset.vapp;currentOrderPage=1;render();return}
   var card=b.closest('.order');
