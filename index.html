@@ -380,9 +380,8 @@ textarea{resize:vertical;min-height:52px}
       <div class="tools">
         <div class="datenav"><button class="btn small" id="dPrev" type="button" aria-label="Ngày trước">◀</button><input type="date" id="vDate" aria-label="Ngày xem"><button class="btn small" id="dNext" type="button" aria-label="Ngày sau">▶</button><button class="btn small" id="dToday" type="button">Hôm nay</button></div>
         <div class="grow"><input type="search" id="vSearch" placeholder="Tìm mã đơn hoặc tên món" aria-label="Tìm đơn"></div>
-        <div class="chips" id="vApp" role="group" aria-label="Lọc theo Food App"></div>
       </div>
-      <div class="tools" style="margin-top:-2px"><label class="lab" for="orderSort">Sắp xếp</label><select id="orderSort" style="max-width:210px"><option value="newest">Ngày mới nhất</option><option value="oldest">Ngày cũ nhất</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select><span class="lab">Trạng thái</span><div class="chips" id="vStatus" role="group" aria-label="Lọc theo trạng thái"></div></div>
+      <div class="tools"><label class="lab" for="orderSort">Sắp xếp</label><select id="orderSort" style="max-width:210px"><option value="newest">Ngày mới nhất</option><option value="oldest">Ngày cũ nhất</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select><div class="chips" id="vApp" role="group" aria-label="Lọc theo Food App"></div></div>
       <div class="order-bulk-actions"><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger" id="btnDeleteSelected" type="button" disabled>Xóa đơn đã chọn</button></div>
       <div class="list" id="list"></div><div class="pagination" id="pagination"></div>
     </main>
@@ -910,8 +909,6 @@ function render(){
   if(ready&&lines.some(function(l){return l.sample}))$('list').insertAdjacentHTML('beforeend','<div class="hint" style="text-align:center;padding:6px"><button class="btn small danger" id="btnClearSample" type="button">Xóa tất cả đơn mẫu</button></div>');
   lastTems=[];gs.filter(function(g){return sel.has(g.key)}).forEach(function(g){lastTems=lastTems.concat(temsOf(g))});
   $('vDate').value=view.date;
-  var cnt={'Mới':0,'Đã in':0,'Đã giao':0,'Hủy':0};gs.forEach(function(g){cnt[g.status]++});
-  $('vStatus').innerHTML='<button type="button" class="chip" data-vstatus="" aria-pressed="'+(!view.status)+'">Tất cả ('+gs.length+')</button>'+STATUS.map(function(x){return '<button type="button" class="chip" data-vstatus="'+x.k+'" aria-pressed="'+(view.status===x.k)+'">'+x.lab+' ('+cnt[x.k]+')</button>'}).join('');
   renderReportInfo();
   if(activePage==='dashboard')renderDashboard();
   $('vApp').innerHTML='<button type="button" class="chip" data-vapp="" aria-pressed="'+(!view.app)+'">Tất cả app</button>'+APPS.slice(0,4).map(function(a){return '<button type="button" class="chip" data-vapp="'+a.n+'" aria-pressed="'+(view.app===a.n)+'">'+a.n+'</button>'}).join('');
@@ -1359,7 +1356,6 @@ document.addEventListener('click',function(e){
   if(b.dataset.size&&b.closest('#fSize')){f.size=b.dataset.size;renderForm();return}
   if(b.dataset.note&&b.closest('#noteChips')){f.note=f.note?f.note+', '+b.dataset.note:b.dataset.note;$('fNote').value=f.note;return}
   if(b.dataset.st!==undefined&&b.closest('#stats')){view.status=view.status===b.dataset.st?'':b.dataset.st;render();return}
-  if(b.dataset.vstatus!==undefined&&b.closest('#vStatus')){view.status=b.dataset.vstatus;currentOrderPage=1;render();return}
   if(b.dataset.rep&&b.closest('#repKind')){repKind=b.dataset.rep;render();return}
   if(b.dataset.vapp!==undefined&&b.closest('#vApp')){view.app=b.dataset.vapp;currentOrderPage=1;render();return}
   var card=b.closest('.order');
