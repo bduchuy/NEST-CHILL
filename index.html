@@ -715,10 +715,17 @@ function requestDeleteOrders(keys){
 }
 function setStatus(keys,status){
   var ps=[];
-  lines.forEach(function(l){if(keys.has(l.date+'|'+l.code)&&l.status!==status&&!l.statusLocked){l.status=status;l.statusLocked=true;ps.push(l)}});
+  var locked=isFinalStatus(status);
+  lines.forEach(function(l){
+    var canChange=!l.statusLocked||!isFinalStatus(l.status);
+    if(keys.has(l.date+'|'+l.code)&&l.status!==status&&canChange){l.status=status;l.statusLocked=locked;ps.push(l)}
+  });
   render();
-  if(mode==='db')return Promise.all(ps.map(function(l){return store.doc(l.id).update({status:status,statusLocked:true})})).catch(function(){toast('Chưa cập nhật được trạng thái')});
+  if(mode==='db')return Promise.all(ps.map(function(l){return store.doc(l.id).update({status:status,statusLocked:locked})})).catch(function(){toast('Chưa cập nhật được trạng thái')});
   lsSave();return Promise.resolve();
+}
+function isFinalStatus(status){
+  return status==='Đã giao'||status==='Hủy';
 }
 function initData(){
   var timer=setTimeout(function(){if(!ready)useLocal()},10000);
@@ -751,9 +758,10 @@ function groupsOf(date){
   var arr=Array.from(map.values()),temNo=0;
   arr.forEach(function(g,i){
     g.stt=i+1;g.app=g.lines[0].app;g.time=g.lines[0].time;g.key=date+'|'+g.code;
-    g.mixed=g.lines.some(function(l){return l.app!==g.app});g.statusLocked=g.lines.every(function(l){return !!l.statusLocked});
+    g.mixed=g.lines.some(function(l){return l.app!==g.app});
     var act=g.lines.filter(function(l){return l.status!=='Hủy'});
     g.status=!act.length?'Hủy':act.some(function(l){return (l.status||'Mới')==='Mới'})?'Mới':act.some(function(l){return l.status==='Đã in'})?'Đã in':'Đã giao';
+    g.statusLocked=isFinalStatus(g.status);
     g.qty=act.reduce(function(s,l){return s+(l.qty||1)},0);
     g.total=act.reduce(function(s,l){return s+priceOf(l)},0);
     if(g.qty){g.t1=temNo+1;temNo+=g.qty;g.t2=temNo}
@@ -1360,7 +1368,11 @@ document.addEventListener('click',function(e){
     if(b.dataset.set){
       if(g.statusLocked||g.status===b.dataset.set)return;
       if(b.dataset.set!==g.status){
-        openConfirmDialog('Xác nhận đổi trạng thái?','Sau khi xác nhận, trạng thái đơn sẽ bị khóa và không thể thay đổi thêm.','Đơn #'+g.stt+' · '+g.code+' · '+statusMeta(b.dataset.set).lab,'Xác nhận',function(){setStatus(new Set([key]),b.dataset.set).then(function(){toast('Đã cập nhật và khóa trạng thái đơn')})});
+        if(isFinalStatus(b.dataset.set)){
+          openConfirmDialog('Xác nhận đổi trạng thái?','Sau khi xác nhận, trạng thái đơn sẽ bị khóa và không thể thay đổi thêm.','Đơn #'+g.stt+' · '+g.code+' · '+statusMeta(b.dataset.set).lab,'Xác nhận',function(){setStatus(new Set([key]),b.dataset.set)});
+        }else{
+          setStatus(new Set([key]),b.dataset.set);
+        }
         return;
       }
       return;
@@ -1417,8 +1429,8 @@ $('orderSort').addEventListener('change',function(){currentOrderPage=1;render()}
 $('btnSelNone').onclick=function(){sel.clear();render()};
 $('btnMarkPrinted').onclick=function(){
   var gs=groupsOf(view.date).filter(function(g){return sel.has(g.key)&&g.status==='Mới'&&!g.statusLocked});
-  if(!gs.length){toast('Các đơn đã chọn đã in rồi');return}
-  openConfirmDialog('Xác nhận cập nhật trạng thái?','Sau khi xác nhận, trạng thái các đơn đã chọn sẽ bị khóa và không thể thay đổi thêm.',gs.length+' đơn · Đã in','Xác nhận',function(){setStatus(new Set(gs.map(function(g){return g.key})),'Đã in').then(function(){toast('Đã khóa trạng thái '+gs.length+' đơn')})});
+  if(!gs.length)return;
+  setStatus(new Set(gs.map(function(g){return g.key})),'Đã in');
 };
 /* In thẳng: nạp bố cục tem vào iframe ẩn rồi gọi hộp thoại in, không cần mở tab mới hay tải file */
 function printTems(){
