@@ -80,11 +80,12 @@ textarea{resize:vertical;min-height:52px}
 .chip.size{min-width:84px;text-align:center}
 .chip small{display:block;font-size:11px;opacity:.8;font-weight:500}
 .chip:disabled{opacity:.4;cursor:not-allowed}
-.qty{display:grid;grid-template-columns:1fr 34px 1fr;width:100%;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
+.qty{display:grid;grid-template-columns:1fr 56px 1fr;width:100%;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg)}
 .qty button{border:0;background:transparent;width:38px;height:38px;font-size:18px;text-align:center}
 .qty button:first-child{justify-self:start}
 .qty button:last-child{justify-self:end}
-.qty output{width:34px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.qty input[type=text]{width:56px;min-height:38px;padding:0;border:0;border-radius:0;background:transparent;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.qty input[type=text]:focus-visible{outline-offset:-2px}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600;min-height:38px}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn.ghost{background:transparent}
@@ -274,6 +275,16 @@ textarea{resize:vertical;min-height:52px}
 }
 
 /* Ripple khi bấm nút + thanh biểu đồ Dashboard chạy dần ra */
+.drop-overlay{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:16px;background:rgba(10,18,13,.55);backdrop-filter:blur(2px);opacity:0;visibility:hidden;pointer-events:none}
+.drop-overlay.show{opacity:1;visibility:visible}
+.drop-overlay>div{border:3px dashed #fff;border-radius:20px;padding:36px 44px;color:#fff;background:rgba(28,107,73,.4);font-size:18px;font-weight:700;text-align:center}
+.drop-overlay small{display:block;margin-top:6px;font-size:13px;font-weight:500;opacity:.9}
+@media (prefers-reduced-motion:no-preference){
+  .drop-overlay{transition:opacity .18s var(--ease),visibility 0s linear .18s}
+  .drop-overlay.show{transition-delay:0s}
+  .drop-overlay>div{transform:scale(.96);transition:transform .2s var(--ease)}
+  .drop-overlay.show>div{transform:none}
+}
 @keyframes rippleOut{from{transform:scale(0);opacity:.22}to{transform:scale(1);opacity:0}}
 @keyframes barGrow{from{width:0}}
 @media (prefers-reduced-motion:no-preference){
@@ -323,8 +334,9 @@ textarea{resize:vertical;min-height:52px}
 
   <div class="layout">
     <aside class="card form" id="formCard" aria-label="Nhập món">
-      <h2><span id="formTitle">Nhập món</span><span class="form-head-actions"><button class="btn small" id="btnImportImage" type="button">↑ Nhập ảnh đơn</button><button class="btn small ghost" id="btnNewOrder" type="button">Đơn mới</button></span></h2>
+      <h2><span id="formTitle">Nhập món</span><span class="form-head-actions"><button class="btn small" id="btnImportImage" type="button" title="Chọn ảnh, hoặc kéo thả / dán (Ctrl+V) ảnh vào trang">↑ Nhập ảnh đơn</button><button class="btn small ghost" id="btnNewOrder" type="button">Đơn mới</button></span></h2>
       <input id="orderImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+      <p class="hint" style="margin:-4px 0 10px">Mẹo: kéo thả hoặc dán (Ctrl+V) ảnh đơn vào trang để nhập nhanh, tối đa 4 ảnh.</p>
       <div class="note" id="formNote" hidden></div>
       <div class="field"><label for="fCode">Mã đơn</label><input type="text" id="fCode" autocomplete="off" placeholder="Ví dụ GF-2363"></div>
       <div class="field"><span class="lab" id="lApp">Food App</span><div class="chips" id="fApp" role="group" aria-labelledby="lApp"></div></div>
@@ -340,7 +352,7 @@ textarea{resize:vertical;min-height:52px}
         <div class="field"><label for="fSweet">Độ ngọt</label><select id="fSweet"></select></div>
       </div>
       <div class="field"><span class="lab" id="lQty">Số lượng</span>
-        <div class="qty" role="group" aria-labelledby="lQty"><button type="button" id="qMinus" aria-label="Giảm">−</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="Tăng">+</button></div></div>
+        <div class="qty" role="group" aria-labelledby="lQty"><button type="button" id="qMinus" aria-label="Giảm">−</button><input id="qVal" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" placeholder="0" aria-label="Số lượng (nhập tay hoặc dùng nút + −)"><button type="button" id="qPlus" aria-label="Tăng">+</button></div></div>
       <div class="field"><label for="fNote">Ghi chú</label><textarea id="fNote" placeholder="Ví dụ ít đá hơn, không ống hút"></textarea>
         <div class="chips" id="noteChips"></div></div><div id="extraOptionsForm"></div>
       <p class="err" id="fErr" role="alert"></p>
@@ -426,6 +438,7 @@ textarea{resize:vertical;min-height:52px}
   </section>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="drop-overlay" id="dropOverlay" aria-hidden="true"><div>Thả ảnh đơn vào đây<small>JPG, PNG, WebP hoặc GIF · tối đa 4 ảnh của cùng một đơn</small></div></div>
 
 <dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogDesc">
   <div class="dlg-body">
@@ -878,7 +891,7 @@ function renderForm(){
   $('fSweet').innerHTML='<option value=""'+(f.sweet?'':' selected')+'>Chọn độ ngọt</option>'+SWEET.map(function(x){return '<option'+(x===f.sweet?' selected':'')+'>'+x+'</option>'}).join('');
   $('noteChips').innerHTML=NOTES.map(function(n){return '<button type="button" class="chip" data-note="'+esc(n)+'">'+esc(n)+'</button>'}).join('');
   $('extraOptionsForm').innerHTML=EXTRA_OPTIONS.map(function(opt,i){var val=(f.options||{})[opt.name]||'';return '<div class="field"><label for="extraOpt'+i+'">'+esc(opt.name)+'</label><select id="extraOpt'+i+'" data-extra-option="'+esc(opt.name)+'"><option value="">Không chọn</option>'+opt.values.map(function(v){return '<option'+(v===val?' selected':'')+'>'+esc(v)+'</option>'}).join('')+'</select></div>'}).join('');
-  $('fCode').value=f.code;$('fDate').value=f.date;$('fTime').value=f.time;$('fNote').value=f.note;$('qVal').textContent=f.qty||'';
+  $('fCode').value=f.code;$('fDate').value=f.date;$('fTime').value=f.time;$('fNote').value=f.note;$('qVal').value=f.qty||'';
   $('formTitle').textContent=editing?'Sửa món':'Nhập món';
   $('btnAdd').textContent=editing?'Lưu thay đổi':'Thêm món';
   $('btnCancelEdit').hidden=!editing;
@@ -1064,7 +1077,51 @@ $('btnImportImage').addEventListener('click',function(){
 });
 $('orderImageInput').addEventListener('change',function(e){
   var files=Array.prototype.slice.call(e.target.files||[]);
-  e.target.value='';importOrderImages(files);
+  e.target.value='';importImageFiles(files);
+});
+/* Nhập ảnh đơn bằng kéo thả hoặc dán từ clipboard (dùng chung luồng với nút chọn ảnh) */
+var IMG_TYPES=['image/jpeg','image/png','image/webp','image/gif'];
+function importImageFiles(list){
+  var all=Array.prototype.slice.call(list||[]);
+  var files=all.filter(function(x){return IMG_TYPES.indexOf(x.type)>=0});
+  if(!files.length){if(all.length)toast('Chỉ hỗ trợ ảnh JPG, PNG, WebP hoặc GIF');return}
+  if($('btnImportImage').disabled){toast('Đang đọc ảnh, vui lòng chờ xong rồi thử lại');return}
+  importOrderImages(files);
+}
+function dropAllowed(){return activePage==='orders'&&!document.querySelector('dialog[open]')}
+function dragHasFiles(e){var t=e.dataTransfer&&e.dataTransfer.types;return !!t&&Array.prototype.indexOf.call(t,'Files')>=0}
+var dragDepth=0;
+function showDrop(on){$('dropOverlay').classList.toggle('show',on)}
+document.addEventListener('dragenter',function(e){
+  if(!dragHasFiles(e))return;
+  dragDepth++;if(dropAllowed())showDrop(true);
+});
+document.addEventListener('dragover',function(e){
+  if(!dragHasFiles(e))return;
+  e.preventDefault();e.dataTransfer.dropEffect=dropAllowed()?'copy':'none';
+});
+document.addEventListener('dragleave',function(e){
+  if(!dragHasFiles(e))return;
+  dragDepth=Math.max(0,dragDepth-1);if(!dragDepth)showDrop(false);
+});
+document.addEventListener('drop',function(e){
+  if(!dragHasFiles(e))return;
+  e.preventDefault();dragDepth=0;showDrop(false);
+  if(dropAllowed())importImageFiles(e.dataTransfer.files);
+});
+/* Nếu người dùng hủy kéo (Esc) thì con trỏ hoạt động lại: tắt lớp phủ */
+window.addEventListener('pointermove',function(){if(dragDepth){dragDepth=0;showDrop(false)}},{passive:true});
+document.addEventListener('paste',function(e){
+  var cd=e.clipboardData;
+  if(!cd||!dropAllowed())return;
+  var imgs=Array.prototype.slice.call(cd.files||[]).filter(function(x){return /^image\//.test(x.type)});
+  if(!imgs.length&&cd.items){
+    Array.prototype.forEach.call(cd.items,function(it){
+      if(it.kind==='file'&&/^image\//.test(it.type)){var x=it.getAsFile();if(x)imgs.push(x)}
+    });
+  }
+  if(!imgs.length)return;
+  e.preventDefault();importImageFiles(imgs);
 });
 $('imageImportCancel').addEventListener('click',function(){
   pendingImageImport=null;$('imageImportDialog').close();
@@ -1134,8 +1191,21 @@ $('fIce').addEventListener('change',function(e){f.ice=e.target.value});
 $('fSweet').addEventListener('change',function(e){f.sweet=e.target.value});
 $('fNote').addEventListener('input',function(e){f.note=e.target.value});
 document.addEventListener('change',function(e){var n=e.target.dataset&&e.target.dataset.extraOption;if(n){f.options=f.options||{};f.options[n]=e.target.value}});
-$('qMinus').onclick=function(){f.qty=Math.max(0,f.qty-1);$('qVal').textContent=f.qty||''};
-$('qPlus').onclick=function(){f.qty=Math.min(50,f.qty+1);$('qVal').textContent=f.qty||''};
+function setQty(n){f.qty=Math.max(0,Math.min(50,n||0));$('qVal').value=f.qty||''}
+$('qMinus').onclick=function(){setQty(f.qty-1)};
+$('qPlus').onclick=function(){setQty(f.qty+1)};
+/* Nhập tay số lượng: chỉ nhận chữ số, tối đa 50 */
+$('qVal').addEventListener('input',function(e){
+  var digits=e.target.value.replace(/\D/g,'').slice(0,2),n=parseInt(digits,10)||0;
+  f.qty=Math.min(50,n);
+  e.target.value=n>50?'50':digits;
+});
+$('qVal').addEventListener('focus',function(e){e.target.select()});
+$('qVal').addEventListener('blur',function(e){e.target.value=f.qty||''});
+$('qVal').addEventListener('keydown',function(e){
+  if(e.key==='ArrowUp'){e.preventDefault();setQty(f.qty+1)}
+  else if(e.key==='ArrowDown'){e.preventDefault();setQty(f.qty-1)}
+});
 $('btnAdd').onclick=addOrSave;
 $('btnResetItem').onclick=function(){if(editing){editing=null;f.code='';f.app='';f.date='';f.time=''}resetItem();$('fErr').textContent='';renderForm();toast('Đã làm mới các tùy chọn món')};
 $('btnNewOrder').onclick=newOrder;
