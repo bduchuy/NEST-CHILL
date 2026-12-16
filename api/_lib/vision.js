@@ -1,6 +1,6 @@
 'use strict';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
 const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_CLOUDFLARE_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
 
@@ -66,7 +66,12 @@ function imageDataUrl(image) {
 
 async function callGemini({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs }) {
   const key = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const requestedModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const freeGeminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  if (!freeGeminiModels.includes(requestedModel)) {
+    throw new VisionError(400, 'gemini_model_not_allowlisted', 'Model Gemini này không nằm trong danh sách model Free Tier được cho phép.');
+  }
+  const model = requestedModel;
   const parts = images.map((img) => ({ inlineData: { mimeType: img.mediaType, data: img.data } }));
   parts.push({ text: userText });
   const generationConfig = {
@@ -170,9 +175,8 @@ async function generateVisionJSON(options) {
     groq: Boolean(process.env.GROQ_API_KEY),
     cloudflare: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
   };
-  // Strict free-tier policy: Gemini is intentionally excluded.
-  // Only Groq Free and Cloudflare Workers AI Free may be called, in this order.
-  const order = ['groq', 'cloudflare'];
+  // Strict free-tier routing: Groq first, Gemini Free Tier second, Cloudflare Free third.
+  const order = ['groq', 'gemini', 'cloudflare'];
   const available = order.filter((name) => configured[name]);
   if (!available.length) {
     throw new VisionError(500, 'server_not_configured',
