@@ -409,7 +409,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 @media (prefers-reduced-motion:no-preference){
   .btn,.chip,button.stat,.seg button,.qty button,.navdropdown-panel button,.confirm-dialog .dlg-actions button{
     transition:background-color .16s var(--ease),border-color .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease),transform .14s var(--ease),filter .16s var(--ease),opacity .16s var(--ease)}
-  .stat,.order{transition:border-color .16s var(--ease),box-shadow .16s var(--ease),opacity .16s var(--ease)}
+  .stat,.order{transition:border-color .16s var(--ease),box-shadow .2s var(--ease),opacity .16s var(--ease),transform .2s var(--ease)}
   .collapse{transition:grid-template-rows .28s var(--ease)}
   .collapse-inner{transition:opacity .22s var(--ease),visibility 0s linear .28s}
   .collapse.open .collapse-inner{transition-delay:0s}
@@ -442,6 +442,47 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 }
 @media (prefers-reduced-motion:no-preference){
   :where(.btn:not(:disabled)):active,:where(.chip:not(:disabled)):active,:where(.seg button:not(:disabled)):active,.qty button:not(:disabled):active,button.stat:active,.confirm-dialog .dlg-actions button:active{transform:scale(.97)}
+}
+/* ---------- Chuyển động bổ sung: Dashboard, Đơn, Menu ----------
+   Chỉ animate transform/opacity (riêng biểu đồ dùng stroke-dashoffset), mỗi hiệu ứng 0,2–0,6 s.
+   Lớp .pv-intro/.pv-swap/.play được JS bật tạm thời rồi gỡ, nên render lại thông thường không bị chạy lại hiệu ứng.
+   Dùng fill-mode "backwards" để sau khi chạy xong, hover/transform vẫn hoạt động bình thường. */
+@keyframes mvRise{from{opacity:0;transform:translateY(14px)}}
+@keyframes mvFade{from{opacity:.35}}
+@keyframes mvReveal{from{opacity:0}}
+@keyframes mvPop{from{opacity:0;transform:translateY(-8px) scale(.985)}}
+@keyframes mvSweep{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes mvDraw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
+#page-dashboard{--pv-shadow-hover:0 2px 4px rgba(74,35,20,.08),0 20px 38px -14px rgba(74,35,20,.4)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #page-dashboard{--pv-shadow-hover:0 2px 4px rgba(0,0,0,.4),0 20px 38px -14px rgba(0,0,0,.85)}}
+:root[data-theme="dark"] #page-dashboard{--pv-shadow-hover:0 2px 4px rgba(0,0,0,.4),0 20px 38px -14px rgba(0,0,0,.85)}
+@media (prefers-reduced-motion:no-preference){
+  /* Dashboard */
+  .pv-card{transition:transform .22s var(--ease),box-shadow .22s var(--ease)}
+  .pv-intro .pv-card{animation:mvRise .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*50ms)}
+  .pv-swap>:not(.pv-top){animation:mvFade .26s var(--ease)}
+  .pv-intro .pv-pie-sweep,.pv-swap .pv-pie-sweep{animation:mvSweep .6s var(--ease) backwards;animation-delay:.12s}
+  .pv-intro .pv-area-line,.pv-swap .pv-area-line{stroke-dasharray:var(--len);animation:mvDraw .6s var(--ease) backwards;animation-delay:.12s}
+  .pv-intro .pv-area-fill,.pv-swap .pv-area-fill{animation:mvReveal .6s var(--ease) backwards;animation-delay:.12s}
+  /* Trang Đơn */
+  .stats.play .stat{animation:mvRise .36s var(--ease) backwards;animation-delay:calc(var(--i,0)*40ms)}
+  .list.play .order,.list.play .empty{animation:mvRise .38s var(--ease) backwards;animation-delay:calc(var(--i,0)*50ms)}
+  .order.fresh{animation:mvPop .4s var(--ease) backwards}
+  .temgrid.play .tembox{animation:mvRise .34s var(--ease) backwards;animation-delay:calc(var(--i,0)*40ms)}
+  /* Trang Menu */
+  .menu-admin-list.play h3,.menu-admin-list.play .menu-admin-row{animation:mvRise .34s var(--ease) backwards;animation-delay:calc(var(--i,0)*35ms)}
+  .options-grid.play .options-admin-card{animation:mvRise .36s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
+  .menu-admin-row{transition:border-color .15s,background-color .15s,transform .2s var(--ease),box-shadow .2s var(--ease)}
+  .menu-admin-row.fresh{animation:mvPop .45s var(--ease) backwards}
+  .menu-editor.flash{animation:mvPop .3s var(--ease)}
+}
+/* Hover nhích lên chỉ cho thiết bị có chuột */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  .pv-card:not(.pv-static):hover{transform:translateY(-3px);box-shadow:var(--pv-shadow-hover)}
+  .order:hover{transform:translateY(-2px)}
+  .order:not(.sel):hover{box-shadow:var(--shadow)}
+  button.stat:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .menu-admin-row:hover{transform:translateX(3px);box-shadow:var(--shadow)}
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .appname{filter:brightness(1.5)}}
 :root[data-theme="dark"] .appname{filter:brightness(1.5)}
@@ -655,7 +696,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
       <section class="pv-card pv-area-card pv-pink"><h4 class="pv-h" id="dashWeekLabel">Tuần trước</h4><b class="pv-money" id="dashWeekValue"></b><div id="dashWeekChart"></div></section>
       <section class="pv-card pv-list"><h4 class="pv-h" id="dashItemsTitle">Món bán chạy</h4><div class="pv-items" id="dashItems"></div></section>
     </div>
-    <section class="pv-card">
+    <section class="pv-card pv-static">
       <div class="pv-table-head"><h4 class="pv-h">Đơn gần nhất</h4><div class="pv-chips" id="dashStatus"></div></div>
       <div class="pv-scroll" id="dashOrders"></div>
     </section>
@@ -1094,12 +1135,70 @@ function printFile(tems){
 }
 
 /* ---------- Vẽ giao diện ---------- */
+/* ---------- Hiệu ứng chuyển động (tự bỏ qua khi người dùng bật giảm chuyển động) ---------- */
+var mvEpoch=0;
+function mvReduced(){return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)}
+function mvStagger(nodes,cap){Array.prototype.forEach.call(nodes,function(el,i){el.style.setProperty('--i',Math.min(i,cap||14))})}
+function mvPlay(el,cls,ms){
+  if(!el||mvReduced())return;
+  el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  clearTimeout(el['_mv'+cls]);el['_mv'+cls]=setTimeout(function(){el.classList.remove(cls)},ms);
+}
+/* Số đếm từ 0 lên giá trị thật trong 0,6 s; nội dung HTML luôn chứa sẵn giá trị cuối nên không phụ thuộc JS */
+function mvCount(root){
+  if(mvReduced()||!root)return;
+  var epoch=mvEpoch;
+  Array.prototype.forEach.call(root.querySelectorAll('[data-count]'),function(el){
+    var to=+el.dataset.count,money_=el.dataset.kind==='money',t0=null,DUR=600;
+    if(!isFinite(to)||to<=0)return;
+    function fmt(v){return money_?money(v):String(v)}
+    function step(t){
+      if(!el.isConnected)return;
+      if(epoch!==mvEpoch){el.textContent=fmt(to);return}
+      if(t0===null)t0=t;
+      var p=Math.min(1,(t-t0)/DUR),e=1-Math.pow(1-p,3);
+      el.textContent=fmt(p<1?Math.round(to*e):to);
+      if(p<1)requestAnimationFrame(step);
+    }
+    el.textContent=fmt(0);requestAnimationFrame(step);
+  });
+}
+/* Đường biểu đồ vùng "vẽ" dần: đo chiều dài thực trên màn hình (đường dùng non-scaling-stroke) */
+function mvPrepDraw(root){
+  Array.prototype.forEach.call(root.querySelectorAll('.pv-area-line'),function(p){
+    var svg=p.ownerSVGElement;if(!svg||!p.getTotalLength)return;
+    var vb=svg.viewBox.baseVal,w=svg.clientWidth,h=svg.clientHeight;
+    if(!vb||!vb.width||!w||!h)return;
+    var sx=w/vb.width,sy=h/vb.height,L=p.getTotalLength(),n=48,prev=p.getPointAtLength(0),len=0,i,pt;
+    for(i=1;i<=n;i++){pt=p.getPointAtLength(L*i/n);len+=Math.sqrt(Math.pow((pt.x-prev.x)*sx,2)+Math.pow((pt.y-prev.y)*sy,2));prev=pt}
+    p.style.setProperty('--len',String(Math.ceil(len*1.03)+2));
+  });
+}
+function playOrders(withStats){
+  if(mvReduced())return;
+  if(withStats){mvStagger($('stats').children,10);mvPlay($('stats'),'play',900);mvCount($('stats'))}
+  mvStagger($('list').children,8);mvPlay($('list'),'play',900);
+}
+function playMenu(){
+  if(mvReduced())return;
+  mvStagger($('menuAdminList').querySelectorAll('h3,.menu-admin-row'),14);mvPlay($('menuAdminList'),'play',1000);
+  mvStagger($('optionsAdmin').children,6);mvPlay($('optionsAdmin'),'play',800);
+}
+function flashMenuRow(name){
+  if(mvReduced())return;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-menu-edit]'),function(b){
+    if(b.dataset.menuEdit!==name)return;
+    var row=b.closest('.menu-admin-row');if(!row)return;
+    row.classList.add('fresh');row.addEventListener('animationend',function(){row.classList.remove('fresh')},{once:true});
+  });
+}
+var lastStatsSig=null,lastListSig=null,lastOrderKeys=null,lastTemSig='';
 function renderStats(gs){
   var c={'Mới':0,'Đã in':0,'Đã giao':0,'Hủy':0},cups=0,rev=0;
   gs.forEach(function(g){c[g.status]++;cups+=g.qty;rev+=g.total});
-  var h='<button type="button" class="stat" data-st="" aria-pressed="'+(!view.status)+'"><b>'+gs.length+'</b><span>Tất cả</span></button>';
-  STATUS.forEach(function(s){h+='<button type="button" class="stat s-'+s.c+'" data-st="'+s.k+'" aria-pressed="'+(view.status===s.k)+'"><b>'+c[s.k]+'</b><span>'+s.lab+'</span></button>'});
-  h+='<div class="stat"><b>'+cups+'</b><span>Tổng ly</span></div><div class="stat money"><b>'+money(rev)+'</b><span>Doanh thu (không tính đơn hủy)</span></div>';
+  var h='<button type="button" class="stat" data-st="" aria-pressed="'+(!view.status)+'"><b data-count="'+gs.length+'">'+gs.length+'</b><span>Tất cả</span></button>';
+  STATUS.forEach(function(s){h+='<button type="button" class="stat s-'+s.c+'" data-st="'+s.k+'" aria-pressed="'+(view.status===s.k)+'"><b data-count="'+c[s.k]+'">'+c[s.k]+'</b><span>'+s.lab+'</span></button>'});
+  h+='<div class="stat"><b data-count="'+cups+'">'+cups+'</b><span>Tổng ly</span></div><div class="stat money"><b data-count="'+rev+'" data-kind="money">'+money(rev)+'</b><span>Doanh thu (không tính đơn hủy)</span></div>';
   $('stats').innerHTML=h;
 }
 function renderList(gs){
@@ -1148,11 +1247,14 @@ function renderTems(gs){
   $('btnMarkPrinted').disabled=!chosen.length;
   if(!tems.length){
     $('temInfo').textContent=chosen.length?'Đơn đã chọn không có tem để in.':'Chọn đơn ở danh sách để xem tem của đơn đó.';
-    grid.innerHTML='';return;
+    grid.innerHTML='';lastTemSig='';return;
   }
   $('temInfo').textContent='1 đơn, '+tems.length+' tem. Mỗi tem là một ảnh 50 x 30 mm.';
   TEMIMG=tems.map(function(t,k){return {url:temImage(t),name:'tem-'+t.date+'-'+t.stt+'-'+t.code.replace(/[^A-Za-z0-9_-]/g,'')+'-tem'+(k+1)+'.png',alt:'Tem '+t.app+' '+t.code+' '+t.item+' '+t.size+', ly '+t.i+'/'+t.n}});
+  var temSig=chosen.map(function(g){return g.key}).join('|');
   grid.innerHTML=tems.map(function(t,i){return '<div class="tembox"><div class="cap">#'+t.stt+' · Tem '+(i+1)+'/'+tems.length+'</div><img class="temimg" src="'+TEMIMG[i].url+'" alt="'+esc(TEMIMG[i].alt)+'" width="591" height="354"><div class="tact"><button class="btn small" type="button" data-png="'+i+'">Tải ảnh PNG</button></div></div>'}).join('');
+  if(activePage==='orders'&&temSig!==lastTemSig){mvStagger(grid.children,8);mvPlay(grid,'play',800)}
+  lastTemSig=temSig;
 }
 var lastTems=[];
 function render(){
@@ -1162,6 +1264,20 @@ function render(){
   $('deleteSelectionInfo').textContent=deleteSel.size+' đơn được chọn';
   $('btnDeleteSelected').disabled=!deleteSel.size;
   renderStats(gs);renderList(gs);renderTems(gs);
+  if(ready){
+    mvEpoch++;
+    var statsSig=view.date,listSig=[view.date,view.app,view.status,$('orderSort').value,currentOrderPage].join('|'),keys={},listEl=$('list');
+    Array.prototype.forEach.call(listEl.querySelectorAll('.order'),function(el){keys[el.dataset.key]=el});
+    if(activePage==='orders'){
+      if(statsSig!==lastStatsSig||listSig!==lastListSig)playOrders(statsSig!==lastStatsSig);
+      else if(lastOrderKeys&&!mvReduced())Object.keys(keys).forEach(function(k){
+        if(lastOrderKeys[k])return;
+        var el=keys[k];el.classList.add('fresh');el.addEventListener('animationend',function(){el.classList.remove('fresh')},{once:true});
+      });
+      lastStatsSig=statsSig;lastListSig=listSig;
+    }
+    lastOrderKeys={};Object.keys(keys).forEach(function(k){lastOrderKeys[k]=1});
+  }
   if(ready&&lines.some(function(l){return l.sample}))$('list').insertAdjacentHTML('beforeend','<div class="hint" style="text-align:center;padding:6px"><button class="btn small danger" id="btnClearSample" type="button">Xóa tất cả đơn mẫu</button></div>');
   lastTems=[];gs.filter(function(g){return sel.has(g.key)}).forEach(function(g){lastTems=lastTems.concat(temsOf(g))});
   $('vDate').value=view.date;
@@ -1993,8 +2109,9 @@ function showPage(page){
   if($('currentPageLabel'))$('currentPageLabel').textContent=page==='orders'?'Đơn':page==='menu'?'Menu':'Dashboard';
   Array.prototype.forEach.call(document.querySelectorAll('#navDropdown [data-page]'),function(b){if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   setNav(false);
-  if(page==='menu')renderMenuAdmin();
-  if(page==='dashboard'){$('dashDate').value=view.date;renderDashboard()}
+  if(page==='menu'){renderMenuAdmin();if(prevPage!==page)playMenu()}
+  if(page==='orders'&&prevPage!==page){lastStatsSig=null;lastListSig=null;lastOrderKeys=null;lastTemSig='';render()}
+  if(page==='dashboard'){$('dashDate').value=view.date;renderDashboard(prevPage!==page?'intro':'swap')}
 }
 function setNav(open){$('navDropdown').classList.toggle('open',open);$('menuToggle').setAttribute('aria-expanded',String(open))}
 $('menuToggle').addEventListener('click',function(){
@@ -2044,7 +2161,7 @@ function editMenuItem(name){
   var item=menuItem(name);if(!item)return;
   editingMenuName=name;$('menuEditorTitle').textContent='Chỉnh sửa món';$('mName').value=item.n;$('mGroup').value=item.g;
   $('mPrices').value=Object.keys(item.p).map(function(size){return size+'='+item.p[size]}).join('\n');
-  $('menuDelete').hidden=false;$('menuSave').textContent='Lưu thay đổi';$('mName').focus();
+  $('menuDelete').hidden=false;$('menuSave').textContent='Lưu thay đổi';mvPlay(document.querySelector('.menu-editor'),'flash',400);$('mName').focus();
 }
 function snapshotMenuPrices(name){
   var item=menuItem(name);if(!item)return;
@@ -2067,7 +2184,7 @@ $('menuSave').onclick=function(){
   }else MENU.push({g:group,n:name,p:prices});
   if(GROUPS.indexOf(group)<0)GROUPS.push(group);
   if(!saveMenuConfig())return;
-  resetMenuEditor();renderMenuAdmin();renderForm();render();toast('Đã lưu menu');
+  resetMenuEditor();renderMenuAdmin();renderForm();render();flashMenuRow(name);toast('Đã lưu menu');
 };
 $('menuDelete').onclick=function(){
   if(!editingMenuName)return;
@@ -2170,7 +2287,7 @@ function pvPie(rows){
   rows=rows.filter(function(r){return r.value>0});
   var total=rows.reduce(function(s,r){return s+r.value},0);
   if(!total)return '<div class="pv-empty">Chưa có dữ liệu.</div>';
-  var cx=110,cy=110,r=104,a=-Math.PI/2,s='',legend='';
+  var cx=110,cy=110,r=104,a=-Math.PI/2,s='',legend='',mask='<defs><mask id="pvPieMask" maskUnits="userSpaceOnUse" x="0" y="0" width="220" height="220"><circle class="pv-pie-sweep" cx="110" cy="110" r="52" fill="none" stroke="#fff" stroke-width="104" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0" transform="rotate(-90 110 110)"/></mask></defs>';
   rows.forEach(function(row,i){
     var frac=row.value/total,col=(APPS.filter(function(x){return x.n===row.label})[0]||{c:'var(--other)'}).c;
     if(frac>=.9999){s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" style="fill:'+col+'"/>'}
@@ -2178,16 +2295,17 @@ function pvPie(rows){
       s+='<path d="M'+cx+' '+cy+'L'+x1.toFixed(2)+' '+y1.toFixed(2)+'A'+r+' '+r+' 0 '+(frac>.5?1:0)+' 1 '+x2.toFixed(2)+' '+y2.toFixed(2)+'Z" style="fill:'+col+';stroke:var(--surface)" stroke-width="2"/>';a=a2}
     legend+='<li><i style="background:'+col+'"></i><span>'+esc(row.label)+'</span><b>'+Math.round(frac*100)+'%</b></li>';
   });
-  return '<svg viewBox="0 0 220 220" role="img" aria-label="Doanh thu theo ứng dụng">'+s+'</svg><ul>'+legend+'</ul>';
+  return '<svg viewBox="0 0 220 220" role="img" aria-label="Doanh thu theo ứng dụng">'+mask+'<g mask="url(#pvPieMask)">'+s+'</g></svg><ul>'+legend+'</ul>';
 }
 function pvArea(id,vals,color){
   var W=320,H=130,n=vals.length,max=Math.max.apply(null,vals.concat([1])),i,
     pts=vals.map(function(v,k){return [W*k/(n-1),H-3-(H-22)*v/max]}),d='M'+pts[0][0]+' '+pts[0][1];
   for(i=1;i<n;i++){var p0=pts[i-1],p1=pts[i],mx=(p0[0]+p1[0])/2;d+='C'+mx+' '+p0[1]+' '+mx+' '+p1[1]+' '+p1[0]+' '+p1[1]}
   return '<svg class="pv-area" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+color+'" stop-opacity=".45"/><stop offset="1" style="stop-color:'+color+'" stop-opacity="0"/></linearGradient></defs>'
-    +'<path d="'+d+'L'+W+' '+H+'L0 '+H+'Z" fill="url(#'+id+')"/><path d="'+d+'" fill="none" style="stroke:'+color+'" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+    +'<path d="'+d+'L'+W+' '+H+'L0 '+H+'Z" fill="url(#'+id+')" class="pv-area-fill"/><path class="pv-area-line" d="'+d+'" fill="none" style="stroke:'+color+'" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
 }
-function renderDashboard(){
+function renderDashboard(mode){
+  mvEpoch++;
   var P=dashPeriod,M=PV_META[P],date=$('dashDate').value||view.date,range=pvRange(date,P),groups=pvGroups(range.from,range.to),active=groups.filter(function(g){return g.status!=='Hủy'});
   var cups=active.reduce(function(sum,g){return sum+g.qty},0),revenue=active.reduce(function(sum,g){return sum+g.total},0);
   var done=groups.filter(function(g){return g.status==='Đã giao'}).length,canceled=groups.filter(function(g){return g.status==='Hủy'}).length;
@@ -2202,10 +2320,10 @@ function renderDashboard(){
     ['done','Đơn thành công',done,pct(done),'is-done'],
     ['cancel','Đơn hủy',canceled,pct(canceled),'is-cancel'],
     ['cups','Số ly',cups,active.length?(cups/active.length).toFixed(1).replace('.',',')+' ly/đơn':'',''],
-    ['avg','Giá trị TB/đơn',money(active.length?Math.round(revenue/active.length):0),'',''],
-    ['money','Doanh thu',money(revenue),'','']
+    ['avg','Giá trị TB/đơn',active.length?Math.round(revenue/active.length):0,'','',1],
+    ['money','Doanh thu',revenue,'','',1]
   ].map(function(c){
-    return '<div class="pv-card pv-kpi '+c[4]+'">'+PV_ICONS[c[0]]+'<div><span>'+c[1]+'</span><b>'+esc(c[2])+'</b>'+(c[3]?'<small>'+esc(c[3])+'</small>':'')+'</div></div>';
+    return '<div class="pv-card pv-kpi '+c[4]+'">'+PV_ICONS[c[0]]+'<div><span>'+c[1]+'</span><b data-count="'+c[2]+'"'+(c[5]?' data-kind="money"':'')+'>'+esc(c[5]?money(c[2]):c[2])+'</b>'+(c[3]?'<small>'+esc(c[3])+'</small>':'')+'</div></div>';
   }).join('');
   $('dashHours').innerHTML=pvBars(pvBuckets(active,cfg,function(){return 1}),pvBuckets(active,cfg,function(g){return g.qty}),cfg);
   var byApp={};active.forEach(function(g){byApp[g.app]=(byApp[g.app]||0)+g.total});
@@ -2214,7 +2332,8 @@ function renderDashboard(){
   [['Prev',cmp[0],'var(--accent)'],['Week',cmp[1],'var(--brand)']].forEach(function(c){
     var r=c[1][1],act=pvGroups(r.from,r.to).filter(function(g){return g.status!=='Hủy'});
     $('dash'+c[0]+'Label').textContent=c[1][0]+' · '+pvRangeText(r,P);
-    $('dash'+c[0]+'Value').textContent=money(act.reduce(function(s,g){return s+g.total},0));
+    var sum=act.reduce(function(s,g){return s+g.total},0),vEl=$('dash'+c[0]+'Value');
+    vEl.textContent=money(sum);vEl.dataset.count=sum;vEl.dataset.kind='money';
     $('dash'+c[0]+'Chart').innerHTML=pvArea('pvg'+c[0],pvBuckets(act,pvCfg(P,r),function(g){return g.total}),c[2]);
   });
   var sold={};
@@ -2231,15 +2350,23 @@ function renderDashboard(){
     +recent.map(function(g){var s=stl[g.status]||{c:'',lab:g.status};
       return '<tr><td>'+esc(g.code)+'</td><td>'+esc(g.app)+'</td>'+(showDate?'<td>'+pvShort(g.date)+'</td>':'')+'<td>'+esc(g.time||'')+'</td><td>'+g.qty+'</td><td><span class="pv-chip '+s.c+'">'+esc(s.lab)+'</span></td><td class="r">'+money(g.total)+'</td></tr>'}).join('')+'</tbody></table>'
     :'<div class="pv-empty">Chưa có đơn trong '+(showDate?'khoảng thời gian':'ngày')+' này.</div>';
+  if((mode==='intro'||mode==='swap')&&!mvReduced()){
+    var pg=$('page-dashboard');
+    if(mode==='intro')mvStagger(pg.querySelectorAll('.pv-card'),20);
+    mvPrepDraw(pg);
+    mvPlay(pg,mode==='intro'?'pv-intro':'pv-swap',mode==='intro'?1500:900);
+    mvCount(pg);
+  }
 }
-$('dashDate').addEventListener('change',renderDashboard);
-function dashGo(k){var u=dashPeriod==='week'?['day',7]:dashPeriod==='month'?['month',1]:dashPeriod==='year'?['year',1]:['day',1];$('dashDate').value=pvStep($('dashDate').value||view.date,u[0],u[1]*k);renderDashboard()}
+function dashSwap(){renderDashboard('swap')}
+$('dashDate').addEventListener('change',dashSwap);
+function dashGo(k){var u=dashPeriod==='week'?['day',7]:dashPeriod==='month'?['month',1]:dashPeriod==='year'?['year',1]:['day',1];$('dashDate').value=pvStep($('dashDate').value||view.date,u[0],u[1]*k);dashSwap()}
 $('dashPrev').onclick=function(){dashGo(-1)};
 $('dashNext').onclick=function(){dashGo(1)};
-$('dashToday').onclick=function(){$('dashDate').value=todayStr();renderDashboard()};
-$('dashFrom').addEventListener('change',renderDashboard);
-$('dashTo').addEventListener('change',renderDashboard);
-function dashLast(days){var t=$('dashDate').value||view.date;$('dashTo').value=t;$('dashFrom').value=pvStep(t,'day',-(days-1));renderDashboard()}
+$('dashToday').onclick=function(){$('dashDate').value=todayStr();dashSwap()};
+$('dashFrom').addEventListener('change',dashSwap);
+$('dashTo').addEventListener('change',dashSwap);
+function dashLast(days){var t=$('dashDate').value||view.date;$('dashTo').value=t;$('dashFrom').value=pvStep(t,'day',-(days-1));dashSwap()}
 Array.prototype.forEach.call(document.querySelectorAll('#dashRange [data-days]'),function(b){b.onclick=function(){dashLast(+b.getAttribute('data-days'))}});
 Array.prototype.forEach.call(document.querySelectorAll('#dashSeg button'),function(b,i,all){b.onclick=function(){
   dashPeriod=b.getAttribute('data-period');
@@ -2247,8 +2374,8 @@ Array.prototype.forEach.call(document.querySelectorAll('#dashSeg button'),functi
   var isRange=dashPeriod==='range';
   $('dashRange').hidden=!isRange;
   Array.prototype.forEach.call(document.querySelectorAll('.pv-single'),function(el){el.hidden=isRange});
-  if(isRange&&(!$('dashFrom').value||!$('dashTo').value))dashLast(7);
-  renderDashboard()}});
+  if(isRange&&(!$('dashFrom').value||!$('dashTo').value)){dashLast(7);return}
+  dashSwap()}});
 
 /* ---------- Khởi động ---------- */
 setSync();renderForm();render();initData();
