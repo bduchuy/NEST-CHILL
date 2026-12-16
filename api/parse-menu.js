@@ -1,5 +1,7 @@
 'use strict';
 
+const { generateVisionJSON } = require('./_lib/vision');
+
 /**
  * POST /api/parse-menu
  *
@@ -297,9 +299,6 @@ module.exports = async function handler(req, res) {
     return fail(res, 405, 'method_not_allowed', 'Chỉ hỗ trợ POST.');
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return fail(res, 500, 'server_not_configured', 'Server chưa cấu hình GEMINI_API_KEY.');
-
   let body = req.body;
   if (typeof body === 'string') {
     try {
@@ -331,80 +330,22 @@ module.exports = async function handler(req, res) {
   const existing = sanitizeExisting(body.menu);
   const groups = sanitizeList(body.groups);
 
-  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  const parts = images.map((img) => ({
-    inlineData: { mimeType: img.mediaType, data: img.data },
-  }));
-  parts.push({ text: buildUserText({ groups }) });
-
-  const generationConfig = {
-    temperature: 0,
-    // Menu dài có thể có hàng chục món, 2000 token như parse-order sẽ làm JSON bị cắt giữa chừng.
-    maxOutputTokens: 16000,
-    responseMimeType: 'application/json',
-    responseSchema: buildResponseSchema(),
-  };
-  // Đọc chữ từ ảnh không cần "suy nghĩ"; tắt để nhanh hơn và token suy nghĩ không chiếm chỗ của JSON.
-  // Chỉ áp dụng cho dòng 2.5 Flash vì một số model khác bắt buộc phải bật thinking.
-  if (/^gemini-2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
-
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
-  let upstream;
+  let ai;
   try {
-    upstream = await fetch(`${GEMINI_URL}/${encodeURIComponent(model)}:generateContent`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'content-type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
-        contents: [{ role: 'user', parts }],
-        generationConfig,
-      }),
+    ai = await generateVisionJSON({
+      images,
+      systemPrompt: SYSTEM_PROMPT,
+      userText: buildUserText({ groups }),
+      responseSchema: buildResponseSchema(),
+      maxOutputTokens: 16000,
+      task: 'menu',
     });
   } catch (err) {
-    if (err && err.name === 'AbortError') return fail(res, 504, 'upstream_timeout', 'Vision AI phản hồi quá lâu, hãy thử ít ảnh hơn hoặc thử lại.');
-    console.error('parse-menu: lỗi mạng khi gọi Gemini', err);
-    return fail(res, 502, 'upstream_unreachable', 'Không kết nối được tới Vision AI.');
-  } finally {
-    clearTimeout(timer);
+    console.error('parse-menu: tất cả nhà cung cấp Vision AI đều thất bại', err);
+    return fail(res, err.status || 503, err.code || 'vision_unavailable', err.message || 'Không thể đọc ảnh bằng Vision AI.');
   }
-
-  if (!upstream.ok) {
-    const detail = await upstream.text().catch(() => '');
-    console.error(`parse-menu: Gemini trả HTTP ${upstream.status}`, detail.slice(0, 500));
-    if (upstream.status === 429 || upstream.status === 503) {
-      return fail(res, 429, 'rate_limited', 'Gemini đang quá tải hoặc đã chạm giới hạn miễn phí, thử lại sau.');
-    }
-    return fail(res, 502, 'upstream_error', `Vision AI báo lỗi (HTTP ${upstream.status}).`);
-  }
-
-  let data;
-  try {
-    data = await upstream.json();
-  } catch (e) {
-    return fail(res, 502, 'bad_model_output', 'Vision AI trả về dữ liệu không đọc được.');
-  }
-  const candidate = Array.isArray(data.candidates) ? data.candidates[0] : null;
-  if (candidate && candidate.finishReason === 'MAX_TOKENS') {
-    return fail(res, 502, 'output_truncated', 'Menu quá dài nên kết quả bị cắt. Hãy chia ảnh thành nhiều lần nhập.');
-  }
-  const text = candidate && candidate.content && Array.isArray(candidate.content.parts)
-    ? candidate.content.parts.map((part) => part.text || '').join('').trim()
-    : '';
-  let parsed;
-  try {
-    parsed = JSON.parse(text);
-  } catch (e) {
-    return fail(res, 502, 'bad_model_output', 'Vision AI không trả về kết quả đúng cấu trúc.');
-  }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return fail(res, 502, 'bad_model_output', 'Vision AI không trả về kết quả đúng cấu trúc.');
-  }
-
+  const parsed = ai.data;
+  const model = ai.model;
   if (parsed.is_menu === false) {
     return fail(res, 422, 'not_a_menu', 'Ảnh này không giống menu hoặc bảng giá đồ uống.');
   }
@@ -413,12 +354,9 @@ module.exports = async function handler(req, res) {
   return res.status(200).json({
     ok: true,
     ...result,
-    model: data.modelVersion || model,
-    usage: data.usageMetadata
-      ? {
-          input_tokens: data.usageMetadata.promptTokenCount,
-          output_tokens: data.usageMetadata.candidatesTokenCount,
-        }
-      : undefined,
+    provider: ai.provider,
+    fallback: ai.fallback,
+    model,
+    usage: ai.usage,
   });
 };
