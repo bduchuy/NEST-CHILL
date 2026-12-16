@@ -7,7 +7,7 @@ const FREE_PROVIDER_NAMES = ['gemini', 'groq', 'cloudflare'];
 
 // This is an application-side allowlist, not a way to inspect a provider's billing plan.
 function getAllowedFreeProviders() {
-  const configured = (process.env.AI_FREE_PROVIDERS || FREE_PROVIDER_NAMES.join(','))
+  const configured = (process.env.AI_FREE_PROVIDERS || '')
     .split(',').map((name) => name.trim().toLowerCase());
   return FREE_PROVIDER_NAMES.filter((name) => configured.includes(name));
 }
