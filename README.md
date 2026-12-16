@@ -9,7 +9,7 @@ Manage orders on Food Apps
 
 1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình ít nhất một nhà cung cấp: `GEMINI_API_KEY`, `GROQ_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
 2. Khuyến nghị giữ Gemini làm chính và thêm `GROQ_API_KEY` làm dự phòng. Groq dùng model Vision `qwen/qwen3.8-27b`; model này nhận tối đa 3 ảnh mỗi request.
-3. Có thể thêm Cloudflare Workers AI làm dự phòng thứ ba. Model Llama 3.2 11B Vision cần chấp nhận giấy phép Meta lần đầu; endpoint hiện cấu hình một ảnh mỗi request. Xem `.env.example` để biết các biến tùy chọn.
+3. Có thể thêm Cloudflare Workers AI làm dự phòng thứ ba. Model Llama 3.2 11B Vision cần chấp nhận giấy phép Meta lần đầu (gửi request đầu tiên với `prompt: "agree"` theo hướng dẫn model trên Cloudflare); endpoint hiện cấu hình một ảnh mỗi request. Xem `.env.example` để biết các biến tùy chọn.
 4. `AI_PROVIDER_ORDER` điều khiển thứ tự gọi, mặc định `gemini,groq,cloudflare`. `GEMINI_MODEL`, `GROQ_VISION_MODEL`, `CLOUDFLARE_VISION_MODEL` dùng để đổi model. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
 5. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
 
