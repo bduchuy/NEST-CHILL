@@ -1,6 +1,7 @@
 'use strict';
 
 const { generateVisionJSON } = require('./_lib/vision');
+const { reserveVisionRequest } = require('./_lib/usage-limit');
 
 /**
  * POST /api/parse-menu
@@ -326,6 +327,13 @@ module.exports = async function handler(req, res) {
   const existing = sanitizeExisting(body.menu);
   const groups = sanitizeList(body.groups);
 
+  let usageLimit;
+  try {
+    usageLimit = await reserveVisionRequest();
+  } catch (err) {
+    return fail(res, err.status || 503, err.code || 'usage_guard_unavailable', err.message || 'Không thể kiểm tra hạn mức Vision AI.');
+  }
+
   let ai;
   try {
     ai = await generateVisionJSON({
@@ -354,5 +362,6 @@ module.exports = async function handler(req, res) {
     fallback: ai.fallback,
     model,
     usage: ai.usage,
+    usage_limit: { used: usageLimit.used, limit: usageLimit.limit, reset_timezone: 'Asia/Ho_Chi_Minh' },
   });
 };
