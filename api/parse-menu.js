@@ -17,7 +17,7 @@ const { reserveVisionRequest } = require('./_lib/usage-limit');
  *
  * Biến môi trường:
  *   GEMINI_API_KEY / GROQ_API_KEY / CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (cấu hình ít nhất một)
- *   AI_PROVIDER_ORDER (tùy chọn, mặc định gemini,groq,cloudflare)
+ *   Thứ tự provider cố định: Gemini -> Groq -> Cloudflare
  *   ALLOWED_ORIGINS    (tùy chọn) Danh sách origin được phép, ngăn cách bằng dấu phẩy
  */
 
@@ -360,6 +360,7 @@ module.exports = async function handler(req, res) {
     ...result,
     provider: ai.provider,
     fallback: ai.fallback,
+    model_fallback: ai.model_fallback,
     model,
     usage: ai.usage,
     usage_limit: { used: usageLimit.used, limit: usageLimit.limit, reset_timezone: 'Asia/Ho_Chi_Minh' },
