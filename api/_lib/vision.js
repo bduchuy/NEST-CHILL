@@ -203,7 +203,9 @@ async function generateVisionJSON(options) {
   }
   const geminiModels = [...new Set([primaryGeminiModel, fallbackGeminiModel])];
 
-  const timeoutMs = task === 'menu' ? 16000 : 8000;
+  // Budget for up to four sequential attempts (2 Gemini models + Groq + Cloudflare)
+  // while staying below api/parse-order.js (30s) and api/parse-menu.js (60s).
+  const timeoutMs = task === 'menu' ? 12000 : 6000;
   const errors = [];
   for (const provider of available) {
     const args = { ...options, timeoutMs };
