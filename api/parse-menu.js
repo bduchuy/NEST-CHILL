@@ -15,15 +15,11 @@ const { generateVisionJSON } = require('./_lib/vision');
  *   groups  string[] (tùy chọn) Tên các nhóm món hiện có, để AI dùng lại đúng tên nhóm
  *
  * Biến môi trường:
- *   GEMINI_API_KEY     (bắt buộc)
- *   GEMINI_MODEL       (tùy chọn, mặc định gemini-2.5-flash)
+ *   GEMINI_API_KEY / GROQ_API_KEY / CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (cấu hình ít nhất một)
+ *   AI_PROVIDER_ORDER (tùy chọn, mặc định gemini,groq,cloudflare)
  *   ALLOWED_ORIGINS    (tùy chọn) Danh sách origin được phép, ngăn cách bằng dấu phẩy
  */
 
-const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models';
-const DEFAULT_MODEL = 'gemini-2.5-flash';
-// Menu dài cần nhiều token đầu ra hơn đọc một đơn hàng nên timeout rộng hơn parse-order.
-const TIMEOUT_MS = 50000;
 const MAX_IMAGES = 4;
 // Vercel giới hạn body 4.5 MB; base64 là chuỗi nên đếm theo số ký tự.
 const MAX_TOTAL_BASE64_CHARS = 4300000;
