@@ -67,7 +67,7 @@ function imageDataUrl(image) {
 async function callGemini({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs }) {
   const key = process.env.GEMINI_API_KEY;
   const requestedModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
-  const freeGeminiModels = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const freeGeminiModels = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
   if (!freeGeminiModels.includes(requestedModel)) {
     throw new VisionError(400, 'gemini_model_not_allowlisted', 'Model Gemini này không nằm trong danh sách model Free Tier được cho phép.');
   }
