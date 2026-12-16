@@ -438,7 +438,7 @@ module.exports = async function handler(req, res) {
 
   let usageLimit;
   try {
-    usageLimit = await reserveVisionRequest();
+    usageLimit = await reserveVisionRequest(images.length);
   } catch (err) {
     return fail(res, err.status || 503, err.code || 'usage_guard_unavailable', err.message || 'Không thể kiểm tra hạn mức Vision AI.');
   }
