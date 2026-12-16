@@ -14,7 +14,7 @@ class VisionError extends Error {
 
 function parseJsonText(value) {
   if (typeof value !== 'string' || !value.trim()) throw new Error('Model returned an empty response.');
-  const text = value.trim().replace(/^\\x60\\x60\\x60(?:json)?\\s*/i, '').replace(/\\s*\\x60\\x60\\x60$/, '');
+  const text = value.trim().replace(/^\\u0060{3}(?:json)?\\s*/i, '').replace(/\\s*\\u0060{3}$/, '');
   const parsed = JSON.parse(text);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Model response is not a JSON object.');
   return parsed;
@@ -39,6 +39,25 @@ async function requestJson(url, options, timeoutMs) {
   } finally {
     clearTimeout(timer);
   }
+}
+
+function toJsonSchema(schema) {
+  const typeMap = { OBJECT: 'object', ARRAY: 'array', STRING: 'string', NUMBER: 'number', INTEGER: 'integer', BOOLEAN: 'boolean' };
+  const out = {};
+  if (schema && schema.type) out.type = typeMap[schema.type] || schema.type.toLowerCase();
+  if (schema && schema.description) out.description = schema.description;
+  if (schema && Array.isArray(schema.enum)) out.enum = schema.enum;
+  if (schema && schema.properties) {
+    out.properties = {};
+    for (const [key, value] of Object.entries(schema.properties)) out.properties[key] = toJsonSchema(value);
+  }
+  if (schema && Array.isArray(schema.required)) out.required = schema.required;
+  if (schema && schema.items) out.items = toJsonSchema(schema.items);
+  return out;
+}
+
+function schemaInstruction(schema) {
+  return '\\n\\nOutput JSON schema (follow this structure exactly):\\n' + JSON.stringify(toJsonSchema(schema));
 }
 
 function imageDataUrl(image) {
@@ -88,10 +107,10 @@ async function callGemini({ images, systemPrompt, userText, responseSchema, maxO
   };
 }
 
-async function callGroq({ images, systemPrompt, userText, maxOutputTokens, timeoutMs }) {
+async function callGroq({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs }) {
   if (images.length > 3) throw new VisionError(400, 'provider_image_limit', 'Groq Vision nhận tối đa 3 ảnh mỗi yêu cầu.');
   const model = process.env.GROQ_VISION_MODEL || DEFAULT_GROQ_MODEL;
-  const content = [{ type: 'text', text: systemPrompt + '\\n\\n' + userText + '\\n\\nChỉ trả về một JSON object hợp lệ, không thêm markdown.' }];
+  const content = [{ type: 'text', text: systemPrompt + schemaInstruction(responseSchema) + '\\n\\n' + userText + '\\n\\nChỉ trả về một JSON object hợp lệ, không thêm markdown.' }];
   for (const img of images) content.push({ type: 'image_url', image_url: { url: imageDataUrl(img) } });
 
   const data = await requestJson('https://api.groq.com/openai/v1/chat/completions', {
@@ -119,7 +138,7 @@ async function callGroq({ images, systemPrompt, userText, maxOutputTokens, timeo
   };
 }
 
-async function callCloudflare({ images, systemPrompt, userText, maxOutputTokens, timeoutMs }) {
+async function callCloudflare({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs }) {
   if (images.length !== 1) throw new VisionError(400, 'provider_image_limit', 'Cloudflare Llama Vision hiện được cấu hình dự phòng cho một ảnh mỗi yêu cầu.');
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const model = process.env.CLOUDFLARE_VISION_MODEL || DEFAULT_CLOUDFLARE_MODEL;
@@ -130,7 +149,7 @@ async function callCloudflare({ images, systemPrompt, userText, maxOutputTokens,
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.CLOUDFLARE_API_TOKEN },
       body: JSON.stringify({
         messages: [
-          { role: 'system', content: systemPrompt + '\\n\\nChỉ trả về JSON hợp lệ.' },
+          { role: 'system', content: systemPrompt + schemaInstruction(responseSchema) + '\\n\\nChỉ trả về JSON hợp lệ.' },
           { role: 'user', content: userText },
         ],
         image: imageDataUrl(images[0]),
