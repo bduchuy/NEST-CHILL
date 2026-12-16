@@ -1,6 +1,7 @@
 'use strict';
 
 const { generateVisionJSON } = require('./_lib/vision');
+const { reserveVisionRequest } = require('./_lib/usage-limit');
 
 /**
  * POST /api/parse-order
@@ -435,6 +436,13 @@ module.exports = async function handler(req, res) {
     return fail(res, 413, 'image_too_large', 'Ảnh quá lớn. Hãy thu nhỏ cạnh dài về khoảng 1600 px rồi gửi lại.');
   }
 
+  let usageLimit;
+  try {
+    usageLimit = await reserveVisionRequest();
+  } catch (err) {
+    return fail(res, err.status || 503, err.code || 'usage_guard_unavailable', err.message || 'Không thể kiểm tra hạn mức Vision AI.');
+  }
+
   const cfg = {
     menu: sanitizeMenu(body.menu),
     ice: sanitizeList(body.ice, DEFAULT_ICE),
@@ -470,5 +478,6 @@ module.exports = async function handler(req, res) {
     fallback: ai.fallback,
     model,
     usage: ai.usage,
+    usage_limit: { used: usageLimit.used, limit: usageLimit.limit, reset_timezone: 'Asia/Ho_Chi_Minh' },
   });
 };
