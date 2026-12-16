@@ -7,16 +7,17 @@ Manage orders on Food Apps
 
 ### Cài đặt
 
-1. Tạo Gemini API key tại [Google AI Studio](https://aistudio.google.com/apikey).
-2. Trong Vercel, vào Project Settings > Environment Variables, thêm `GEMINI_API_KEY` dạng Secret.
-3. Tùy chọn: `GEMINI_MODEL` (mặc định `gemini-2.5-flash`; cần model hỗ trợ ảnh) và `ALLOWED_ORIGINS` (xem mục Bảo mật).
-4. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
+1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình ít nhất một nhà cung cấp: `GEMINI_API_KEY`, `GROQ_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
+2. Khuyến nghị giữ Gemini làm chính và thêm `GROQ_API_KEY` làm dự phòng. Groq dùng model Vision `qwen/qwen3.8-27b`; model này nhận tối đa 3 ảnh mỗi request.
+3. Có thể thêm Cloudflare Workers AI làm dự phòng thứ ba. Model Llama 3.2 11B Vision cần chấp nhận giấy phép Meta lần đầu; endpoint hiện cấu hình một ảnh mỗi request. Xem `.env.example` để biết các biến tùy chọn.
+4. `AI_PROVIDER_ORDER` điều khiển thứ tự gọi, mặc định `gemini,groq,cloudflare`. `GEMINI_MODEL`, `GROQ_VISION_MODEL`, `CLOUDFLARE_VISION_MODEL` dùng để đổi model. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
+5. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
 
-Quota miễn phí và model khả dụng phụ thuộc vào tài khoản, khu vực và chính sách hiện hành của Google AI Studio. Kiểm tra quota trước khi dùng thực tế.
+Router giữ nguyên Gemini làm mặc định, chỉ chuyển sang provider tiếp theo khi provider trước lỗi, timeout, hết quota hoặc trả kết quả không hợp lệ. Kết quả của mọi provider được chuẩn hóa về cùng JSON; API vẫn giữ các trường hiện tại và bổ sung metadata `provider`/`fallback`. Hạn mức miễn phí phụ thuộc tài khoản, model và chính sách của từng nhà cung cấp; không có quota miễn phí không giới hạn.
 
 ### Nhập đơn từ ảnh
 
-Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh chụp của cùng một đơn (có thể dùng nhiều ảnh khi đơn bị cuộn dài), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình `GEMINI_API_KEY` và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
+Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh chụp của cùng một đơn (có thể dùng nhiều ảnh khi đơn bị cuộn dài), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình ít nhất một nhà cung cấp Vision AI và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
 
 ### Nhập menu từ ảnh
 
@@ -88,8 +89,8 @@ Lỗi trả về `{ "ok": false, "error": "<mã>", "message": "<nội dung tiế
 | 413 | `image_too_large` | Ảnh quá lớn |
 | 415 | `unsupported_image` | Không phải JPEG, PNG, WebP, GIF (không hỗ trợ HEIC) |
 | 422 | `not_an_order` | Ảnh không phải màn hình đơn hàng |
-| 429 / 502 / 504 | `rate_limited`, `upstream_error`, `upstream_timeout` | Lỗi từ Vision AI |
-| 500 | `server_not_configured` | Thiếu `GEMINI_API_KEY` |
+| 429 / 502 / 503 / 504 | `rate_limited`, `upstream_error`, `vision_unavailable`, `upstream_timeout` | Các provider Vision AI đều lỗi, hết quota hoặc timeout |
+| 500 | `server_not_configured` | Chưa cấu hình nhà cung cấp Vision AI |
 
 ### Lưu ý
 
