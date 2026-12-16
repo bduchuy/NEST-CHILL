@@ -91,7 +91,8 @@ Lỗi trả về `{ "ok": false, "error": "<mã>", "message": "<nội dung tiế
 | 413 | `image_too_large` | Ảnh quá lớn |
 | 415 | `unsupported_image` | Không phải JPEG, PNG, WebP, GIF (không hỗ trợ HEIC) |
 | 422 | `not_an_order` | Ảnh không phải màn hình đơn hàng |
-| 429 | `free_quota_exhausted` | Tất cả provider Free được phép đã hết quota; hệ thống dừng |\n| 502 / 503 / 504 | `vision_unavailable`, `upstream_timeout`, `no_free_provider_configured` | Provider lỗi, timeout hoặc chưa cấu hình provider Free |
+| 429 | `free_quota_exhausted` | Tất cả provider Free được phép đã hết quota; hệ thống dừng |
+| 502 / 503 / 504 | `vision_unavailable`, `upstream_timeout`, `no_free_provider_configured` | Provider lỗi, timeout hoặc chưa cấu hình provider Free |
 | 500 | `server_not_configured` | Chưa cấu hình nhà cung cấp Vision AI |
 
 ### Lưu ý
