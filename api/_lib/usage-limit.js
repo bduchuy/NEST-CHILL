@@ -56,7 +56,7 @@ async function reserveVisionRequest(imageCount = 1) {
     "local count = redis.call('INCRBY', KEYS[1], increment)",
     "if count == increment then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3])) end",
     'return {1, count}',
-  ].join('\\n');
+  ].join('\n');
 
   let response;
   try {
