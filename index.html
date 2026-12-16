@@ -843,16 +843,28 @@ function removeLine(id){
   return persist.then(function(){toast('Đã xóa món');return true}).catch(function(err){lines=previous;render();toast('Chưa xóa được: '+(err&&err.message||'vui lòng thử lại'));return false});
 }
 function deleteOrders(keys){
-  var ids=lines.filter(function(l){return keys.has(l.date+'|'+l.code)}).map(function(l){return l.id});
-  if(!ids.length){toast('Không tìm thấy đơn cần xóa');return Promise.resolve()}
+  var removed=lines.filter(function(l){return keys.has(l.date+'|'+l.code)});
+  if(!removed.length){toast('Không tìm thấy đơn cần xóa');return Promise.resolve(false)}
+  var updated=lines.filter(function(l){return !keys.has(l.date+'|'+l.code)});
   function finish(){
-    lines=lines.filter(function(l){return !keys.has(l.date+'|'+l.code)});
+    lines=updated;
     keys.forEach(function(k){sel.delete(k);deleteSel.delete(k)});
     render();
     toast('Đã xóa '+keys.size+' đơn hàng');
+    return true;
   }
-  if(mode==='db')return Promise.all(ids.map(function(id){return store.doc(id).delete()})).then(finish,function(){toast('Chưa xóa được toàn bộ đơn, vui lòng thử lại')});
-  finish();lsSave();return Promise.resolve();
+  if(mode==='db'){
+    if(store&&store.firestore&&typeof store.firestore.batch==='function'){
+      var batch=store.firestore.batch();
+      removed.forEach(function(l){batch.delete(store.doc(l.id))});
+      return batch.commit().then(finish).catch(function(){toast('Chưa xóa được đơn. Dữ liệu vẫn được giữ nguyên, vui lòng thử lại.');return false});
+    }
+    return Promise.all(removed.map(function(l){return store.doc(l.id).delete()})).then(finish,function(){
+      return Promise.all(removed.map(function(l){var data=Object.assign({},l);delete data.id;return store.doc(l.id).set(data)})).then(function(){toast('Chưa xóa được đơn. Đã khôi phục dữ liệu, vui lòng thử lại')},function(){toast('Lỗi đồng bộ khi xóa đơn. Hãy tải lại dữ liệu và kiểm tra các đơn vừa xóa.')}).then(function(){return false});
+    });
+  }
+  try{localStorage.setItem(LS,JSON.stringify(updated));return Promise.resolve(finish())}
+  catch(err){toast('Không thể xóa: bộ nhớ trình duyệt không lưu được thay đổi.');return Promise.resolve(false)}
 }
 function requestDeleteOrders(keys){
   var orders=groupsOf(view.date).filter(function(g){return keys.has(g.key)});
@@ -867,15 +879,24 @@ function requestDeleteOrders(keys){
   );
 }
 function setStatus(keys,status){
-  var ps=[];
   var locked=isFinalStatus(status);
-  lines.forEach(function(l){
-    var canChange=!l.statusLocked||!isFinalStatus(l.status);
-    if(keys.has(l.date+'|'+l.code)&&l.status!==status&&canChange){l.status=status;l.statusLocked=locked;ps.push(l)}
-  });
-  render();
-  if(mode==='db')return Promise.all(ps.map(function(l){return store.doc(l.id).update({status:status,statusLocked:locked})})).catch(function(){toast('Chưa cập nhật được trạng thái')});
-  lsSave();return Promise.resolve();
+  var changed=lines.filter(function(l){return keys.has(l.date+'|'+l.code)&&l.status!==status&&(!l.statusLocked||!isFinalStatus(l.status))});
+  if(!changed.length)return Promise.resolve(true);
+  var ids=new Set(changed.map(function(l){return l.id}));
+  var updated=lines.map(function(l){return ids.has(l.id)?Object.assign({},l,{status:status,statusLocked:locked}):l});
+  function finish(){lines=updated;render();toast('Đã cập nhật trạng thái '+changed.length+' món');return true}
+  if(mode==='db'){
+    if(store&&store.firestore&&typeof store.firestore.batch==='function'){
+      var batch=store.firestore.batch();
+      changed.forEach(function(l){batch.update(store.doc(l.id),{status:status,statusLocked:locked})});
+      return batch.commit().then(finish).catch(function(){toast('Chưa cập nhật được trạng thái. Dữ liệu cũ vẫn được giữ nguyên, vui lòng thử lại.');return false});
+    }
+    return Promise.all(changed.map(function(l){return store.doc(l.id).update({status:status,statusLocked:locked})})).then(finish,function(){
+      return Promise.all(changed.map(function(l){return store.doc(l.id).update({status:l.status,statusLocked:!!l.statusLocked})})).then(function(){toast('Chưa cập nhật được trạng thái. Đã khôi phục dữ liệu cũ.')},function(){toast('Lỗi đồng bộ trạng thái. Hãy tải lại dữ liệu để kiểm tra.')}).then(function(){return false});
+    });
+  }
+  try{localStorage.setItem(LS,JSON.stringify(updated));return Promise.resolve(finish())}
+  catch(err){toast('Không thể cập nhật trạng thái: bộ nhớ trình duyệt không lưu được thay đổi.');return Promise.resolve(false)}
 }
 function isFinalStatus(status){
   return status==='Đã giao'||status==='Hủy';
