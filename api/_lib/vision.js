@@ -143,7 +143,7 @@ async function callCloudflare({ images, systemPrompt, userText, responseSchema, 
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
   const model = process.env.CLOUDFLARE_VISION_MODEL || DEFAULT_CLOUDFLARE_MODEL;
   const data = await requestJson(
-    'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(accountId) + '/ai/run/' + encodeURIComponent(model),
+    'https://api.cloudflare.com/client/v4/accounts/' + encodeURIComponent(accountId) + '/ai/run/' + model,
     {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.CLOUDFLARE_API_TOKEN },
