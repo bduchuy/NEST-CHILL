@@ -170,9 +170,9 @@ async function generateVisionJSON(options) {
     groq: Boolean(process.env.GROQ_API_KEY),
     cloudflare: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
   };
-  const order = (process.env.AI_PROVIDER_ORDER || 'gemini,groq,cloudflare')
-    .split(',').map((name) => name.trim().toLowerCase())
-    .filter((name, index, all) => ['gemini', 'groq', 'cloudflare'].includes(name) && all.indexOf(name) === index);
+  // Strict free-tier policy: Gemini is intentionally excluded.
+  // Only Groq Free and Cloudflare Workers AI Free may be called, in this order.
+  const order = ['groq', 'cloudflare'];
   const available = order.filter((name) => configured[name]);
   if (!available.length) {
     throw new VisionError(500, 'server_not_configured',
