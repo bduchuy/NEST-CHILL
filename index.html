@@ -840,7 +840,7 @@ function saveLine(l){
 function removeLine(id){
   var previous=lines.slice();lines=lines.filter(function(x){return x.id!==id});render();
   var persist=mode==='db'?store.doc(id).delete():(lsSave()?Promise.resolve():Promise.reject(new Error('Không thể lưu thay đổi vào bộ nhớ trình duyệt.')));
-  return persist.then(function(){toast('Đã xóa món')}).catch(function(err){lines=previous;render();toast('Chưa xóa được: '+(err&&err.message||'vui lòng thử lại'));throw err});
+  return persist.then(function(){toast('Đã xóa món');return true}).catch(function(err){lines=previous;render();toast('Chưa xóa được: '+(err&&err.message||'vui lòng thử lại'));return false});
 }
 function deleteOrders(keys){
   var ids=lines.filter(function(l){return keys.has(l.date+'|'+l.code)}).map(function(l){return l.id});
@@ -1230,7 +1230,7 @@ function importOrderImages(files){
   if(!ready){toast('Đơn hàng chưa tải xong, vui lòng thử lại');return}
   if(files.length>4){toast('Chọn tối đa 4 ảnh của cùng một đơn');return}
   var button=$('btnImportImage'),oldLabel=button.textContent;
-  button.disabled=true;button.textContent='Đang đọc ảnh…';
+  button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Đang đọc ảnh…';
   Promise.all(files.map(function(file){return compressOrderImage(file)})).then(function(images){
     var size=images.reduce(function(total,image){return total+image.length},0);
     if(size>4000000)throw new Error('Ảnh vẫn còn quá lớn. Hãy chọn ít ảnh hơn hoặc thu nhỏ ảnh rồi thử lại.');
@@ -1249,7 +1249,7 @@ function importOrderImages(files){
       openImageImport(result);
     });
   }).catch(function(err){toast(err.message||'Không thể đọc ảnh đơn hàng')})
-    .then(function(){button.disabled=false;button.textContent=oldLabel});
+     .then(function(){button.disabled=false;button.removeAttribute('aria-busy');button.textContent=oldLabel});
 }
 function confirmImageImport(){
   if(!pendingImageImport)return;
@@ -1292,7 +1292,7 @@ function importMenuImages(files){
   if(!files.length)return;
   if(files.length>4){toast('Chọn tối đa 4 ảnh của cùng một menu');return}
   var button=$('btnImportMenuImage'),oldLabel=button.textContent;
-  button.disabled=true;button.textContent='Đang đọc menu…';
+  button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Đang đọc menu…';
   function compress(edge,quality){return Promise.all(files.map(function(file){return compressOrderImage(file,edge,quality)}))}
   function total(images){return images.reduce(function(sum,image){return sum+image.length},0)}
   /* Chữ trên menu nhỏ hơn trên màn hình đơn nên nén nhẹ tay hơn; nếu vượt giới hạn body 4.5 MB của Vercel thì nén mạnh hơn */
@@ -1315,7 +1315,7 @@ function importMenuImages(files){
       openMenuImport(result);
     });
   }).catch(function(err){toast(err.message||'Không thể đọc ảnh menu')})
-    .then(function(){button.disabled=false;button.textContent=oldLabel});
+     .then(function(){button.disabled=false;button.removeAttribute('aria-busy');button.textContent=oldLabel});
 }
 function menuImportEl(tag,className,text){
   var el=document.createElement(tag);
@@ -1845,12 +1845,12 @@ function fileNameOf(per){
 $('btnReport').onclick=function(){
   if(typeof ExcelJS==='undefined'){toast('Chưa tải được thư viện xuất Excel, kiểm tra kết nối mạng');return}
   var per=periodOf(repKind,view.date),name=fileNameOf(per),btn=$('btnReport');
-  btn.disabled=true;btn.textContent='Đang tạo file…';
-  var wb;try{wb=buildReport(per)}catch(err){btn.textContent='Tải báo cáo (.xlsx)';renderReportInfo();toast('Chưa tạo được báo cáo');return}
+  btn.disabled=true;btn.setAttribute('aria-busy','true');btn.textContent='Đang tạo file…';
+  var wb;try{wb=buildReport(per)}catch(err){btn.removeAttribute('aria-busy');btn.textContent='Tải báo cáo (.xlsx)';renderReportInfo();toast('Chưa tạo được báo cáo');return}
   wb.xlsx.writeBuffer().then(function(buf){
     return saveFile(name,buf,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
   }).catch(function(){toast('Chưa tạo được file báo cáo')}).then(function(){
-    btn.textContent='Tải báo cáo (.xlsx)';renderReportInfo();
+    btn.removeAttribute('aria-busy');btn.textContent='Tải báo cáo (.xlsx)';renderReportInfo();
   });
 };
 
