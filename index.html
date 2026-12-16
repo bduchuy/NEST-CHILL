@@ -720,7 +720,7 @@ function clearFieldError(id){
   var field=el.closest('.field');if(!field)return;
   field.classList.remove('has-error');
   var error=field.querySelector('.field-error');if(error)error.remove();
-  el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');
+  [el,field.querySelector('.seltrigger'),field.querySelector('button,input,select,textarea')].filter(Boolean).forEach(function(target){target.removeAttribute('aria-invalid');target.removeAttribute('aria-describedby')});
 }
 function clearFormErrors(){['fCode','fApp','fDate','fTime','fGroup','fItem','fSize','qVal'].forEach(clearFieldError)}
 function markFieldError(id,message){
@@ -728,9 +728,21 @@ function markFieldError(id,message){
   var field=el.closest('.field')||el;field.classList.add('has-error');
   var error=field.querySelector('.field-error');
   if(!error){error=document.createElement('span');error.className='field-error';field.appendChild(error)}
-  error.textContent=message;error.id='error-'+id;el.setAttribute('aria-invalid','true');el.setAttribute('aria-describedby',error.id);
-  return el.matches('input,select,textarea,button')?el:el.querySelector('button,input,select,textarea');
+  error.textContent=message;error.id='error-'+id;
+  var focusTarget=el.tagName==='SELECT'&&field.querySelector('.seltrigger')?field.querySelector('.seltrigger'):(el.matches('input,select,textarea,button')?el:el.querySelector('button,input,select,textarea'));
+  if(focusTarget){focusTarget.setAttribute('aria-invalid','true');focusTarget.setAttribute('aria-describedby',error.id)}
+  return focusTarget;
 }
+function clearErrorFromInteraction(e){
+  var field=e.target.closest&&e.target.closest('.field');
+  if(!field||!field.classList.contains('has-error'))return;
+  field.classList.remove('has-error');
+  var error=field.querySelector('.field-error');if(error)error.remove();
+  field.querySelectorAll('[aria-invalid="true"]').forEach(function(target){target.removeAttribute('aria-invalid');target.removeAttribute('aria-describedby')});
+}
+$('formCard').addEventListener('input',clearErrorFromInteraction);
+$('formCard').addEventListener('change',clearErrorFromInteraction);
+$('formCard').addEventListener('click',clearErrorFromInteraction);
 var pendingConfirmAction=null;
 function openConfirmDialog(title,description,reference,confirmLabel,action){
   pendingConfirmAction=action;
@@ -1538,7 +1550,7 @@ document.addEventListener('click',function(e){
     if(b.dataset.add&&g){f.code=g.code;f.app=g.app;f.time=g.time;f.date=g.date;editing=null;resetItem();renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'});$('fItem').focus();return}
     if(b.dataset.edit){var l=lines.filter(function(x){return x.id===b.dataset.edit})[0];if(l){editing=l.id;f={code:l.code,app:l.app,date:l.date,time:l.time,group:(menuItem(l.item)||{}).g||l.group||'',item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,qty:l.qty||1,note:l.note||'',options:Object.assign({},l.options||{})};renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'})}return}
     if(b.dataset.del){
-      if(b.dataset.armed){removeLine(b.dataset.del);toast('Đã xóa món');return}
+      if(b.dataset.armed){removeLine(b.dataset.del);return}
       b.dataset.armed='1';b.textContent='Bấm lại để xóa';setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent='Xóa'}},3000);return;
     }
   }
