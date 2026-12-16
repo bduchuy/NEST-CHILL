@@ -152,6 +152,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order-pick input{margin:0;width:16px;height:16px;accent-color:var(--danger)}
 .order-bulk-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-2px 0 12px}
 .order-bulk-actions span{color:var(--muted);font-size:12.5px}
+.tools .order-bulk-actions{margin:0 0 0 auto;flex:none}
 .stt{font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums}
 .code{font-weight:700;font-size:15px;overflow-wrap:anywhere}
 .appname{font-weight:700;font-size:13px}
@@ -486,8 +487,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
         <div class="datenav"><button class="btn small" id="dPrev" type="button" aria-label="Ngày trước">◀</button><input type="date" id="vDate" aria-label="Ngày xem"><button class="btn small" id="dNext" type="button" aria-label="Ngày sau">▶</button><button class="btn small" id="dToday" type="button">Hôm nay</button></div>
         <div class="grow"><input type="search" id="vSearch" placeholder="Tìm mã đơn hoặc tên món" aria-label="Tìm đơn"></div>
       </div>
-      <div class="tools"><label class="lab" for="orderSort">Sắp xếp</label><select id="orderSort" style="max-width:210px"><option value="newest">Ngày mới nhất</option><option value="oldest">Ngày cũ nhất</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select><div class="chips" id="vApp" role="group" aria-label="Lọc theo Food App"></div></div>
-      <div class="order-bulk-actions"><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger" id="btnDeleteSelected" type="button" disabled>Xóa đơn đã chọn</button></div>
+      <div class="tools"><label class="lab" for="orderSort">Sắp xếp</label><select id="orderSort" style="max-width:210px"><option value="newest">Ngày mới nhất</option><option value="oldest">Ngày cũ nhất</option><option value="priceAsc">Giá thấp đến cao</option><option value="priceDesc">Giá cao đến thấp</option></select><div class="order-bulk-actions"><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger" id="btnDeleteSelected" type="button" disabled>Xóa đơn đã chọn</button></div><div class="chips" id="vApp" role="group" aria-label="Lọc theo Food App"></div></div>
       <div class="list" id="list"></div><div class="pagination" id="pagination"></div>
     </main>
   </div>
