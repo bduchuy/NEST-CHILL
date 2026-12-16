@@ -8,12 +8,12 @@ Manage orders on Food Apps
 ### Cài đặt
 
 1. Trong Vercel, vào Project Settings > Environment Variables và chỉ thêm API key của những tài khoản bạn đã xác nhận đang ở Free Tier: `GROQ_API_KEY`, `GEMINI_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
-2. Đặt `AI_FREE_PROVIDERS=groq,gemini,cloudflare` để cho phép các provider Free đã cấu hình. Xóa tên provider nào bạn chưa xác nhận đang dùng gói Free. Đặt `AI_PROVIDER_ORDER=groq,gemini,cloudflare` để ưu tiên Groq. Groq dùng model Vision `qwen/qwen3.8-27b`, tối đa 3 ảnh/request.
+2. Mặc định `AI_FREE_PROVIDERS` để trống nên toàn bộ provider bị khóa (fail-closed). Chỉ sau khi tự xác minh tài khoản ở Free Tier và không bật billing trả phí, mới đặt ví dụ `AI_FREE_PROVIDERS=groq,gemini`. Đặt `AI_PROVIDER_ORDER=groq,gemini,cloudflare` để ưu tiên Groq. Groq dùng model Vision `qwen/qwen3.8-27b`, tối đa 3 ảnh/request.
 3. Cloudflare Llama 3.2 11B Vision cần chấp nhận Meta License lần đầu theo hướng dẫn model; endpoint hiện chỉ nhận một ảnh/request. Chỉ thêm Cloudflare nếu tài khoản đang ở Workers Free và bạn không bật Workers Paid.
 4. Với Google Gemini, chỉ dùng project hiển thị Free Tier trong AI Studio và không liên kết Cloud Billing trả phí. Nếu project yêu cầu nâng cấp billing thì không nâng cấp; hãy bỏ `GEMINI_API_KEY` hoặc loại `gemini` khỏi allowlist.
 5. `GEMINI_MODEL`, `GROQ_VISION_MODEL`, `CLOUDFLARE_VISION_MODEL` dùng để đổi model. `ALLOWED_ORIGINS` là tùy chọn. Deploy lại sau khi cập nhật biến môi trường.
 
-Router chỉ gọi provider có API key và nằm trong `AI_FREE_PROVIDERS`. Khi provider trả lỗi quota/rate limit (HTTP 402/429 hoặc thông báo quota tương đương), provider đó bị bỏ qua trong request hiện tại để thử provider Free tiếp theo; không retry provider đã hết quota. Nếu tất cả provider đều hết quota, API trả HTTP 429 với mã `free_quota_exhausted` và dừng. API không tự bật billing, không tự nâng cấp gói và không gọi provider nằm ngoài allowlist.
+Router chỉ gọi provider có API key và nằm trong `AI_FREE_PROVIDERS`. Nếu biến này trống hoặc thiếu, router không gọi bất kỳ provider nào và trả `503 no_free_provider_configured`. Khi provider trả lỗi quota/rate limit (HTTP 402/429 hoặc thông báo quota tương đương), provider đó bị bỏ qua trong request hiện tại để thử provider Free tiếp theo; không retry provider đã hết quota. Nếu tất cả provider đều hết quota, API trả HTTP 429 với mã `free_quota_exhausted` và dừng. API không tự bật billing, không tự nâng cấp gói và không gọi provider nằm ngoài allowlist.
 
 **Giới hạn bảo đảm:** allowlist là khóa an toàn ở cấp ứng dụng, không phải API kiểm tra billing. Code không thể đọc hoặc khóa trạng thái thanh toán của tài khoản Groq/Google/Cloudflare. Muốn chắc chắn không phát sinh phí, phải giữ từng tài khoản ở Free Tier, không liên kết billing trả phí/nâng cấp plan và chỉ đưa các tài khoản đó vào `AI_FREE_PROVIDERS`.
 
