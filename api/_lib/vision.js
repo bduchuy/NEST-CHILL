@@ -176,7 +176,7 @@ async function generateVisionJSON(options) {
     cloudflare: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
   };
   // Strict free-tier routing: Groq first, Gemini Free Tier second, Cloudflare Free third.
-  const order = ['groq', 'gemini', 'cloudflare'];
+  const order = ['gemini', 'groq', 'cloudflare'];
   const available = order.filter((name) => configured[name]);
   if (!available.length) {
     throw new VisionError(500, 'server_not_configured',
