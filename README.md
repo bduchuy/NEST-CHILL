@@ -8,7 +8,7 @@ Manage orders on Food Apps
 ### Cài đặt
 
 1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` để bật bộ đếm quota bắt buộc. Thiếu Redis, API sẽ fail-closed và không gọi Vision.
-2. Cấu hình một hoặc nhiều nhà cung cấp Free Tier: `GROQ_API_KEY`, `GEMINI_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`. Router cố định theo thứ tự Groq -> Gemini -> Cloudflare; Gemini chỉ cho phép model trong allowlist Free Tier.
+2. Cấu hình một hoặc nhiều nhà cung cấp Free Tier: `GROQ_API_KEY`, `GEMINI_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`. Router cố định theo thứ tự Gemini -> Groq -> Cloudflare; Gemini chỉ cho phép model trong allowlist Free Tier.
 3. Gemini mặc định dùng `gemini-3.6-flash`; model dự phòng được cho phép là `gemini-3.5-flash-lite`. Model Gemini 2.5 Flash cũ đã nghỉ hưu. Groq mặc định dùng `qwen/qwen3.8-27b` (tối đa 3 ảnh/request). Cloudflare dùng `@cf/meta/llama-3.2-11b-vision-instruct` (1 ảnh/request).
 4. Không dùng `AI_PROVIDER_ORDER` để đổi thứ tự vì code cố định allowlist. `GEMINI_MODEL` chỉ nhận model trong danh sách cho phép; `GROQ_VISION_MODEL` và `CLOUDFLARE_VISION_MODEL` vẫn là biến tùy chọn, chỉ được đặt model mà tài khoản đang có quyền Free Tier. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
 5. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
