@@ -3,6 +3,20 @@
 const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
 const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_CLOUDFLARE_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
+const FREE_PROVIDER_NAMES = ['gemini', 'groq', 'cloudflare'];
+
+// This is an application-side allowlist, not a way to inspect a provider's billing plan.
+function getAllowedFreeProviders() {
+  const configured = (process.env.AI_FREE_PROVIDERS || FREE_PROVIDER_NAMES.join(','))
+    .split(',').map((name) => name.trim().toLowerCase());
+  return FREE_PROVIDER_NAMES.filter((name) => configured.includes(name));
+}
+
+function isQuotaLimit(error) {
+  const status = Number(error && error.status) || 0;
+  const message = String(error && error.message || '').toLowerCase();
+  return status === 402 || status === 429 || /resource_exhausted|quota.?exceeded|rate.?limit|free.?tier.*(limit|quota)|daily.?limit/.test(message);
+}
 
 class VisionError extends Error {
   constructor(status, code, message) {
@@ -170,13 +184,14 @@ async function generateVisionJSON(options) {
     groq: Boolean(process.env.GROQ_API_KEY),
     cloudflare: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
   };
-  const order = (process.env.AI_PROVIDER_ORDER || 'gemini,groq,cloudflare')
+  const allowedFreeProviders = getAllowedFreeProviders();
+  const order = (process.env.AI_PROVIDER_ORDER || 'groq,gemini,cloudflare')
     .split(',').map((name) => name.trim().toLowerCase())
-    .filter((name, index, all) => ['gemini', 'groq', 'cloudflare'].includes(name) && all.indexOf(name) === index);
+    .filter((name, index, all) => allowedFreeProviders.includes(name) && all.indexOf(name) === index);
   const available = order.filter((name) => configured[name]);
   if (!available.length) {
-    throw new VisionError(500, 'server_not_configured',
-      'Chưa cấu hình API Vision. Hãy thêm ít nhất một trong các khóa GEMINI_API_KEY, GROQ_API_KEY hoặc cặp CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN.');
+    throw new VisionError(503, 'no_free_provider_configured',
+      'Không có nhà cung cấp Vision AI Free nào được cho phép và cấu hình. Kiểm tra AI_FREE_PROVIDERS cùng API key của các tài khoản Free Tier.');
   }
 
   const timeoutMs = task === 'menu' ? 16000 : 8000;
@@ -202,14 +217,14 @@ async function generateVisionJSON(options) {
     }
   }
 
-  const allRateLimited = errors.length > 0 && errors.every((entry) => entry.status === 429);
+  const allRateLimited = errors.length > 0 && errors.every((entry) => isQuotaLimit(entry));
   const timedOut = errors.length > 0 && errors.every((entry) => /abort|timed out/i.test(entry.message));
   const last = errors[errors.length - 1] || {};
   throw new VisionError(
     allRateLimited ? 429 : timedOut ? 504 : 503,
-    allRateLimited ? 'rate_limited' : timedOut ? 'upstream_timeout' : 'vision_unavailable',
+    allRateLimited ? 'free_quota_exhausted' : timedOut ? 'upstream_timeout' : 'vision_unavailable',
     allRateLimited
-      ? 'Các nhà cung cấp Vision AI đã chạm giới hạn miễn phí. Vui lòng thử lại sau khi quota được làm mới.'
+      ? 'Tất cả nhà cung cấp Vision AI Free đang chạm giới hạn quota. Hệ thống đã dừng, không tự chuyển sang gói trả phí. Vui lòng thử lại khi quota được làm mới.'
       : timedOut
         ? 'Các nhà cung cấp Vision AI phản hồi quá lâu. Hãy thử lại hoặc giảm số lượng/kích thước ảnh.'
         : 'Không thể đọc ảnh bằng Vision AI (' + (last.provider || 'provider') + '). Hãy kiểm tra API key, model và quota.',
