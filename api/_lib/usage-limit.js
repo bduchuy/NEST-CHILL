@@ -47,14 +47,16 @@ async function reserveVisionRequest(imageCount = 1) {
 
   const { day, ttl } = getVietnamDayAndTtl();
   const key = 'nestchill:vision:daily:' + day;
+  const increment = Math.max(1, Math.floor(Number(imageCount) || 1));
   const script = [
     "local current = tonumber(redis.call('GET', KEYS[1]) or '0')",
     'local limit = tonumber(ARGV[1])',
-    'if current >= limit then return {0, current} end',
-    "local count = redis.call('INCR', KEYS[1])",
-    "if count == 1 then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[2])) end",
+    'local increment = tonumber(ARGV[2])',
+    'if current + increment > limit then return {0, current} end',
+    "local count = redis.call('INCRBY', KEYS[1], increment)",
+    "if count == increment then redis.call('EXPIRE', KEYS[1], tonumber(ARGV[3])) end",
     'return {1, count}',
-  ].join('\n');
+  ].join('\\n');
 
   let response;
   try {
