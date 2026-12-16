@@ -14,7 +14,7 @@ class VisionError extends Error {
 
 function parseJsonText(value) {
   if (typeof value !== 'string' || !value.trim()) throw new Error('Model returned an empty response.');
-  const text = value.trim().replace(/^\\u0060{3}(?:json)?\\s*/i, '').replace(/\\s*\\u0060{3}$/, '');
+  const text = value.trim().replace(/^\u0060{3}(?:json)?\s*/i, '').replace(/\s*\u0060{3}$/, '');
   const parsed = JSON.parse(text);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Model response is not a JSON object.');
   return parsed;
@@ -57,7 +57,7 @@ function toJsonSchema(schema) {
 }
 
 function schemaInstruction(schema) {
-  return '\\n\\nOutput JSON schema (follow this structure exactly):\\n' + JSON.stringify(toJsonSchema(schema));
+  return '\n\nOutput JSON schema (follow this structure exactly):\n' + JSON.stringify(toJsonSchema(schema));
 }
 
 function imageDataUrl(image) {
@@ -75,7 +75,7 @@ async function callGemini({ images, systemPrompt, userText, responseSchema, maxO
     responseMimeType: 'application/json',
     responseSchema,
   };
-  if (/^gemini-2\\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+  if (/^gemini-2\.5-flash/.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
 
   const data = await requestJson(
     'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent',
@@ -110,7 +110,7 @@ async function callGemini({ images, systemPrompt, userText, responseSchema, maxO
 async function callGroq({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs }) {
   if (images.length > 3) throw new VisionError(400, 'provider_image_limit', 'Groq Vision nhận tối đa 3 ảnh mỗi yêu cầu.');
   const model = process.env.GROQ_VISION_MODEL || DEFAULT_GROQ_MODEL;
-  const content = [{ type: 'text', text: systemPrompt + schemaInstruction(responseSchema) + '\\n\\n' + userText + '\\n\\nChỉ trả về một JSON object hợp lệ, không thêm markdown.' }];
+  const content = [{ type: 'text', text: systemPrompt + schemaInstruction(responseSchema) + '\n\n' + userText + '\n\nChỉ trả về một JSON object hợp lệ, không thêm markdown.' }];
   for (const img of images) content.push({ type: 'image_url', image_url: { url: imageDataUrl(img) } });
 
   const data = await requestJson('https://api.groq.com/openai/v1/chat/completions', {
@@ -149,7 +149,7 @@ async function callCloudflare({ images, systemPrompt, userText, responseSchema, 
       headers: { 'content-type': 'application/json', authorization: 'Bearer ' + process.env.CLOUDFLARE_API_TOKEN },
       body: JSON.stringify({
         messages: [
-          { role: 'system', content: systemPrompt + schemaInstruction(responseSchema) + '\\n\\nChỉ trả về JSON hợp lệ.' },
+          { role: 'system', content: systemPrompt + schemaInstruction(responseSchema) + '\n\nChỉ trả về JSON hợp lệ.' },
           { role: 'user', content: userText },
         ],
         image: imageDataUrl(images[0]),
