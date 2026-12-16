@@ -1,6 +1,7 @@
 'use strict';
 
 const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
+const DEFAULT_GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_CLOUDFLARE_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
 
@@ -64,9 +65,9 @@ function imageDataUrl(image) {
   return 'data:' + image.mediaType + ';base64,' + image.data;
 }
 
-async function callGemini({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs }) {
+async function callGemini({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs, modelOverride }) {
   const key = process.env.GEMINI_API_KEY;
-  const requestedModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const requestedModel = modelOverride || process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
   const freeGeminiModels = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
   if (!freeGeminiModels.includes(requestedModel)) {
     throw new VisionError(400, 'gemini_model_not_allowlisted', 'Model Gemini này không nằm trong danh sách model Free Tier được cho phép.');
@@ -168,6 +169,15 @@ async function callCloudflare({ images, systemPrompt, userText, responseSchema, 
   return { data: parseJsonText(response), provider: 'cloudflare', model, usage: undefined };
 }
 
+function shouldTryGeminiFallback(error) {
+  const status = Number(error && error.status) || 0;
+  // Same API key cannot fix authentication/permission or malformed-request errors.
+  if ([400, 401, 403].includes(status) || (error && error.code === 'gemini_model_not_allowlisted')) return false;
+  // Retry the alternate model for quota, model availability, transient upstream,
+  // network/timeout, or malformed model-output failures.
+  return status === 0 || status === 404 || status === 408 || status === 429 || status >= 500;
+}
+
 async function generateVisionJSON(options) {
   const { images, task } = options;
   const configured = {
@@ -175,7 +185,7 @@ async function generateVisionJSON(options) {
     groq: Boolean(process.env.GROQ_API_KEY),
     cloudflare: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
   };
-  // Strict free-tier routing: Groq first, Gemini Free Tier second, Cloudflare Free third.
+  // Provider order is intentionally fixed: Gemini -> Groq -> Cloudflare.
   const order = ['gemini', 'groq', 'cloudflare'];
   const available = order.filter((name) => configured[name]);
   if (!available.length) {
@@ -183,16 +193,55 @@ async function generateVisionJSON(options) {
       'Chưa cấu hình API Vision. Hãy thêm ít nhất một trong các khóa GEMINI_API_KEY, GROQ_API_KEY hoặc cặp CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN.');
   }
 
+  const allowedGeminiModels = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+  const primaryGeminiModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const fallbackGeminiModel = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_GEMINI_FALLBACK_MODEL;
+  if (configured.gemini && (!allowedGeminiModels.includes(primaryGeminiModel) ||
+      !allowedGeminiModels.includes(fallbackGeminiModel))) {
+    throw new VisionError(500, 'gemini_model_not_allowlisted',
+      'Cấu hình GEMINI_MODEL hoặc GEMINI_FALLBACK_MODEL không nằm trong allowlist: gemini-3.6-flash, gemini-3.5-flash-lite.');
+  }
+  const geminiModels = [...new Set([primaryGeminiModel, fallbackGeminiModel])];
+
   const timeoutMs = task === 'menu' ? 16000 : 8000;
   const errors = [];
   for (const provider of available) {
+    const args = { ...options, timeoutMs };
+    if (provider === 'gemini') {
+      for (let modelIndex = 0; modelIndex < geminiModels.length; modelIndex += 1) {
+        const model = geminiModels[modelIndex];
+        try {
+          const result = await callGemini({ ...args, modelOverride: model });
+          return {
+            ...result,
+            fallback: provider !== available[0] || modelIndex > 0,
+            model_fallback: modelIndex > 0,
+          };
+        } catch (error) {
+          const status = Number(error && error.status) || 0;
+          const entry = {
+            provider,
+            model,
+            status,
+            code: error && error.code,
+            message: String(error && error.message || error).slice(0, 240),
+          };
+          errors.push(entry);
+          console.warn('[vision] Gemini model failed for ' + task + ':', entry);
+          if (modelIndex === 0 && geminiModels.length > 1 && shouldTryGeminiFallback(error)) {
+            continue;
+          }
+          break;
+        }
+      }
+      continue;
+    }
+
     try {
-      const args = { ...options, timeoutMs };
       let result;
-      if (provider === 'gemini') result = await callGemini(args);
-      else if (provider === 'groq') result = await callGroq(args);
+      if (provider === 'groq') result = await callGroq(args);
       else result = await callCloudflare(args);
-      return { ...result, fallback: provider !== available[0] };
+      return { ...result, fallback: provider !== available[0], model_fallback: false };
     } catch (error) {
       const status = Number(error && error.status) || 0;
       const entry = {
@@ -219,5 +268,4 @@ async function generateVisionJSON(options) {
         : 'Không thể đọc ảnh bằng Vision AI (' + (last.provider || 'provider') + '). Hãy kiểm tra API key, model và quota.',
   );
 }
-
 module.exports = { generateVisionJSON, VisionError };
