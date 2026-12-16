@@ -7,13 +7,13 @@ Manage orders on Food Apps
 
 ### Cài đặt
 
-1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình ít nhất một nhà cung cấp: `GEMINI_API_KEY`, `GROQ_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
-2. Khuyến nghị giữ Gemini làm chính và thêm `GROQ_API_KEY` làm dự phòng. Groq dùng model Vision `qwen/qwen3.8-27b`; model này nhận tối đa 3 ảnh mỗi request.
-3. Có thể thêm Cloudflare Workers AI làm dự phòng thứ ba. Model Llama 3.2 11B Vision cần chấp nhận giấy phép Meta lần đầu (gửi request đầu tiên với `prompt: "agree"` theo hướng dẫn model trên Cloudflare); endpoint hiện cấu hình một ảnh mỗi request. Xem `.env.example` để biết các biến tùy chọn.
-4. `AI_PROVIDER_ORDER` điều khiển thứ tự gọi, mặc định `gemini,groq,cloudflare`. `GEMINI_MODEL`, `GROQ_VISION_MODEL`, `CLOUDFLARE_VISION_MODEL` dùng để đổi model. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
+1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` để bật bộ đếm quota bắt buộc. Thiếu Redis, API sẽ fail-closed và không gọi Vision.
+2. Cấu hình một hoặc nhiều nhà cung cấp Free Tier: `GROQ_API_KEY`, `GEMINI_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`. Router cố định theo thứ tự Groq -> Gemini -> Cloudflare; Gemini chỉ cho phép model trong allowlist Free Tier.
+3. Gemini mặc định dùng `gemini-3.6-flash`; model dự phòng được cho phép là `gemini-3.5-flash-lite`. Model Gemini 2.5 Flash cũ đã nghỉ hưu. Groq mặc định dùng `qwen/qwen3.8-27b` (tối đa 3 ảnh/request). Cloudflare dùng `@cf/meta/llama-3.2-11b-vision-instruct` (1 ảnh/request).
+4. Không dùng `AI_PROVIDER_ORDER` để đổi thứ tự vì code cố định allowlist. `GEMINI_MODEL` chỉ nhận model trong danh sách cho phép; `GROQ_VISION_MODEL` và `CLOUDFLARE_VISION_MODEL` vẫn là biến tùy chọn, chỉ được đặt model mà tài khoản đang có quyền Free Tier. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
 5. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
 
-Router giữ nguyên Gemini làm mặc định, chỉ chuyển sang provider tiếp theo khi provider trước lỗi, timeout, hết quota hoặc trả kết quả không hợp lệ. Kết quả của mọi provider được chuẩn hóa về cùng JSON; API vẫn giữ các trường hiện tại và bổ sung metadata `provider`/`fallback`. Hạn mức miễn phí phụ thuộc tài khoản, model và chính sách của từng nhà cung cấp; không có quota miễn phí không giới hạn.
+Bộ đếm Upstash Redis dùng lệnh Lua nguyên tử, đếm từng ảnh (không chỉ từng request), chia sẻ giữa đọc đơn và đọc menu, tối đa 100 ảnh theo ngày Việt Nam và tự reset lúc 00:00. Nếu Redis không khả dụng, API từ chối xử lý. Router chỉ thử provider tiếp theo khi provider trước lỗi; không có cơ chế tự nâng cấp tài khoản. Kết quả trả metadata `provider`, `fallback`, `usage` và `usage_limit`. Lưu ý: giới hạn 100 ảnh/ngày của app không thay thế quota của từng nhà cung cấp.
 
 ### Nhập đơn từ ảnh
 
