@@ -7,13 +7,15 @@ Manage orders on Food Apps
 
 ### Cài đặt
 
-1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình ít nhất một nhà cung cấp: `GEMINI_API_KEY`, `GROQ_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
-2. Khuyến nghị giữ Gemini làm chính và thêm `GROQ_API_KEY` làm dự phòng. Groq dùng model Vision `qwen/qwen3.8-27b`; model này nhận tối đa 3 ảnh mỗi request.
-3. Có thể thêm Cloudflare Workers AI làm dự phòng thứ ba. Model Llama 3.2 11B Vision cần chấp nhận giấy phép Meta lần đầu (gửi request đầu tiên với `prompt: "agree"` theo hướng dẫn model trên Cloudflare); endpoint hiện cấu hình một ảnh mỗi request. Xem `.env.example` để biết các biến tùy chọn.
-4. `AI_PROVIDER_ORDER` điều khiển thứ tự gọi, mặc định `gemini,groq,cloudflare`. `GEMINI_MODEL`, `GROQ_VISION_MODEL`, `CLOUDFLARE_VISION_MODEL` dùng để đổi model. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
-5. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
+1. Trong Vercel, vào Project Settings > Environment Variables và chỉ thêm API key của những tài khoản bạn đã xác nhận đang ở Free Tier: `GROQ_API_KEY`, `GEMINI_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
+2. Đặt `AI_FREE_PROVIDERS=groq,gemini,cloudflare` để cho phép các provider Free đã cấu hình. Xóa tên provider nào bạn chưa xác nhận đang dùng gói Free. Đặt `AI_PROVIDER_ORDER=groq,gemini,cloudflare` để ưu tiên Groq. Groq dùng model Vision `qwen/qwen3.8-27b`, tối đa 3 ảnh/request.
+3. Cloudflare Llama 3.2 11B Vision cần chấp nhận Meta License lần đầu theo hướng dẫn model; endpoint hiện chỉ nhận một ảnh/request. Chỉ thêm Cloudflare nếu tài khoản đang ở Workers Free và bạn không bật Workers Paid.
+4. Với Google Gemini, chỉ dùng project hiển thị Free Tier trong AI Studio và không liên kết Cloud Billing trả phí. Nếu project yêu cầu nâng cấp billing thì không nâng cấp; hãy bỏ `GEMINI_API_KEY` hoặc loại `gemini` khỏi allowlist.
+5. `GEMINI_MODEL`, `GROQ_VISION_MODEL`, `CLOUDFLARE_VISION_MODEL` dùng để đổi model. `ALLOWED_ORIGINS` là tùy chọn. Deploy lại sau khi cập nhật biến môi trường.
 
-Router giữ nguyên Gemini làm mặc định, chỉ chuyển sang provider tiếp theo khi provider trước lỗi, timeout, hết quota hoặc trả kết quả không hợp lệ. Kết quả của mọi provider được chuẩn hóa về cùng JSON; API vẫn giữ các trường hiện tại và bổ sung metadata `provider`/`fallback`. Hạn mức miễn phí phụ thuộc tài khoản, model và chính sách của từng nhà cung cấp; không có quota miễn phí không giới hạn.
+Router chỉ gọi provider có API key và nằm trong `AI_FREE_PROVIDERS`. Khi provider trả lỗi quota/rate limit (HTTP 402/429 hoặc thông báo quota tương đương), provider đó bị bỏ qua trong request hiện tại để thử provider Free tiếp theo; không retry provider đã hết quota. Nếu tất cả provider đều hết quota, API trả HTTP 429 với mã `free_quota_exhausted` và dừng. API không tự bật billing, không tự nâng cấp gói và không gọi provider nằm ngoài allowlist.
+
+**Giới hạn bảo đảm:** allowlist là khóa an toàn ở cấp ứng dụng, không phải API kiểm tra billing. Code không thể đọc hoặc khóa trạng thái thanh toán của tài khoản Groq/Google/Cloudflare. Muốn chắc chắn không phát sinh phí, phải giữ từng tài khoản ở Free Tier, không liên kết billing trả phí/nâng cấp plan và chỉ đưa các tài khoản đó vào `AI_FREE_PROVIDERS`.
 
 ### Nhập đơn từ ảnh
 
@@ -89,7 +91,7 @@ Lỗi trả về `{ "ok": false, "error": "<mã>", "message": "<nội dung tiế
 | 413 | `image_too_large` | Ảnh quá lớn |
 | 415 | `unsupported_image` | Không phải JPEG, PNG, WebP, GIF (không hỗ trợ HEIC) |
 | 422 | `not_an_order` | Ảnh không phải màn hình đơn hàng |
-| 429 / 502 / 503 / 504 | `rate_limited`, `upstream_error`, `vision_unavailable`, `upstream_timeout` | Các provider Vision AI đều lỗi, hết quota hoặc timeout |
+| 429 | `free_quota_exhausted` | Tất cả provider Free được phép đã hết quota; hệ thống dừng |\n| 502 / 503 / 504 | `vision_unavailable`, `upstream_timeout`, `no_free_provider_configured` | Provider lỗi, timeout hoặc chưa cấu hình provider Free |
 | 500 | `server_not_configured` | Chưa cấu hình nhà cung cấp Vision AI |
 
 ### Lưu ý
