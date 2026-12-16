@@ -32,7 +32,7 @@ function getVietnamDayAndTtl(now = new Date()) {
   return { day, ttl };
 }
 
-async function reserveVisionRequest() {
+async function reserveVisionRequest(imageCount = 1) {
   const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
   const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -64,7 +64,7 @@ async function reserveVisionRequest() {
         Authorization: 'Bearer ' + redisToken,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(['EVAL', script, '1', key, String(DAILY_LIMIT), String(ttl)]),
+      body: JSON.stringify(['EVAL', script, '1', key, String(DAILY_LIMIT), String(increment), String(ttl)]),
     });
   } catch (error) {
     throw new UsageLimitError(503, 'usage_guard_unavailable', 'Không thể kết nối bộ đếm hạn mức. Vision AI đã bị khóa để tránh vượt giới hạn miễn phí.');
@@ -86,7 +86,7 @@ async function reserveVisionRequest() {
     throw new UsageLimitError(
       429,
       'daily_vision_limit_reached',
-      'Đã sử dụng hết 100 lượt đọc ảnh trong hôm nay (múi giờ Việt Nam). Hạn mức sẽ được đặt lại lúc 00:00.',
+      'Không đủ hạn mức: tối đa 100 ảnh/ngày (múi giờ Việt Nam). Hạn mức sẽ được đặt lại lúc 00:00.',
     );
   }
 
