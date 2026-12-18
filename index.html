@@ -1397,7 +1397,8 @@ function compressOrderImage(file,maxEdge,quality){
 function openImageImport(result){
   pendingImageImport=result;
   var order=result.order||{},confidence={high:'cao',medium:'trung bình',low:'thấp'}[order.confidence]||'trung bình';
-  var summary=[order.code||'Chưa rõ mã đơn',order.app||'Chưa rõ ứng dụng',order.date||'',order.time||'',
+  var documentLabel={food_app_order:'Đơn Food App',inventory_slip:'Phiếu xuất/chuyển kho',spreadsheet:'Bảng kê hàng hóa',other:'Tài liệu khác'}[order.documentType]||'Tài liệu đơn hàng';
+  var summary=[documentLabel,order.code||'Chưa rõ mã đơn',order.app||'Chưa rõ ứng dụng',order.date||'',order.time||'',
     order.total?money(order.total):'', 'Tin cậy '+confidence].filter(Boolean).join(' · ');
   $('imageImportSummary').textContent=summary+'\nKiểm tra thông tin và các cảnh báo trước khi lưu. Kết quả AI có thể cần chỉnh sửa.';
   var preview=$('imageImportPreview');preview.textContent='';

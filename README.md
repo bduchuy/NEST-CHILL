@@ -3,7 +3,7 @@ Manage orders on Food Apps
 
 ## API đọc ảnh đơn bằng Vision AI
 
-`POST /api/parse-order` là một Vercel Function đọc ảnh chụp màn hình đơn GrabFood, ShopeeFood, beFood, Xanh SM bằng Gemini Vision qua Google AI Studio và trả về JSON đúng cấu trúc dòng đơn mà `index.html` đang lưu.
+`POST /api/parse-order` là một Vercel Function đọc ảnh đơn Food App (GrabFood, ShopeeFood, beFood, Xanh SM) **và** các tài liệu dạng bảng như phiếu xuất kho/phiếu chuyển kho/bảng kê hàng hóa. Vision AI nhận diện cột tên hàng và số lượng, sau đó chuẩn hóa về JSON đúng cấu trúc dòng đơn mà `index.html` đang lưu. Ảnh không cần có giao diện Food App.
 
 ### Cài đặt
 
@@ -17,7 +17,9 @@ Bộ đếm Upstash Redis dùng lệnh Lua nguyên tử, đếm từng ảnh, ch
 
 ### Nhập đơn từ ảnh
 
-Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh chụp của cùng một đơn (có thể dùng nhiều ảnh khi đơn bị cuộn dài), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình ít nhất một nhà cung cấp Vision AI và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
+Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh của cùng một đơn/tài liệu (có thể dùng nhiều ảnh khi đơn bị cuộn dài hoặc phiếu có nhiều trang), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu.
+
+Ngoài Food App, hệ thống hỗ trợ phiếu xuất kho/phiếu chuyển kho và bảng kê có cột tên hàng + số lượng. Ví dụ cột `Tên vật tư, hàng hóa` được đọc thành tên món; cột `Số lượng` thành `qty`. Các cột số thứ tự, đơn vị tính, kho xuất và dòng `Tổng cộng` không được nhập thành món. Nếu tên hàng khớp tên hiển thị trong menu (ví dụ `Yến Bếp Rang 500ml`), hệ thống ánh xạ về món nội bộ và size tương ứng; nếu không khớp, vẫn giữ tên gốc để người dùng kiểm tra trước khi lưu. Phiếu kho được gắn ứng dụng `Khác`; ngày/giờ/mã đơn không có trên phiếu sẽ dùng mặc định hiện tại và hiển thị cảnh báo. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình ít nhất một nhà cung cấp Vision AI và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
 
 ### Nhập menu từ ảnh
 
@@ -55,6 +57,7 @@ Thành công (HTTP 200):
 {
   "ok": true,
   "order": {
+    "documentType": "food_app_order",
     "code": "GF-2363", "app": "GrabFood", "date": "2026-12-14", "time": "08:15",
     "total": 125000, "note": "Giao nhanh giúp mình", "confidence": "high"
   },
