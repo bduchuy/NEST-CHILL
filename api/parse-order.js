@@ -160,7 +160,7 @@ function buildResponseSchema() {
       confidence: { type: 'STRING', enum: ['high', 'medium', 'low'] },
       items: {
         type: 'ARRAY',
-        description: 'Mỗi dòng sản phẩm/hàng hóa có tên và số lượng là một phần tử, kể cả phiếu kho hoặc bảng tính.'
+        description: 'Mỗi dòng sản phẩm/hàng hóa có tên và số lượng là một phần tử, kể cả phiếu kho hoặc bảng tính.',
         items: {
           type: 'OBJECT',
           properties: {
