@@ -294,7 +294,10 @@ function normalize(raw, cfg) {
   const now = vnNow();
 
   const app = APPS.includes(raw.app) ? raw.app : 'Khác';
-  const code = cleanStr(raw.order_code, 40).replace(/^#/, '').toUpperCase();
+  const detectedCode = cleanStr(raw.order_code, 40).replace(/^#/, '').toUpperCase();
+  const generatedCode = !detectedCode && raw.document_type && raw.document_type !== 'food_app_order'
+    ? `IMG-${Date.now().toString(36).toUpperCase()}` : '';
+  const code = detectedCode || generatedCode;
   let date = cleanStr(raw.date, 10);
   let time = cleanStr(raw.time, 5);
   if (!validDate(date)) {
@@ -306,7 +309,8 @@ function normalize(raw, cfg) {
     warnings.push({ index: null, field: 'time', message: 'Ảnh không có giờ đặt rõ ràng, dùng giờ hiện tại.' });
     time = now.time;
   }
-  if (!code) warnings.push({ index: null, field: 'code', message: 'Không đọc được mã đơn, cần nhập tay.' });
+  if (generatedCode) warnings.push({ index: null, field: 'code', message: `Tài liệu không có mã đơn; hệ thống đã tạo mã tạm ${generatedCode}.` });
+  else if (!code) warnings.push({ index: null, field: 'code', message: 'Không đọc được mã đơn, cần nhập tay.' });
   if (app === 'Khác' && raw.document_type === 'food_app_order') warnings.push({ index: null, field: 'app', message: 'Chưa nhận ra Food App, cần chọn tay.' });
 
   const orderNote = cleanStr(raw.order_note, 200);
