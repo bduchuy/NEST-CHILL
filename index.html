@@ -231,6 +231,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 :root[data-theme="dark"] .confirm-dialog .dlg-confirm{color:#2a0c08}
 .image-import-dialog{width:min(620px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto}
 .image-import-dialog .dlg-body>p{white-space:pre-line}
+.image-import-datetime{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.image-import-datetime .field{min-width:0}
+.image-import-datetime input{width:100%;min-height:42px;padding:9px 11px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+@media(max-width:420px){.image-import-datetime{grid-template-columns:1fr}}
 .import-preview{max-height:250px;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--bg)}
 .import-preview-item{padding:10px 0;border-top:1px dashed var(--line-strong)}
 .import-preview-item:first-child{border-top:0}
@@ -723,6 +727,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
   <div class="dlg-body">
     <h2 id="imageImportTitle">Kiểm tra thông tin đơn</h2>
     <p id="imageImportSummary"></p>
+    <div class="image-import-datetime">
+      <div class="field"><label for="imageImportDate">Ngày của đơn</label><input type="date" id="imageImportDate" required></div>
+      <div class="field"><label for="imageImportTime">Giờ của đơn</label><input type="time" id="imageImportTime" required></div>
+    </div>
+    <p class="hint" style="margin:6px 0 0">Bạn có thể chỉnh ngày và giờ trước khi lưu. Thay đổi sẽ áp dụng cho toàn bộ món trong đơn.</p>
     <div class="import-preview" id="imageImportPreview"></div>
     <div class="import-warnings" id="imageImportWarnings"></div>
     <div class="dlg-actions">
@@ -1401,6 +1410,8 @@ function openImageImport(result){
   var summary=[documentLabel,order.code||'Chưa rõ mã đơn',order.app||'Chưa rõ ứng dụng',order.date||'',order.time||'',
     order.total?money(order.total):'', 'Tin cậy '+confidence].filter(Boolean).join(' · ');
   $('imageImportSummary').textContent=summary+'\nKiểm tra thông tin và các cảnh báo trước khi lưu. Kết quả AI có thể cần chỉnh sửa.';
+  $('imageImportDate').value=order.date||todayStr();
+  $('imageImportTime').value=order.time||new Date().toTimeString().slice(0,5);
   var preview=$('imageImportPreview');preview.textContent='';
   result.lines.forEach(function(line,index){
     var item=document.createElement('div'),name=document.createElement('b'),details=document.createElement('span');
@@ -1474,9 +1485,19 @@ function importOrderImages(files){
 function confirmImageImport(){
   if(!pendingImageImport)return;
   var result=pendingImageImport,order=result.order||{},timestamp=Date.now();
+  var selectedDate=$('imageImportDate').value,selectedTime=$('imageImportTime').value;
+  if(!selectedDate||!/^\\d{4}-\\d{2}-\\d{2}$/.test(selectedDate)){
+    toast('Vui lòng chọn ngày hợp lệ cho đơn');$('imageImportDate').focus();return;
+  }
+  if(!selectedTime||!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(selectedTime)){
+    toast('Vui lòng chọn giờ hợp lệ cho đơn');$('imageImportTime').focus();return;
+  }
+  order.date=selectedDate;order.time=selectedTime;
   var records=result.lines.map(function(line,index){
     var existing=lines.filter(function(l){return l.date===line.date&&l.code===line.code})[0];
     return Object.assign({},line,{
+      date:selectedDate,
+      time:selectedTime,
       id:newId(),
       createdAt:timestamp+index,
       status:existing&&existing.statusLocked?existing.status:'Mới',
