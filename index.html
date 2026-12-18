@@ -172,8 +172,13 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .line .opt{color:var(--muted);font-size:12.5px;grid-column:1}
 .line .pr{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}
 .line .acts{grid-column:2;grid-row:2;display:flex;gap:4px;justify-content:flex-end}
-.foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
-.foot>b{font-family:var(--serif);font-weight:600;font-size:21px;letter-spacing:-.015em;font-variant-numeric:lining-nums tabular-nums}
+.foot{display:flex;flex-direction:column;gap:12px;margin-top:8px;padding-top:12px;border-top:1px solid var(--line)}
+.foot-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.foot-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:9px 12px;border-radius:12px;background:var(--surface-2,var(--surface));border:1px solid var(--line)}
+.cup-total{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
+.cup-total-label{font-size:11px;font-weight:700;letter-spacing:.035em;text-transform:uppercase;color:var(--muted)}
+.cup-total strong{font-size:19px;font-weight:800;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
+.foot-summary>.order-total{margin-left:auto;text-align:right;font-family:var(--serif);font-weight:700;font-size:23px;letter-spacing:-.015em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:600;border-left:1px solid var(--line);min-height:34px;color:var(--muted)}
 .seg button:first-child{border-left:0}
@@ -1258,13 +1263,14 @@ function renderList(gs){
       '<div class="head"><label class="order-pick"><input type="checkbox" data-delete-select '+(deleteSel.has(g.key)?'checked ':'')+'aria-label="Chọn đơn #'+g.stt+' '+esc(g.code)+' để xóa"><span>Chọn xóa</span></label><span class="stt">#'+g.stt+'</span><span class="code">'+esc(g.code)+'</span><span class="appname" style="color:'+appColor(g.app)+'">'+esc(g.app)+'</span><span class="time">'+esc(g.time)+'</span>'+
       (g.mixed?'<span class="pill warn">Trùng mã khác app</span>':'')+'<span class="spacer"></span><span class="pill '+sm.c+'">'+sm.lab+'</span></div>'+
       '<ul class="lines">'+ls+'</ul>'+
-      '<div class="foot"><div class="seg" role="group" aria-label="Trạng thái đơn '+esc(g.code)+'">'+STATUS.map(function(s){return '<button type="button" class="s-'+s.c+'" data-set="'+s.k+'" aria-pressed="'+(g.status===s.k)+'"'+(g.status==='Hủy'||g.statusLocked?' disabled':'')+'>'+s.lab+'</button>'}).join('')+'</div>'+
+      '<div class="foot">'+
+      '<div class="foot-actions"><div class="seg" role="group" aria-label="Trạng thái đơn '+esc(g.code)+'">'+STATUS.map(function(s){return '<button type="button" class="s-'+s.c+'" data-set="'+s.k+'" aria-pressed="'+(g.status===s.k)+'"'+(g.status==='Hủy'||g.statusLocked?' disabled':'')+'>'+s.lab+'</button>'}).join('')+'</div>'+
       '<button class="btn small" data-add="'+esc(g.code)+'" type="button"'+(g.status==='Hủy'?' disabled':'')+'>Thêm món</button>'+
       '<button class="btn small danger" data-delete-order type="button">Xóa đơn</button>'+
-      '<span class="spacer"></span><span class="pill" title="Tổng số ly chưa hủy">'+g.qty+' ly</span>'+
       '<button class="btn small" data-edit-datetime="1" type="button" aria-label="Chỉnh sửa ngày giờ đơn '+esc(g.code)+'">Sửa ngày giờ</button>'+
-      (g.qty?'<button class="btn small'+(sel.has(g.key)?' primary':'')+'" data-sel="1" type="button">'+(sel.has(g.key)?'Đang xem ':'Xem ')+'tem '+(g.t1===g.t2?g.t1:g.t1+'–'+g.t2)+'</button>':'')+
-      '<b style="font-variant-numeric:tabular-nums">'+money(g.total)+'</b></div></article>';
+      (g.qty?'<button class="btn small'+(sel.has(g.key)?' primary':'')+'" data-sel="1" type="button">'+(sel.has(g.key)?'Đang xem ':'Xem ')+'tem '+(g.t1===g.t2?g.t1:g.t1+'–'+g.t2)+'</button>':'')+'</div>'+
+      '<div class="foot-summary"><span class="cup-total" title="Tổng số ly chưa hủy"><span class="cup-total-label">Tổng số ly</span><strong>'+g.qty+' ly</strong></span>'+
+      '<b class="order-total" style="font-variant-numeric:tabular-nums">'+money(g.total)+'</b></div></div></article>';
   }).join('');
   $('pagination').innerHTML=shown.length>ordersPerPage?'<button class="btn small" id="prevOrderPage" '+(currentOrderPage===1?'disabled':'')+'>← Trước</button><span class="page-info">Trang '+currentOrderPage+' / '+totalPages+' · '+shown.length+' đơn</span><button class="btn small" id="nextOrderPage" '+(currentOrderPage===totalPages?'disabled':'')+'>Sau →</button>':'<span class="page-info">'+shown.length+' đơn</span>';
 }
