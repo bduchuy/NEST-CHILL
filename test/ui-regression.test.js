@@ -27,7 +27,7 @@ test('menu admin supports live search without removing existing edit/save/import
 });
 
 test('all inline JavaScript blocks remain syntactically valid', () => {
-  const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
+  const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length > 0, 'expected inline scripts');
   scripts.forEach((match, index) => {
     new vm.Script(match[1], { filename: 'index.html:inline-script-' + index });
