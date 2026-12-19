@@ -612,6 +612,14 @@ input[type=text],input[type=date],input[type=time],input[type=search],select,tex
   backdrop-filter:blur(var(--glass-blur-strong)) saturate(1.1);
   border-bottom-color:var(--glass-edge);
 }
+@media (min-width:701px){
+  /* Thanh điều hướng desktop: bo góc như banner và rộng bằng banner */
+  .navdropdown{
+    margin:12px 0 0;top:8px;border:1px solid var(--glass-edge);border-radius:20px;
+    box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px -16px rgba(74,35,20,.28);
+  }
+  .navdropdown-panel button::after{bottom:0}
+}
 /* Khu vực báo cáo: khung ngoài là kính, các thẻ bên trong trắng đậm hơn một chút để số liệu rõ */
 #page-dashboard{background:var(--surface2)}
 #page-dashboard .pv-card,#page-dashboard .pv-top{background:rgba(255,255,255,.62)}
