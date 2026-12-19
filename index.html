@@ -371,7 +371,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .menu-admin-row:hover{border-color:var(--line-strong);background:var(--bg)}
 .menu-admin-row b,.menu-admin-row small{display:block}
 .menu-admin-row small{color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
-.menu-admin-row .actions{margin:0}
+.menu-admin-row .actions{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.menu-admin-row .menu-availability{font-size:11px;font-weight:600;letter-spacing:.01em}
+.menu-admin-row .menu-availability.is-unavailable{color:var(--danger)}
+.menu-admin-row .menu-availability.is-available{color:var(--done)}
+@media(max-width:620px){.menu-admin-row{grid-template-columns:minmax(0,1fr)}.menu-admin-row .actions{justify-content:flex-start}}
 .menu-editor{position:sticky;top:calc(var(--nav-h) + 14px);box-shadow:var(--shadow)}
 .menu-editor-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
 .menu-editor-heading h2{margin:0;font-size:17px}
@@ -1753,7 +1757,7 @@ function render(){
 function renderForm(){
   $('fApp').innerHTML=APPS.map(function(a){return '<button type="button" class="chip app" data-app="'+a.n+'" style="'+(f.app===a.n?'background:'+a.c:'')+'" aria-pressed="'+(f.app===a.n)+'">'+a.n+'</button>'}).join('');
   $('fGroup').innerHTML=GROUPS.map(function(g){return '<button type="button" class="chip" data-group="'+g+'" aria-pressed="'+(f.group===g)+'">'+g+'</button>'}).join('');
-  var items=MENU.filter(function(m){return m.g===f.group&&m.available!==false});
+  var items=MENU.filter(function(m){return m.g===f.group&&(m.available!==false||m.n===f.item)});
   if(f.item&&!items.some(function(m){return m.n===f.item}))f.item='';
   $('fItem').innerHTML='<option value=""'+(f.item?'':' selected')+'>'+(f.group?'Chọn món':'Chọn nhóm thức uống trước')+'</option>'+items.map(function(m){return '<option value="'+esc(m.n)+'"'+(m.n===f.item?' selected':'')+'>'+esc(menuDisplayName(m))+'</option>'}).join('');
   var m=menuItem(f.item),sizes=m?Object.keys(m.p):[];
