@@ -1341,6 +1341,8 @@ $('oeSave').addEventListener('click',function(){
   var old=editingWholeOrder,code=$('oeCode').value.trim(),date=$('oeDate').value,time=$('oeTime').value,app=$('oeApp').value;
   var err=validOrderDateTime(date,time);
   if(!code||!app||err){toast(err||'Vui lòng nhập mã đơn và chọn Food App.');return}
+  var collision=groupsOf(date).filter(function(g){return g.code===code&&!(g.date===old.date&&g.code===old.code)})[0];
+  if(collision){toast('Mã đơn này đã tồn tại trong ngày đã chọn. Hãy dùng mã khác để tránh gộp nhầm đơn.');return}
   var rows=Array.prototype.slice.call(document.querySelectorAll('#orderEditRows .order-edit-row'));
   var updates=[],invalid='';
   rows.forEach(function(row){
