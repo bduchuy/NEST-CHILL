@@ -1665,7 +1665,7 @@ function addOrSave(){
   var exist=lines.filter(function(l){return l.date===f.date&&l.code===code})[0];
   var rec;
   if(editing){var old=lines.filter(function(l){return l.id===editing})[0];rec=Object.assign({},old)}
-  else rec={id:newId(),createdAt:Date.now(),status:exist&&exist.statusLocked?exist.status:'Mới',statusLocked:!!(exist&&exist.statusLocked)};
+  else rec={id:newId(),orderId:exist&&exist.orderId||newId(),createdAt:Date.now(),status:exist&&exist.statusLocked?exist.status:'Mới',statusLocked:!!(exist&&exist.statusLocked)};
   var selectedMenuItem=menuItem(f.item);
   Object.assign(rec,{code:code,app:f.app,date:f.date,time:f.time,group:f.group,item:f.item,size:f.size,ice:f.ice,sweet:f.sweet,qty:f.qty,note:f.note.trim(),options:Object.assign({},f.options||{}),unitPrice:selectedMenuItem&&selectedMenuItem.p[f.size]||0});
   var wasEdit=!!editing,addedItem=f.item,btn=$('btnAdd'),oldLabel=btn.textContent;
@@ -1874,19 +1874,25 @@ function confirmImageImport(){
     showImportError('Giờ chưa hợp lệ. Vui lòng chọn giờ hợp lệ.',timeEl);return;
   }
   clearImportError();
-  var result=pendingImageImport,order=result.order||{},timestamp=Date.now();
+  var result=pendingImageImport,order=result.order||{},timestamp=Date.now(),importOrderId=newId();
   order.date=selectedDate;order.time=selectedTime;
   var records=result.lines.map(function(line,index){
     var existing=lines.filter(function(l){return l.date===line.date&&l.code===line.code})[0];
     return Object.assign({},line,{
       date:selectedDate,
       time:selectedTime,
+      orderId:importOrderId,
       id:newId(),
       createdAt:timestamp+index,
       status:existing&&existing.statusLocked?existing.status:'Mới',
       statusLocked:!!(existing&&existing.statusLocked)
     });
   });
+  var existingOrderLines=lines.filter(function(l){return l.date===selectedDate&&l.app===(order.app||records[0].app)&&l.code===(order.code||records[0].code)});
+  var signature=function(l){return [String(l.item||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim(),String(l.size||'').toLowerCase().trim(),String(l.ice||''),String(l.sweet||''),JSON.stringify(l.options||{}),String(l.qty||1)].join('|')};
+  var known=new Set(existingOrderLines.map(signature));
+  records=records.filter(function(l){var sig=signature(l);if(known.has(sig))return false;known.add(sig);return true});
+  if(!records.length){showImportError('Đơn này đã được nhập trước đó; không có dòng mới để thêm.');return}
   $('imageImportSave').disabled=true;
   saveImportedLines(records).then(function(){
     pendingImageImport=null;$('imageImportDialog').close();
