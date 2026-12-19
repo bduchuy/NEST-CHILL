@@ -410,6 +410,7 @@ function normalize(raw, cfg) {
       date,
       time,
       total: Number.isFinite(raw.total) && raw.total > 0 ? Math.round(raw.total) : 0,
+      totalQuantity: printedQuantity || extractedQuantity,
       note: orderNote,
       confidence: ['high', 'medium', 'low'].includes(raw.confidence) ? raw.confidence : 'medium',
     },
