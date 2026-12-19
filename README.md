@@ -3,23 +3,23 @@ Manage orders on Food Apps
 
 ## API đọc ảnh đơn bằng Vision AI
 
-`POST /api/parse-order` là một Vercel Function đọc ảnh chụp màn hình đơn GrabFood, ShopeeFood, beFood, Xanh SM bằng Gemini Vision qua Google AI Studio và trả về JSON đúng cấu trúc dòng đơn mà `index.html` đang lưu.
+`POST /api/parse-order` là một Vercel Function đọc ảnh đơn Food App (GrabFood, ShopeeFood, beFood, Xanh SM) **và** các tài liệu dạng bảng như phiếu xuất kho/phiếu chuyển kho/bảng kê hàng hóa. Vision AI nhận diện cột tên hàng và số lượng, sau đó chuẩn hóa về JSON đúng cấu trúc dòng đơn mà `index.html` đang lưu. Ảnh không cần có giao diện Food App. Chỉ các provider được xác minh Free Tier và liệt kê trong `AI_FREE_PROVIDERS` mới được gọi.
 
 ### Cài đặt
 
-1. Trong Vercel, vào Project Settings > Environment Variables và chỉ thêm API key của những tài khoản bạn đã xác nhận đang ở Free Tier: `GROQ_API_KEY`, `GEMINI_API_KEY`, hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`.
-2. Mặc định `AI_FREE_PROVIDERS` để trống nên toàn bộ provider bị khóa (fail-closed). Chỉ sau khi tự xác minh tài khoản ở Free Tier và không bật billing trả phí, mới đặt ví dụ `AI_FREE_PROVIDERS=groq,gemini`. Đặt `AI_PROVIDER_ORDER=groq,gemini,cloudflare` để ưu tiên Groq. Groq dùng model Vision `qwen/qwen3.8-27b`, tối đa 3 ảnh/request.
-3. Cloudflare Llama 3.2 11B Vision cần chấp nhận Meta License lần đầu theo hướng dẫn model; endpoint hiện chỉ nhận một ảnh/request. Chỉ thêm Cloudflare nếu tài khoản đang ở Workers Free và bạn không bật Workers Paid.
-4. Với Google Gemini, chỉ dùng project hiển thị Free Tier trong AI Studio và không liên kết Cloud Billing trả phí. Nếu project yêu cầu nâng cấp billing thì không nâng cấp; hãy bỏ `GEMINI_API_KEY` hoặc loại `gemini` khỏi allowlist.
-5. `GEMINI_MODEL`, `GROQ_VISION_MODEL`, `CLOUDFLARE_VISION_MODEL` dùng để đổi model. `ALLOWED_ORIGINS` là tùy chọn. Deploy lại sau khi cập nhật biến môi trường.
+1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` để bật bộ đếm quota bắt buộc. Thiếu Redis, API sẽ fail-closed và không gọi Vision.
+2. Cấu hình `AI_FREE_PROVIDERS` chỉ với các tài khoản đã xác minh đang ở Free Tier và không bật billing trả phí, ví dụ `AI_FREE_PROVIDERS=gemini,groq`. Để trống thì Vision AI bị khóa. Sau đó cấu hình API key tương ứng: `GEMINI_API_KEY`, `GROQ_API_KEY` và/hoặc cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN`. Router cố định theo thứ tự Gemini -> Groq -> Cloudflare và chỉ gọi provider nằm trong allowlist.
+3. Gemini thử `gemini-3.6-flash` trước; nếu gặp lỗi tạm thời, model không khả dụng (404), timeout/mạng hoặc đầu ra JSON không hợp lệ thì tự thử `gemini-3.5-flash-lite`. Khi Gemini báo hết quota, provider này bị bỏ qua để chuyển sang provider Free tiếp theo, không thử model Gemini thứ hai. Hai model dùng chung `GEMINI_API_KEY`. Có thể đổi bằng `GEMINI_MODEL` và `GEMINI_FALLBACK_MODEL`, nhưng chỉ được chọn hai model trong allowlist của ứng dụng. Groq mặc định dùng `qwen/qwen3.8-27b` (tối đa 3 ảnh/request); Cloudflare dùng `@cf/meta/llama-3.2-11b-vision-instruct` (1 ảnh/request).
+4. `GEMINI_MODEL` và `GEMINI_FALLBACK_MODEL` chỉ nhận model trong allowlist. `GROQ_VISION_MODEL` và `CLOUDFLARE_VISION_MODEL` là biến tùy chọn. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
+5. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
 
-Router chỉ gọi provider có API key và nằm trong `AI_FREE_PROVIDERS`. Nếu biến này trống hoặc thiếu, router không gọi bất kỳ provider nào và trả `503 no_free_provider_configured`. Khi provider trả lỗi quota/rate limit (HTTP 402/429 hoặc thông báo quota tương đương), provider đó bị bỏ qua trong request hiện tại để thử provider Free tiếp theo; không retry provider đã hết quota. Nếu tất cả provider đều hết quota, API trả HTTP 429 với mã `free_quota_exhausted` và dừng. API không tự bật billing, không tự nâng cấp gói và không gọi provider nằm ngoài allowlist.
-
-**Giới hạn bảo đảm:** allowlist là khóa an toàn ở cấp ứng dụng, không phải API kiểm tra billing. Code không thể đọc hoặc khóa trạng thái thanh toán của tài khoản Groq/Google/Cloudflare. Muốn chắc chắn không phát sinh phí, phải giữ từng tài khoản ở Free Tier, không liên kết billing trả phí/nâng cấp plan và chỉ đưa các tài khoản đó vào `AI_FREE_PROVIDERS`.
+Bộ đếm Upstash Redis dùng lệnh Lua nguyên tử, đếm từng ảnh, chia sẻ giữa đọc đơn và đọc menu, tối đa 100 ảnh/ngày theo múi giờ Việt Nam và tự reset lúc 00:00. Nếu Redis không khả dụng, API từ chối xử lý. Provider bị bỏ qua trong request hiện tại khi hết quota (HTTP 402/429 hoặc thông báo quota tương đương); nếu mọi provider Free được cho phép đều hết quota, API trả `429 free_quota_exhausted`. Một lượt đọc ảnh chỉ bị tính một lần vào quota 100 ảnh của ứng dụng, dù có thử model/provider dự phòng; tuy nhiên mỗi lần gọi model vẫn tiêu thụ quota riêng của Google/provider tương ứng. Kết quả trả metadata `provider`, `model`, `fallback`, `model_fallback`, `usage` và `usage_limit`. Giới hạn 100 ảnh/ngày của app không thay thế quota của từng nhà cung cấp và không tự bảo đảm tài khoản đang ở Free Tier. Allowlist `AI_FREE_PROVIDERS` chỉ giới hạn ở cấp ứng dụng, không thể xác minh hoặc tắt billing ở tài khoản nhà cung cấp.
 
 ### Nhập đơn từ ảnh
 
-Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh chụp của cùng một đơn (có thể dùng nhiều ảnh khi đơn bị cuộn dài), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình ít nhất một nhà cung cấp Vision AI và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
+Trên giao diện quản lý đơn, bấm **Nhập ảnh đơn** cạnh nút **Đơn mới**, chọn tối đa 4 ảnh của cùng một đơn/tài liệu (có thể dùng nhiều ảnh khi đơn bị cuộn dài hoặc phiếu có nhiều trang), rồi kiểm tra thông tin và cảnh báo AI trước khi lưu.
+
+Ngoài Food App, hệ thống hỗ trợ phiếu xuất kho/phiếu chuyển kho và bảng kê có cột tên hàng + số lượng. Ví dụ cột `Tên vật tư, hàng hóa` được đọc thành tên món; cột `Số lượng` thành `qty`. Các cột số thứ tự, đơn vị tính, kho xuất và dòng `Tổng cộng` không được nhập thành món. Nếu tên hàng khớp tên hiển thị trong menu (ví dụ `Yến Bếp Rang 500ml`), hệ thống ánh xạ về món nội bộ và size tương ứng; nếu không khớp, vẫn giữ tên gốc để người dùng kiểm tra trước khi lưu. Phiếu kho được gắn ứng dụng `Khác`; ngày/giờ/mã đơn không có trên phiếu sẽ dùng mặc định hiện tại và hiển thị cảnh báo. Ảnh sẽ được thu nhỏ và gửi tới `/api/parse-order`; cần cấu hình ít nhất một provider được cho phép trong `AI_FREE_PROVIDERS`, API key tương ứng và deploy API trên Vercel. Chỉ hỗ trợ ảnh trình duyệt đọc được; ảnh HEIC cần chuyển sang JPEG trước.
 
 ### Nhập menu từ ảnh
 
@@ -57,6 +57,7 @@ Thành công (HTTP 200):
 {
   "ok": true,
   "order": {
+    "documentType": "food_app_order",
     "code": "GF-2363", "app": "GrabFood", "date": "2026-12-14", "time": "08:15",
     "total": 125000, "note": "Giao nhanh giúp mình", "confidence": "high"
   },
@@ -71,8 +72,12 @@ Thành công (HTTP 200):
   "warnings": [
     { "index": 0, "field": "size", "message": "Món \"...\" chưa xác định được size." }
   ],
-  "model": "gemini-2.5-flash",
-  "usage": { "input_tokens": 1800, "output_tokens": 150 }
+  "provider": "gemini",
+  "fallback": false,
+  "model_fallback": false,
+  "model": "gemini-3.6-flash",
+  "usage": { "input_tokens": 1800, "output_tokens": 150 },
+  "usage_limit": { "used": 1, "limit": 100, "reset_timezone": "Asia/Ho_Chi_Minh" }
 }
 ```
 
@@ -90,10 +95,10 @@ Lỗi trả về `{ "ok": false, "error": "<mã>", "message": "<nội dung tiế
 | 405 | `method_not_allowed` | Chỉ nhận POST |
 | 413 | `image_too_large` | Ảnh quá lớn |
 | 415 | `unsupported_image` | Không phải JPEG, PNG, WebP, GIF (không hỗ trợ HEIC) |
-| 422 | `not_an_order` | Ảnh không phải màn hình đơn hàng |
+| 422 | `not_an_order_document` | Ảnh không phải tài liệu đơn hàng |
 | 429 | `free_quota_exhausted` | Tất cả provider Free được phép đã hết quota; hệ thống dừng |
-| 502 / 503 / 504 | `vision_unavailable`, `upstream_timeout`, `no_free_provider_configured` | Provider lỗi, timeout hoặc chưa cấu hình provider Free |
-| 500 | `server_not_configured` | Chưa cấu hình nhà cung cấp Vision AI |
+| 503 / 504 | `vision_unavailable`, `upstream_timeout`, `no_free_provider_configured` | Provider lỗi, timeout hoặc chưa cấu hình provider Free |
+| 500 | `gemini_model_not_allowlisted` | Cấu hình Gemini model không nằm trong allowlist |
 
 ### Lưu ý
 

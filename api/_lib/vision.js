@@ -1,6 +1,7 @@
 'use strict';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
+const DEFAULT_GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_CLOUDFLARE_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
 const FREE_PROVIDER_NAMES = ['gemini', 'groq', 'cloudflare'];
@@ -15,7 +16,8 @@ function getAllowedFreeProviders() {
 function isQuotaLimit(error) {
   const status = Number(error && error.status) || 0;
   const message = String(error && error.message || '').toLowerCase();
-  return status === 402 || status === 429 || /resource_exhausted|quota.?exceeded|rate.?limit|free.?tier.*(limit|quota)|daily.?limit/.test(message);
+  return status === 402 || status === 429 ||
+    /resource_exhausted|insufficient.?quota|quota.?(exceeded|limit|insufficient)|rate.?limit|free.?tier.*(limit|quota)|daily.?limit|billing.*(limit|quota)/.test(message);
 }
 
 class VisionError extends Error {
@@ -78,9 +80,14 @@ function imageDataUrl(image) {
   return 'data:' + image.mediaType + ';base64,' + image.data;
 }
 
-async function callGemini({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs }) {
+async function callGemini({ images, systemPrompt, userText, responseSchema, maxOutputTokens, timeoutMs, modelOverride }) {
   const key = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const requestedModel = modelOverride || process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const freeGeminiModels = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+  if (!freeGeminiModels.includes(requestedModel)) {
+    throw new VisionError(400, 'gemini_model_not_allowlisted', 'Model Gemini này không nằm trong danh sách model Free Tier được cho phép.');
+  }
+  const model = requestedModel;
   const parts = images.map((img) => ({ inlineData: { mimeType: img.mediaType, data: img.data } }));
   parts.push({ text: userText });
   const generationConfig = {
@@ -177,6 +184,16 @@ async function callCloudflare({ images, systemPrompt, userText, responseSchema, 
   return { data: parseJsonText(response), provider: 'cloudflare', model, usage: undefined };
 }
 
+function shouldTryGeminiFallback(error) {
+  const status = Number(error && error.status) || 0;
+  if (isQuotaLimit(error)) return false;
+  // Same API key cannot fix authentication/permission or malformed-request errors.
+  if ([400, 401, 403].includes(status) || (error && error.code === 'gemini_model_not_allowlisted')) return false;
+  // Retry the alternate model for model availability, transient upstream,
+  // network/timeout, or malformed model-output failures.
+  return status === 0 || status === 404 || status === 408 || status >= 500;
+}
+
 async function generateVisionJSON(options) {
   const { images, task } = options;
   const configured = {
@@ -184,26 +201,67 @@ async function generateVisionJSON(options) {
     groq: Boolean(process.env.GROQ_API_KEY),
     cloudflare: Boolean(process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN),
   };
+  // Provider order is fixed; only explicitly approved Free-tier accounts are eligible.
   const allowedFreeProviders = getAllowedFreeProviders();
-  const order = (process.env.AI_PROVIDER_ORDER || 'groq,gemini,cloudflare')
-    .split(',').map((name) => name.trim().toLowerCase())
-    .filter((name, index, all) => allowedFreeProviders.includes(name) && all.indexOf(name) === index);
-  const available = order.filter((name) => configured[name]);
+  const order = ['gemini', 'groq', 'cloudflare'];
+  const available = order.filter((name) => allowedFreeProviders.includes(name) && configured[name]);
   if (!available.length) {
     throw new VisionError(503, 'no_free_provider_configured',
       'Không có nhà cung cấp Vision AI Free nào được cho phép và cấu hình. Kiểm tra AI_FREE_PROVIDERS cùng API key của các tài khoản Free Tier.');
   }
 
-  const timeoutMs = task === 'menu' ? 16000 : 8000;
+  const allowedGeminiModels = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+  const primaryGeminiModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const fallbackGeminiModel = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_GEMINI_FALLBACK_MODEL;
+  if (configured.gemini && allowedFreeProviders.includes('gemini') &&
+      (!allowedGeminiModels.includes(primaryGeminiModel) ||
+      !allowedGeminiModels.includes(fallbackGeminiModel))) {
+    throw new VisionError(500, 'gemini_model_not_allowlisted',
+      'Cấu hình GEMINI_MODEL hoặc GEMINI_FALLBACK_MODEL không nằm trong allowlist: gemini-3.6-flash, gemini-3.5-flash-lite.');
+  }
+  const geminiModels = [...new Set([primaryGeminiModel, fallbackGeminiModel])];
+
+  // Budget for up to four sequential attempts (2 Gemini models + Groq + Cloudflare)
+  // while staying below api/parse-order.js (30s) and api/parse-menu.js (60s).
+  const timeoutMs = task === 'menu' ? 12000 : 6000;
   const errors = [];
   for (const provider of available) {
+    const args = { ...options, timeoutMs };
+    if (provider === 'gemini') {
+      for (let modelIndex = 0; modelIndex < geminiModels.length; modelIndex += 1) {
+        const model = geminiModels[modelIndex];
+        try {
+          const result = await callGemini({ ...args, modelOverride: model });
+          return {
+            ...result,
+            fallback: provider !== available[0] || modelIndex > 0,
+            model_fallback: modelIndex > 0,
+          };
+        } catch (error) {
+          const status = Number(error && error.status) || 0;
+          const entry = {
+            provider,
+            model,
+            status,
+            code: error && error.code,
+            message: String(error && error.message || error).slice(0, 240),
+          };
+          errors.push(entry);
+          console.warn('[vision] Gemini model failed for ' + task + ':', entry);
+          if (modelIndex === 0 && geminiModels.length > 1 && shouldTryGeminiFallback(error)) {
+            continue;
+          }
+          break;
+        }
+      }
+      continue;
+    }
+
     try {
-      const args = { ...options, timeoutMs };
       let result;
-      if (provider === 'gemini') result = await callGemini(args);
-      else if (provider === 'groq') result = await callGroq(args);
+      if (provider === 'groq') result = await callGroq(args);
       else result = await callCloudflare(args);
-      return { ...result, fallback: provider !== available[0] };
+      return { ...result, fallback: provider !== available[0], model_fallback: false };
     } catch (error) {
       const status = Number(error && error.status) || 0;
       const entry = {
@@ -230,5 +288,4 @@ async function generateVisionJSON(options) {
         : 'Không thể đọc ảnh bằng Vision AI (' + (last.provider || 'provider') + '). Hãy kiểm tra API key, model và quota.',
   );
 }
-
 module.exports = { generateVisionJSON, VisionError };

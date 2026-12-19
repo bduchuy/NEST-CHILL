@@ -1,6 +1,7 @@
 'use strict';
 
 const { generateVisionJSON } = require('./_lib/vision');
+const { reserveVisionRequest } = require('./_lib/usage-limit');
 
 /**
  * POST /api/parse-menu
@@ -15,8 +16,8 @@ const { generateVisionJSON } = require('./_lib/vision');
  *   groups  string[] (tùy chọn) Tên các nhóm món hiện có, để AI dùng lại đúng tên nhóm
  *
  * Biến môi trường:
- *   GEMINI_API_KEY / GROQ_API_KEY / CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (cấu hình ít nhất một)
- *   AI_PROVIDER_ORDER (tùy chọn, mặc định gemini,groq,cloudflare)
+ *   AI_FREE_PROVIDERS (chỉ các tài khoản Free đã xác minh), cùng API key của provider tương ứng
+ *   Thứ tự provider cố định: Gemini -> Groq -> Cloudflare; provider ngoài allowlist không được gọi
  *   ALLOWED_ORIGINS    (tùy chọn) Danh sách origin được phép, ngăn cách bằng dấu phẩy
  */
 
@@ -326,6 +327,13 @@ module.exports = async function handler(req, res) {
   const existing = sanitizeExisting(body.menu);
   const groups = sanitizeList(body.groups);
 
+  let usageLimit;
+  try {
+    usageLimit = await reserveVisionRequest(images.length);
+  } catch (err) {
+    return fail(res, err.status || 503, err.code || 'usage_guard_unavailable', err.message || 'Không thể kiểm tra hạn mức Vision AI.');
+  }
+
   let ai;
   try {
     ai = await generateVisionJSON({
@@ -352,7 +360,9 @@ module.exports = async function handler(req, res) {
     ...result,
     provider: ai.provider,
     fallback: ai.fallback,
+    model_fallback: ai.model_fallback,
     model,
     usage: ai.usage,
+    usage_limit: { used: usageLimit.used, limit: usageLimit.limit, reset_timezone: 'Asia/Ho_Chi_Minh' },
   });
 };
