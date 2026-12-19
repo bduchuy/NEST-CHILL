@@ -2,7 +2,7 @@
 
 const assert = require('node:assert/strict');
 const test = require('node:test');
-const { generateVisionJSON } = require('./vision');
+const { generateVisionJSON } = require('../api/_lib/vision');
 
 const ENV_KEYS = [
   'AI_FREE_PROVIDERS',
