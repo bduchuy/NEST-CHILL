@@ -227,26 +227,51 @@ function buildUserText({ menu, ice, sweet, extraOptions, today }) {
 }
 
 /* ---------- Chuẩn hóa kết quả của model ---------- */
-function matchItem(rawName, menu) {
-  const key = fold(rawName);
-  if (!key) return null;
-  for (const m of menu) {
-    const n = fold(m.n);
-    const l = fold(m.label);
-    if (key === n || (l && key === l) || (l && key === fold(`${m.n} ${m.label}`))) return m;
-  }
-  let best = null;
-  let bestLen = 0;
-  for (const m of menu) {
-    for (const cand of [m.n, m.label]) {
-      const c = fold(cand);
-      if (c.length >= 4 && key.includes(c) && c.length > bestLen) {
-        best = m;
-        bestLen = c.length;
-      }
+function editDistance(a, b) {
+  const prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    let diagonal = prev[0];
+    prev[0] = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      const above = prev[j];
+      prev[j] = Math.min(prev[j] + 1, prev[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
     }
   }
-  return best;
+  return prev[b.length];
+}
+function similarity(a, b) {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const distance = editDistance(a, b);
+  const edit = 1 - distance / Math.max(a.length, b.length);
+  const at = new Set(a.split(' ')), bt = new Set(b.split(' '));
+  const overlap = [...at].filter((token) => bt.has(token)).length;
+  const dice = (2 * overlap) / Math.max(1, at.size + bt.size);
+  const contains = a.includes(b) || b.includes(a) ? Math.min(a.length, b.length) / Math.max(a.length, b.length) : 0;
+  return Math.max(edit * 0.72 + dice * 0.28, contains * 0.9);
+}
+function scoreMenuItem(rawName, menu) {
+  const key = fold(rawName);
+  if (!key) return { item: null, score: 0, candidates: [] };
+  const scored = menu.map((item) => {
+    const names = [item.n, item.label, item.label ? item.n + ' ' + item.label : '']
+      .map(fold).filter(Boolean);
+    const score = Math.max(...names.map((name) => similarity(key, name)));
+    return { item, score };
+  }).sort((a, b) => b.score - a.score);
+  const best = scored[0] || { item: null, score: 0 };
+  const second = scored[1] || { score: 0 };
+  // Only auto-map a clear, high-confidence candidate; ambiguous names remain untouched.
+  const accepted = best.score >= 0.78 && best.score - second.score >= 0.06;
+  return {
+    item: accepted ? best.item : null,
+    score: best.score,
+    candidates: scored.slice(0, 3).map((entry) => ({ name: entry.item.n, score: Number(entry.score.toFixed(3)) })),
+  };
+}
+function matchItem(rawName, menu) {
+  return scoreMenuItem(rawName, menu).item;
 }
 
 function matchSize(rawSize, item) {
@@ -385,6 +410,7 @@ function normalize(raw, cfg) {
       date,
       time,
       total: Number.isFinite(raw.total) && raw.total > 0 ? Math.round(raw.total) : 0,
+      totalQuantity: printedQuantity || extractedQuantity,
       note: orderNote,
       confidence: ['high', 'medium', 'low'].includes(raw.confidence) ? raw.confidence : 'medium',
     },
@@ -498,3 +524,6 @@ module.exports = async function handler(req, res) {
   });
 };
 
+module.exports.matchItem = matchItem;
+module.exports.scoreMenuItem = scoreMenuItem;
+module.exports.fold = fold;
