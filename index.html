@@ -1369,11 +1369,32 @@ function newOrderId(date){return 'NC-'+String(date||todayStr()).replace(/-/g,'')
 function orderIdentity(l){return l.orderId?'id:'+l.orderId:'legacy:'+String(l.app||'')+'|'+String(l.code||'');}
 function lineGroupKey(l){return String(l.date||'')+'|'+orderIdentity(l);}
 var AUDIT_KEY='nest_chill_audit_v1',PRINT_KEY='nest_chill_print_v1';
+var logDb=null,logCollections={},logSyncState='local';
 function readLog(key){try{var v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
-function appendLog(key,entry,limit){try{var rows=readLog(key);rows.unshift(Object.assign({id:newId(),at:new Date().toISOString()},entry));localStorage.setItem(key,JSON.stringify(rows.slice(0,limit||300)));return true}catch(e){return false}}
+function writeLogRows(key,rows){try{localStorage.setItem(key,JSON.stringify(rows.slice(0,500)));return true}catch(e){return false}}
+function mergeLogRows(key,remote){var map=new Map();(Array.isArray(remote)?remote:[]).forEach(function(r){if(r&&r.id)map.set(r.id,r)});readLog(key).forEach(function(r){if(r&&r.id&&!map.has(r.id))map.set(r.id,r)});var rows=Array.from(map.values()).sort(function(a,b){return String(b.at||'').localeCompare(String(a.at||''))}).slice(0,500);writeLogRows(key,rows);return rows}
+function initLogSync(db){
+  logDb=db;logSyncState='cloud';
+  [[AUDIT_KEY,'audit_history'],[PRINT_KEY,'print_history']].forEach(function(pair){
+    var key=pair[0],collection=db.collection(pair[1]);logCollections[key]=collection;
+    collection.onSnapshot(function(snapshot){
+      mergeLogRows(key,snapshot.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())}));
+      logSyncState='cloud';renderAuditHistory();renderPrintHistory();
+    },function(){logSyncState='local';renderAuditHistory();renderPrintHistory()});
+  });
+}
+function appendLog(key,entry,limit){
+  try{
+    var row=Object.assign({id:newId(),at:new Date().toISOString()},entry),rows=readLog(key);
+    rows.unshift(row);localStorage.setItem(key,JSON.stringify(rows.slice(0,limit||500)));
+    var collection=logCollections[key];
+    if(collection)collection.doc(row.id).set(row).catch(function(){logSyncState='local';renderAuditHistory();renderPrintHistory()});
+    return true;
+  }catch(e){return false}
+}
 function logAction(action,l,detail){appendLog(AUDIT_KEY,{action:action,orderId:l&&l.orderId||'',code:l&&l.code||'',app:l&&l.app||'',item:l&&l.item||'',detail:detail||''},500);renderAuditHistory()}
-function renderAuditHistory(){var rows=readLog(AUDIT_KEY),el=$('auditHistory');if(!el)return;$('auditInfo').textContent=rows.length+' thao tác gần nhất · Lưu trên thiết bị này.';el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,15).map(function(r){return '<div class="list-item"><b>'+esc(r.action)+'</b><span>'+esc(r.code||'')+' · '+esc(r.item||r.app||'')+'</span><small>'+esc(r.detail||'')+' · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</small></div>'}).join('')+'</div>':'<p>Chưa có lịch sử thao tác.</p>'}
-function renderPrintHistory(){var rows=readLog(PRINT_KEY),el=$('printHistory');if(!el)return;$('printHistoryInfo').textContent=rows.length+' lượt gửi lệnh in được ghi nhận trên thiết bị này.';el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,12).map(function(r){return '<div class="list-item"><b>'+esc(r.code||'Không rõ mã đơn')+'</b><span>'+esc(r.date||'')+' · '+esc(r.app||'')+' · '+(r.count||0)+' tem · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</span><small>'+esc(r.status||'Đã gửi hộp thoại in')+'</small><button class="btn small ghost" type="button" data-reprint-order="'+esc(r.orderId||'')+'" data-reprint-date="'+esc(r.date||'')+'" data-reprint-code="'+esc(r.code||'')+'" data-reprint-app="'+esc(r.app||'')+'">In lại đơn này</button></div>'}).join('')+'</div>':'<p>Chưa có lịch sử in.</p>'}
+function renderAuditHistory(){var rows=readLog(AUDIT_KEY),el=$('auditHistory');if(!el)return;$('auditInfo').textContent=rows.length+' thao tác gần nhất · '+(logSyncState==='cloud'?'Đồng bộ cloud giữa các thiết bị.':'Lưu cục bộ trên thiết bị này.');el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,15).map(function(r){return '<div class="list-item"><b>'+esc(r.action)+'</b><span>'+esc(r.code||'')+' · '+esc(r.item||r.app||'')+'</span><small>'+esc(r.detail||'')+' · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</small></div>'}).join('')+'</div>':'<p>Chưa có lịch sử thao tác.</p>'}
+function renderPrintHistory(){var rows=readLog(PRINT_KEY),el=$('printHistory');if(!el)return;$('printHistoryInfo').textContent=rows.length+' lượt gửi lệnh in · '+(logSyncState==='cloud'?'Đồng bộ cloud giữa các thiết bị.':'Lưu cục bộ trên thiết bị này.');el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,12).map(function(r){return '<div class="list-item"><b>'+esc(r.code||'Không rõ mã đơn')+'</b><span>'+esc(r.date||'')+' · '+esc(r.app||'')+' · '+(r.count||0)+' tem · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</span><small>'+esc(r.status||'Đã gửi hộp thoại in')+'</small><button class="btn small ghost" type="button" data-reprint-order="'+esc(r.orderId||'')+'" data-reprint-date="'+esc(r.date||'')+'" data-reprint-code="'+esc(r.code||'')+'" data-reprint-app="'+esc(r.app||'')+'">In lại đơn này</button></div>'}).join('')+'</div>':'<p>Chưa có lịch sử in.</p>'}
 function saveLine(l){
   var previous=lines.slice(),i=lines.findIndex(function(x){return x.id===l.id});
   if(i<0)lines.push(l);else lines[i]=l;
@@ -1451,7 +1472,7 @@ function initData(){
   p.then(function(db){
     if(ready)return;
     if(!db){clearTimeout(timer);useLocal();return}
-    store=db.collection('orders');mode='db';
+    store=db.collection('orders');mode='db';initLogSync(db);
     store.onSnapshot(function(snap){
       clearTimeout(timer);
       lines=snap.docs.map(function(d){return Object.assign({id:d.id},d.data())});
