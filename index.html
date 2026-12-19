@@ -2280,7 +2280,14 @@ function printTems(){
 }
 $('btnPrint').onclick=printTems;
 $('btnExportPrintHistory').onclick=function(){downloadJson(readLog(PRINT_KEY),'lich-su-in-tem-'+todayStr()+'.json')};
-$('printHistory').addEventListener('click',function(e){var b=e.target.closest('[data-reprint-date]');if(!b)return;var date=b.dataset.reprintDate,code=b.dataset.reprintCode,app=b.dataset.reprintApp,orderId=b.dataset.reprintOrder;var g=groupsOf(date).find(function(x){return orderId?x.orderId===orderId:x.code===code&&x.app===app});if(!g){toast('Không tìm thấy đơn gốc để in lại');return}view.date=date;sel.clear();sel.add(g.key);render();printTems()});
+function findPrintGroup(date,code,app,orderId){
+  if(orderId){
+    var line=lines.find(function(l){return l.orderId===orderId});
+    return line&&groupsOf(line.date).find(function(g){return g.orderId===orderId})||null;
+  }
+  return groupsOf(date).find(function(g){return g.code===code&&g.app===app})||null;
+}
+$('printHistory').addEventListener('click',function(e){var b=e.target.closest('[data-reprint-date]');if(!b)return;var date=b.dataset.reprintDate,code=b.dataset.reprintCode,app=b.dataset.reprintApp,orderId=b.dataset.reprintOrder;var g=findPrintGroup(date,code,app,orderId);if(!g){toast('Không tìm thấy đơn gốc để in lại');return}view.date=g.date;sel.clear();sel.add(g.key);render();printTems()});
 $('btnExportAudit').onclick=function(){downloadJson(readLog(AUDIT_KEY),'lich-su-thao-tac-'+todayStr()+'.json')};
 renderAuditHistory();
 $('btnDownload').onclick=function(){
