@@ -293,6 +293,32 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order-editor-totals{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .order-editor-totals b{display:block;color:var(--ink);font-size:16px}
 .order-editor-footer .dlg-actions{margin:0;flex:none}
+/* Nút thao tác Order Editor dùng cùng hệ thiết kế với các nút của Nest Chill. */
+.order-editor-footer .dlg-actions button{
+ min-height:42px;padding:8px 16px;border-radius:12px;
+ font:inherit;font-size:14px;font-weight:600;line-height:1.4;
+ transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s;
+}
+.order-editor-footer .dlg-actions .dlg-back{
+ border:1px solid var(--line-strong);background:var(--surface);color:var(--body);
+}
+.order-editor-footer .dlg-actions .dlg-back:hover:not(:disabled){
+ background:var(--surface2);border-color:var(--bronze);color:var(--ink);
+}
+.order-editor-footer .dlg-actions .dlg-confirm{
+ border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);
+}
+.order-editor-footer .dlg-actions .dlg-confirm:hover:not(:disabled){
+ background:var(--accent-active);border-color:var(--accent-active);
+}
+.order-editor-footer .dlg-actions button:active:not(:disabled){transform:translateY(1px)}
+.order-editor-footer .dlg-actions button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.order-editor-footer .dlg-actions button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:520px){
+ .order-editor-footer{padding:10px 13px;gap:10px;align-items:stretch;flex-direction:column}
+ .order-editor-footer .dlg-actions{width:100%;display:grid;grid-template-columns:1fr 1.35fr}
+ .order-editor-footer .dlg-actions button{width:100%;padding-inline:10px}
+}
 .order-editor-warning{margin:0 0 12px}
 @media(max-width:850px){
  .order-editor-meta{grid-template-columns:1fr 1fr}
