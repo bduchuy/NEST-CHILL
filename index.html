@@ -830,6 +830,14 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 .order-edit-dialog .dlg-actions{position:sticky;bottom:-1px;padding-top:14px;background:var(--surface)}
 .order-edit-dialog .dlg-confirm{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .order-edit-open{white-space:nowrap}
+.order-edit-row input:focus-visible,.order-edit-row select:focus-visible,.order-edit-meta input:focus-visible,.order-edit-meta select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+ .order-edit-dialog[open] .order-edit-row{animation:mvRise .28s var(--ease) both}
+ .order-edit-dialog[open] .order-edit-row:nth-child(2){animation-delay:35ms}
+ .order-edit-dialog[open] .order-edit-row:nth-child(3){animation-delay:70ms}
+ .order-edit-dialog[open] .order-edit-row:nth-child(4){animation-delay:105ms}
+ .order-edit-dialog[open] .order-edit-row:nth-child(5){animation-delay:140ms}
+}
 @media(max-width:760px){
  .order-edit-dialog{width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:18px}
  .order-edit-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
