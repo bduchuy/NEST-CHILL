@@ -1060,7 +1060,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
    <div class="field"><label for="oeDate">Ngày</label><input id="oeDate" type="date"></div>
    <div class="field"><label for="oeTime">Giờ</label><input id="oeTime" type="time"></div>
   </div>
-  <div class="order-edit-summary"><span id="oeCount">0 dòng món</span><strong id="oeTotal">0đ</strong><button class="btn small primary" id="oeAddRow" type="button">+ Thêm món</button></div>
+  <div class="order-edit-summary"><span id="oeCount">0 dòng món</span><strong id="oeTotal">0đ</strong><button class="btn small" id="oeUndoRow" type="button" hidden>Hoàn tác xóa</button><button class="btn small primary" id="oeAddRow" type="button">+ Thêm món</button></div>
   <div class="order-edit-list" id="orderEditRows"></div>
   <div class="dlg-actions"><button class="dlg-back" id="oeCancel" type="button">Hủy</button><button class="dlg-confirm" id="oeSave" type="button">Lưu toàn bộ đơn</button></div>
  </div>
@@ -1337,7 +1337,7 @@ function setSync(){var s=$('sync');s.className='sync'+(mode==='db'?' ok':'');$('
 var newId=function(){return 'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
 
 /* ---------- Chỉnh sửa toàn bộ đơn trong một lượt ---------- */
-var editingWholeOrder=null;
+var editingWholeOrder=null,wholeOrderUndo=[];
 function buildWholeOrderRow(l,i){
   var row='<section class="order-edit-row" data-order-edit-id="'+esc(l.id)+'">';
   row+='<div class="order-edit-row-head"><strong>Món '+(i+1)+'</strong><div class="order-edit-row-actions"><button type="button" class="btn small" data-row-action="up" aria-label="Di chuyển món '+(i+1)+' lên" title="Di chuyển lên">↑</button><button type="button" class="btn small" data-row-action="down" aria-label="Di chuyển món '+(i+1)+' xuống" title="Di chuyển xuống">↓</button><button type="button" class="btn small" data-row-action="duplicate" aria-label="Nhân bản món '+(i+1)+'" title="Nhân bản">Nhân bản</button><button type="button" class="btn small danger" data-row-action="delete" aria-label="Xóa món '+(i+1)+'" title="Xóa món">Xóa</button></div></div>';
@@ -1355,7 +1355,7 @@ function buildWholeOrderRow(l,i){
   row+='</section>';return row;
 }
 function openWholeOrderEditor(g){
-  editingWholeOrder={date:g.date,code:g.code};
+  editingWholeOrder={date:g.date,code:g.code};wholeOrderUndo=[];$('oeUndoRow').hidden=true;
   $('oeCode').value=g.code;$('oeDate').value=g.date;$('oeTime').value=g.time;
   $('oeApp').innerHTML=APPS.map(function(a){return '<option value="'+esc(a.n)+'">'+esc(a.n)+'</option>'}).join('');
   $('oeApp').value=g.app;
@@ -1379,7 +1379,7 @@ $('orderEditRows').addEventListener('click',function(e){
   var action=button.dataset.rowAction,rows=$('orderEditRows');
   if(action==='delete'){
     if(rows.querySelectorAll('.order-edit-row').length<=1){toast('Đơn cần có ít nhất một dòng món.');return}
-    row.remove();
+    wholeOrderUndo.push({html:row.outerHTML,index:Array.prototype.indexOf.call(rows.children,row)});$('oeUndoRow').hidden=false;row.remove();
   }else if(action==='up'){
     if(row.previousElementSibling)rows.insertBefore(row,row.previousElementSibling);
   }else if(action==='down'){
@@ -1395,6 +1395,14 @@ $('orderEditRows').addEventListener('click',function(e){
     row.after(node.firstElementChild);
   }
   Array.prototype.forEach.call(rows.querySelectorAll('.order-edit-row'),function(r,i){var h=r.querySelector('.order-edit-row-head strong');if(h)h.textContent='Món '+(i+1)});
+  updateWholeOrderTotal();
+});
+$('oeUndoRow').addEventListener('click',function(){
+  var last=wholeOrderUndo.pop();if(!last)return;
+  var node=document.createElement('div');node.innerHTML=last.html;
+  var restored=node.firstElementChild,at=$('orderEditRows').children[last.index]||null;
+  $('orderEditRows').insertBefore(restored,at);$('oeUndoRow').hidden=!wholeOrderUndo.length;
+  Array.prototype.forEach.call($('orderEditRows').querySelectorAll('.order-edit-row'),function(r,i){var h=r.querySelector('.order-edit-row-head strong');if(h)h.textContent='Món '+(i+1)});
   updateWholeOrderTotal();
 });
 $('oeAddRow').addEventListener('click',function(){
