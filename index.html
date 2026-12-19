@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#fbf3ec"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:search" content="Công cụ nhập đơn từ GrabFood, ShopeeFood, beFood, Xanh SM cho quán nước yến, cà phê, matcha, trà. Nhập món, chọn size, xem tem 50x30mm, tải file in tem, theo dõi trạng thái đơn và doanh thu trong ngày. Có bộ lọc trạng thái đơn và xuất báo cáo Excel theo ngày, tuần, tháng.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&display=swap">
@@ -10,33 +10,38 @@
    dưới cùng là tem và báo cáo.
    Màu lấy từ banner: nền đào, chữ nâu cacao, đỏ Nestizen chỉ dùng cho điểm nhấn.
    ========================================================================== */
+/* Hệ thiết kế RMD (DESIGN.md): canvas kem, đỏ đồng, đồng cổ, vàng Byzantine.
+   Chữ giữ Be Vietnam Pro vì Geologica/Lazurski không có dấu tiếng Việt. */
 :root{
-  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eef1f4; --ink:#202936; --muted:#596575; --placeholder:#667085;
-  --line:#dce2e8; --line-strong:#c5ced8;
-  --accent:#8f1d24; --accent-ink:#ffffff; --accent-soft:#fbeaec;
-  --brand:#c62828;
-  --new:#8f5200; --new-bg:#fdebc2; --printed:#1d55a3; --printed-bg:#dce8f7; --done:#1b6f40; --done-bg:#d8efe0; --cancel:#7a4b44; --cancel-bg:#ecdcd7;
-  --grab:#08733b; --shopee:#b83216; --befood:#1756b4; --xanh:#087477; --other:#596575;
-  --danger:#b3261e; --danger-bg:#fbe3df; --warn-bg:#fdebc2;
-  --shadow:0 1px 2px rgba(74,35,20,.06),0 10px 28px -14px rgba(74,35,20,.22);
-  --shadow-pop:0 24px 64px -16px rgba(55,25,15,.45);
+  --canvas:#f3eddf; --bronze:#a58978; --bronze-dark:#5f3619; --bronze-light:#baa98e; --gold:#c39a65; --gold-dark:#ae7f50; --gold-light:#e6dcbf;
+  --bg:#f3eddf; --surface:#ffffff; --surface2:#efe8da; --ink:#1c1c1b; --body:#3b3630; --muted:#6f6556; --placeholder:#7a705f;
+  --line:#e6dcbf; --line-strong:#cdbf9f;
+  --accent:#9b092d; --accent-active:#6b170f; --accent-ink:#f3eddf; --accent-soft:#f3e0da;
+  --brand:#9b092d; --btn-outline:#5f3619;
+  --new:#7a4f1d; --new-bg:#f1e3c2; --printed:#1e4771; --printed-bg:#dde6ef; --done:#1f5f68; --done-bg:#d7e8e8; --cancel:#5f3619; --cancel-bg:#e9dfd0;
+  --grab:#08733b; --shopee:#b83216; --befood:#1756b4; --xanh:#087477; --other:#6f6556;
+  --danger:#b6252f; --danger-bg:#f6dcda; --warn-bg:#f1e3c2;
+  --r-xs:3px; --r-sm:5px; --r-md:8px; --r-lg:12px;
+  --shadow:0 2px 8px rgba(28,28,27,.08);
+  --shadow-pop:0 12px 32px -8px rgba(28,28,27,.28);
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
   --serif:'Fraunces','Iowan Old Style','Palatino Linotype',Georgia,serif;
   --nav-h:56px;
   --ease:cubic-bezier(.22,.61,.36,1);
 }
+/* Giao diện tối: thương hiệu không quy định, giữ lại cho người dùng đã quen, dùng nền đen ấm phẳng */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-  --bg:#15191f; --surface:#20262e; --surface2:#29313b; --ink:#f2f5f8; --muted:#b4bfcc; --placeholder:#b4bfcc; --line:#37414d; --line-strong:#4a5664;
-  --accent:#f08b8b; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#ff7777;
+  --bg:#1c1b19; --surface:#262421; --surface2:#2e2b27; --ink:#f3eddf; --body:#d9cdb6; --muted:#bdb29d; --placeholder:#bdb29d; --line:#3e3a33; --line-strong:#585245;
+  --accent:#f08b8b; --accent-active:#f5a3a3; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#f08b8b; --btn-outline:#d9b88f;
   --new:#f2c14e; --new-bg:#3a3014; --printed:#8ab9f7; --printed-bg:#16294a; --done:#78d9a0; --done-bg:#16382a; --cancel:#e0aaa0; --cancel-bg:#3a2523;
   --danger:#ff9b94; --danger-bg:#48262a; --warn-bg:#44391f;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);--shadow-pop:0 24px 64px -16px rgba(0,0,0,.8);color-scheme:dark}}
+  --shadow:0 2px 8px rgba(0,0,0,.35);--shadow-pop:0 12px 32px -8px rgba(0,0,0,.7);color-scheme:dark}}
 :root[data-theme="dark"]{
-  --bg:#15191f; --surface:#20262e; --surface2:#29313b; --ink:#f2f5f8; --muted:#b4bfcc; --placeholder:#b4bfcc; --line:#37414d; --line-strong:#4a5664;
-  --accent:#f08b8b; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#ff7777;
+  --bg:#1c1b19; --surface:#262421; --surface2:#2e2b27; --ink:#f3eddf; --body:#d9cdb6; --muted:#bdb29d; --placeholder:#bdb29d; --line:#3e3a33; --line-strong:#585245;
+  --accent:#f08b8b; --accent-active:#f5a3a3; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#f08b8b; --btn-outline:#d9b88f;
   --new:#f2c14e; --new-bg:#3a3014; --printed:#8ab9f7; --printed-bg:#16294a; --done:#78d9a0; --done-bg:#16382a; --cancel:#e0aaa0; --cancel-bg:#3a2523;
   --danger:#ff9b94; --danger-bg:#48262a; --warn-bg:#44391f;
-  --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -14px rgba(0,0,0,.6);--shadow-pop:0 24px 64px -16px rgba(0,0,0,.8);color-scheme:dark}
+  --shadow:0 2px 8px rgba(0,0,0,.35);--shadow-pop:0 12px 32px -8px rgba(0,0,0,.7);color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14.5px;line-height:1.5;-webkit-font-smoothing:antialiased;
   padding-block:0 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
@@ -572,8 +577,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
   --bg:rgba(255,250,243,.62);
   --surface:rgba(255,255,255,.70);
   --surface2:rgba(255,255,255,.54);
-  --line:rgba(143,29,36,.16);
-  --line-strong:rgba(113,27,30,.28);
+  --line:rgba(95,54,25,.18);
+  --line-strong:rgba(95,54,25,.32);
 }
 @media (min-width:1700px),(min-resolution:1.5dppx){
   :root{--bg-img:url("assets/nest-chill-bg.webp")}
@@ -696,6 +701,52 @@ html[data-theme="dark"]{background:#12161c}
 @media(max-width:700px){
   :root[data-theme="dark"] .navdropdown-panel{background:rgba(21,25,31,.82)}
 }
+
+/* ==========================================================================
+   Hệ thiết kế RMD (DESIGN.md) phủ lên nền tranh + kính mờ ở trên
+   - Giữ nguyên ảnh nền và lớp kính; đổi bảng màu, bo góc, nút, chữ theo thương hiệu.
+   - Đỏ đồng (--accent) cho nút chính, giá tiền, mục đang chọn; chữ trên nền đỏ luôn là kem.
+   - Bo góc: 3 / 5 (nút, ô nhập) / 8 (thẻ, khung) px. Nút chính và menu viết HOA, tracking nhẹ.
+   - Tem in (.tem) giữ đen trắng để in nhiệt; chỉ phần xem trước ngoài màn hình đổi viền.
+   ========================================================================== */
+/* Bo góc */
+.banner,.card,.stat,.order,.foot-summary,.temgrid,.confirm-dialog,.import-preview,.menu-admin-row,.options-admin-card,
+.pv-card,.pv-top,.empty,.toolbar-caption,.navdropdown,#page-dashboard,.selpanel{border-radius:var(--r-md)}
+input[type=text],input[type=date],input[type=time],input[type=search],select,textarea,.qty,.seltrigger,.seg,.pv-seg,
+.btn,.btn.small,.chip,.chip.size{border-radius:var(--r-sm)}
+.temimg{border-radius:var(--r-xs);box-shadow:0 1px 1px rgba(28,28,27,.12),0 2px 8px rgba(28,28,27,.08)}
+.tem{border-color:var(--line-strong)}
+
+/* Chữ: nhãn và ghi chú không nhỏ hơn 13px; tiêu đề trang chữ thẳng, viết hoa */
+.hint,.field>label,.lab{font-size:13px}
+.toolbar-caption strong{font-style:normal;font-weight:500;text-transform:uppercase;letter-spacing:1px;font-size:clamp(17px,2vw,22px)}
+.toolbar-caption strong::before{border-radius:var(--r-xs);background:var(--accent)}
+.toolbar-caption-description{color:var(--body)}
+.stat b,.pv-kpi b,.pv-money{font-weight:500}
+.pv-when-date{font-style:normal;font-weight:500}
+
+/* Nút: viền đồng sẫm (phụ), đỏ đồng chữ kem (chính), hover chỉ tối màu đi */
+.btn:not(.primary):not(.ghost){background:transparent;border-color:var(--btn-outline);color:var(--btn-outline)}
+.btn{transition:background-color .15s,border-color .15s,color .15s}
+.btn:not(.primary):not(.ghost):hover:not(:disabled){background:color-mix(in srgb,var(--btn-outline) 9%,transparent)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.5px}
+.btn.primary:hover:not(:disabled),.btn.primary:active:not(:disabled){background:var(--accent-active);border-color:var(--accent-active)}
+.confirm-dialog .dlg-confirm{color:#f3eddf}
+
+/* Ô nhập: focus đổi sang đỏ đồng + vòng 12% */
+input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=search]:focus,select:focus,textarea:focus{
+  border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+
+/* Điều hướng: mục đang chọn màu đỏ đồng, nhãn viết hoa trên desktop */
+.navdropdown-panel button{font-size:13.5px;font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.navdropdown-panel button::after{background:var(--accent)}
+.navdropdown-panel button[aria-current="page"]{color:var(--accent)}
+@media (max-width:700px){.navdropdown-panel button{text-transform:none;letter-spacing:0}}
+
+/* Hàng món trong đơn: giá là chữ đậm nhất (ExtraBold, đỏ đồng) */
+.line .nm{font-weight:600}
+.line .pr{color:var(--accent);font-weight:800}
 </style>
 
 <div class="wrap">
