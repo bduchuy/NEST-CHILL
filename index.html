@@ -107,6 +107,10 @@ button.stat[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 
 .audit-history-card>summary{padding:4px 0!important;line-height:1.4;font-size:13.5px}
 .audit-history-card[open]{padding:10px 12px}
 .audit-history-card[open]>summary{padding:2px 0 8px!important}
+.print-history-card{padding:2px 12px;border-radius:12px}
+.print-history-card>summary{padding:4px 0!important;line-height:1.35;font-size:13.5px}
+.print-history-card[open]{padding:10px 12px}
+.print-history-card[open]>summary{padding:2px 0 8px!important}
 .form{position:sticky;top:calc(var(--nav-h) + 14px);box-shadow:var(--shadow)}
 .form h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:17px}
 .form-head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -991,7 +995,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       </div>
     </div>
     <div class="temgrid" id="temgrid"></div>
-    <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:12px">Lịch sử in tem</summary><div style="padding:0 12px 12px"><p class="hint" id="printHistoryInfo">Lưu cục bộ trên thiết bị này.</p><div id="printHistory" aria-live="polite"></div><button class="btn small ghost" id="btnExportPrintHistory" type="button">Xuất lịch sử in</button></div></details>
+    <details class="card print-history-card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Lịch sử in tem</summary><div style="padding:0 0 8px"><p class="hint" id="printHistoryInfo">Lưu cục bộ trên thiết bị này.</p><div id="printHistory" aria-live="polite"></div><button class="btn small ghost" id="btnExportPrintHistory" type="button">Xuất lịch sử in</button></div></details>
     <p class="hint tipbox" id="temHelp" hidden style="margin:12px 0 0">Bấm “In tem” để in tất cả tem đang xem (chọn khổ giấy 50x30 mm, lề 0 trong hộp thoại in). In từng tem: bấm chuột phải vào ảnh tem, chọn “Mở hình ảnh trong thẻ mới”, rồi bấm Ctrl+P và chọn khổ giấy 50x30 mm. Cũng có thể “Sao chép hình ảnh” hoặc “Lưu hình ảnh thành…”. In nhiều tem một lần thì dùng “Tải file in tem”. Sau khi in bấm “Đánh dấu đã in”.</p>
   </section>
 
