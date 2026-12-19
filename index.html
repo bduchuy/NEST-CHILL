@@ -823,6 +823,11 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 .order-edit-meta input,.order-edit-row input,.order-edit-row select{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
 .order-edit-list{display:grid;gap:10px;max-height:48vh;overflow:auto;padding:2px}
 .order-edit-row{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(90px,.7fr) 76px 100px 100px minmax(150px,1.2fr);gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.order-edit-row-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.order-edit-row-head strong{font-size:13px;color:var(--ink)}
+.order-edit-row-actions{display:flex;flex-wrap:wrap;gap:5px}
+.order-edit-row-actions .btn{min-height:34px;padding:4px 9px}
+.order-edit-summary #oeAddRow{margin-left:auto;flex:none}
 .order-edit-row .field{margin:0;min-width:0}
 .order-edit-row label,.order-edit-meta label{display:block;margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:700}
 .order-edit-summary{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0;color:var(--muted);font-size:13px}
@@ -1031,7 +1036,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
    <div class="field"><label for="oeDate">Ngày</label><input id="oeDate" type="date"></div>
    <div class="field"><label for="oeTime">Giờ</label><input id="oeTime" type="time"></div>
   </div>
-  <div class="order-edit-summary"><span id="oeCount">0 dòng món</span><strong id="oeTotal">0đ</strong></div>
+  <div class="order-edit-summary"><span id="oeCount">0 dòng món</span><strong id="oeTotal">0đ</strong><button class="btn small primary" id="oeAddRow" type="button">+ Thêm món</button></div>
   <div class="order-edit-list" id="orderEditRows"></div>
   <div class="dlg-actions"><button class="dlg-back" id="oeCancel" type="button">Hủy</button><button class="dlg-confirm" id="oeSave" type="button">Lưu toàn bộ đơn</button></div>
  </div>
@@ -1309,26 +1314,28 @@ var newId=function(){return 'o'+Date.now().toString(36)+Math.random().toString(3
 
 /* ---------- Chỉnh sửa toàn bộ đơn trong một lượt ---------- */
 var editingWholeOrder=null;
+function buildWholeOrderRow(l,i){
+  var row='<section class="order-edit-row" data-order-edit-id="'+esc(l.id)+'">';
+  row+='<div class="order-edit-row-head"><strong>Món '+(i+1)+'</strong><div class="order-edit-row-actions"><button type="button" class="btn small" data-row-action="up" aria-label="Di chuyển món '+(i+1)+' lên" title="Di chuyển lên">↑</button><button type="button" class="btn small" data-row-action="down" aria-label="Di chuyển món '+(i+1)+' xuống" title="Di chuyển xuống">↓</button><button type="button" class="btn small" data-row-action="duplicate" aria-label="Nhân bản món '+(i+1)+'" title="Nhân bản">Nhân bản</button><button type="button" class="btn small danger" data-row-action="delete" aria-label="Xóa món '+(i+1)+'" title="Xóa món">Xóa</button></div></div>';
+  function field(label,key,value,type){return '<div class="field"><label>'+label+'</label><input aria-label="'+label+'" data-edit-field="'+key+'" type="'+(type||'text')+'" value="'+esc(value==null?'':String(value))+'"></div>'}
+  row+=field('Tên món','item',l.item);
+  row+=field('Size','size',l.size);
+  row+=field('Số lượng','qty',l.qty||1,'number');
+  row+=field('Đơn giá (đ)','unitPrice',l.unitPrice||0,'number');
+  row+='<div class="field"><label>Đá</label><input aria-label="Đá" data-edit-field="ice" value="'+esc(l.ice||'')+'"></div>';
+  row+='<div class="field"><label>Độ ngọt</label><input aria-label="Độ ngọt" data-edit-field="sweet" value="'+esc(l.sweet||'')+'"></div>';
+  row+='<div class="field"><label>Ghi chú món</label><input aria-label="Ghi chú món" data-edit-field="note" value="'+esc(l.note||'')+'"></div>';
+  row+='<div class="field"><label>Nhóm món</label><input aria-label="Nhóm món" data-edit-field="group" value="'+esc(l.group||((menuItem(l.item)||{}).g)||'')+'"></div>';
+  row+='<div class="field"><label>Tùy chọn / topping</label><input aria-label="Tùy chọn và topping" data-edit-field="options" value="'+esc(Object.keys(l.options||{}).filter(function(k){return l.options[k]}).map(function(k){return k+': '+l.options[k]}).join('; '))+'"></div>';
+  row+='<div class="field"><label>Trạng thái món</label><select aria-label="Trạng thái món" data-edit-field="status">'+['Mới','Đã in','Đã giao','Hủy'].map(function(status){return '<option value="'+status+'"'+((l.status||'Mới')===status?' selected':'')+'>'+status+'</option>'}).join('')+'</select></div>';
+  row+='</section>';return row;
+}
 function openWholeOrderEditor(g){
   editingWholeOrder={date:g.date,code:g.code};
   $('oeCode').value=g.code;$('oeDate').value=g.date;$('oeTime').value=g.time;
   $('oeApp').innerHTML=APPS.map(function(a){return '<option value="'+esc(a.n)+'">'+esc(a.n)+'</option>'}).join('');
   $('oeApp').value=g.app;
-  $('orderEditRows').innerHTML=g.lines.map(function(l,i){
-    var row='<section class="order-edit-row" data-order-edit-id="'+esc(l.id)+'">';
-    function field(label,key,value,type){return '<div class="field"><label>'+label+'</label><input aria-label="'+label+'" data-edit-field="'+key+'" type="'+(type||'text')+'" value="'+esc(value==null?'':String(value))+'"></div>'}
-    row+=field('Tên món','item',l.item);
-    row+=field('Size','size',l.size);
-    row+=field('Số lượng','qty',l.qty||1,'number');
-    row+=field('Đơn giá (đ)','unitPrice',l.unitPrice||0,'number');
-    row+='<div class="field"><label>Đá</label><input aria-label="Đá" data-edit-field="ice" value="'+esc(l.ice||'')+'"></div>';
-    row+='<div class="field"><label>Độ ngọt</label><input aria-label="Độ ngọt" data-edit-field="sweet" value="'+esc(l.sweet||'')+'"></div>';
-    row+='<div class="field"><label>Ghi chú món</label><input aria-label="Ghi chú món" data-edit-field="note" value="'+esc(l.note||'')+'"></div>';
-    row+='<div class="field"><label>Nhóm món</label><input aria-label="Nhóm món" data-edit-field="group" value="'+esc(l.group||((menuItem(l.item)||{}).g)||'')+'"></div>';
-    row+='<div class="field"><label>Tùy chọn / topping</label><input aria-label="Tùy chọn và topping" data-edit-field="options" value="'+esc(Object.keys(l.options||{}).filter(function(k){return l.options[k]}).map(function(k){return k+': '+l.options[k]}).join('; '))+'"></div>';
-    row+='<div class="field"><label>Trạng thái món</label><select aria-label="Trạng thái món" data-edit-field="status">'+['Mới','Đã in','Đã giao','Hủy'].map(function(status){return '<option value="'+status+'"'+((l.status||'Mới')===status?' selected':'')+'>'+status+'</option>'}).join('')+'</select></div>';
-    row+='</section>';return row;
-  }).join('');
+  $('orderEditRows').innerHTML=g.lines.map(buildWholeOrderRow).join('');
   $('oeCount').textContent=g.lines.length+' dòng món · '+g.qty+' ly';
   updateWholeOrderTotal();$('oeSave').disabled=false;$('orderEditDialog').showModal();
   $('oeCode').focus({preventScroll:true});
@@ -1342,6 +1349,36 @@ function updateWholeOrderTotal(){
   $('oeTotal').textContent=money(total);$('oeCount').textContent=document.querySelectorAll('#orderEditRows .order-edit-row').length+' dòng món · '+qty+' ly';
 }
 $('orderEditRows').addEventListener('input',updateWholeOrderTotal);
+$('orderEditRows').addEventListener('click',function(e){
+  var button=e.target.closest('[data-row-action]');if(!button)return;
+  var row=button.closest('.order-edit-row');if(!row)return;
+  var action=button.dataset.rowAction,rows=$('orderEditRows');
+  if(action==='delete'){
+    if(rows.querySelectorAll('.order-edit-row').length<=1){toast('Đơn cần có ít nhất một dòng món.');return}
+    row.remove();
+  }else if(action==='up'){
+    if(row.previousElementSibling)rows.insertBefore(row,row.previousElementSibling);
+  }else if(action==='down'){
+    if(row.nextElementSibling)rows.insertBefore(row.nextElementSibling,row);
+  }else if(action==='duplicate'){
+    var copy={id:newId(),item:'',size:'',qty:1,unitPrice:0,ice:'',sweet:'',note:'',group:'',options:{},status:'Mới'};
+    row.querySelectorAll('[data-edit-field]').forEach(function(input){
+      var key=input.dataset.editField,value=input.value;
+      if(key==='options'){copy.options={};value.split(';').forEach(function(part){var at=part.indexOf(':');if(at>0){var k=part.slice(0,at).trim(),v=part.slice(at+1).trim();if(k&&v)copy.options[k]=v}})}
+      else copy[key]=value;
+    });
+    copy.id=newId();var node=document.createElement('div');node.innerHTML=buildWholeOrderRow(copy,rows.children.length);
+    row.after(node.firstElementChild);
+  }
+  Array.prototype.forEach.call(rows.querySelectorAll('.order-edit-row'),function(r,i){var h=r.querySelector('.order-edit-row-head strong');if(h)h.textContent='Món '+(i+1)});
+  updateWholeOrderTotal();
+});
+$('oeAddRow').addEventListener('click',function(){
+  var node=document.createElement('div');
+  node.innerHTML=buildWholeOrderRow({id:newId(),item:'',size:'',qty:1,unitPrice:0,ice:'',sweet:'',note:'',group:'',options:{},status:'Mới'},$('orderEditRows').children.length);
+  $('orderEditRows').appendChild(node.firstElementChild);updateWholeOrderTotal();
+  var input=$('orderEditRows').lastElementChild.querySelector('[data-edit-field="item"]');if(input)input.focus();
+});
 $('oeCancel').addEventListener('click',function(){$('orderEditDialog').close();editingWholeOrder=null});
 $('orderEditDialog').addEventListener('cancel',function(){editingWholeOrder=null});
 $('oeSave').addEventListener('click',function(){
@@ -1354,7 +1391,7 @@ $('oeSave').addEventListener('click',function(){
   var rows=Array.prototype.slice.call(document.querySelectorAll('#orderEditRows .order-edit-row'));
   var updates=[],invalid='';
   rows.forEach(function(row){
-    var id=row.dataset.orderEditId,oldLine=lines.filter(function(l){return l.id===id})[0];if(!oldLine)return;
+    var id=row.dataset.orderEditId,oldLine=lines.filter(function(l){return l.id===id})[0]||{id:id,createdAt:Date.now()};
     var v={};row.querySelectorAll('[data-edit-field]').forEach(function(input){v[input.dataset.editField]=input.value.trim()});
     var qty=Number(v.qty),price=Number(v.unitPrice);
     if(!v.item||!v.size||!Number.isInteger(qty)||qty<1||qty>50||!Number.isFinite(price)||price<0){invalid='Kiểm tra tên món, size, số lượng (1–50) và đơn giá hợp lệ.';return}
@@ -1363,7 +1400,10 @@ $('oeSave').addEventListener('click',function(){
   });
   if(invalid||updates.length!==rows.length){toast(invalid||'Không tìm thấy đủ các dòng món để lưu.');return}
   var save=$('oeSave');save.disabled=true;save.setAttribute('aria-busy','true');save.textContent='Đang lưu…';
-  var updated=lines.map(function(l){var next=updates.filter(function(x){return x.id===l.id})[0];return next||l});
+  var updateById={};updates.forEach(function(l){updateById[l.id]=l});
+  var updated=lines.map(function(l){return updateById[l.id]||l});
+  var existingIds={};lines.forEach(function(l){existingIds[l.id]=true});
+  updates.forEach(function(l){if(!existingIds[l.id])updated.push(l)});
   var persist;
   if(mode==='db'){
     if(store&&store.firestore&&typeof store.firestore.batch==='function'){
