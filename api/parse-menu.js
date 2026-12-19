@@ -16,8 +16,8 @@ const { reserveVisionRequest } = require('./_lib/usage-limit');
  *   groups  string[] (tùy chọn) Tên các nhóm món hiện có, để AI dùng lại đúng tên nhóm
  *
  * Biến môi trường:
- *   GEMINI_API_KEY / GROQ_API_KEY / CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (cấu hình ít nhất một)
- *   Thứ tự provider cố định: Gemini -> Groq -> Cloudflare
+ *   AI_FREE_PROVIDERS (chỉ các tài khoản Free đã xác minh), cùng API key của provider tương ứng
+ *   Thứ tự provider cố định: Gemini -> Groq -> Cloudflare; provider ngoài allowlist không được gọi
  *   ALLOWED_ORIGINS    (tùy chọn) Danh sách origin được phép, ngăn cách bằng dấu phẩy
  */
 
