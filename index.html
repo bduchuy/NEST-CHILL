@@ -1860,8 +1860,8 @@ function importOrderImages(files){
   if(!files.length)return;
   if(!ready){toast('Đơn hàng chưa tải xong, vui lòng thử lại');return}
   if(files.length>4){toast('Chọn tối đa 4 ảnh của cùng một đơn');return}
-  var button=$('btnImportImage'),oldTitle=button.title;
-  button.disabled=true;button.setAttribute('aria-busy','true');button.title='Đang đọc ảnh…';
+  var button=$('btnImportImage'),oldLabel=button.textContent;
+  button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Đang đọc ảnh…';
   Promise.all(files.map(function(file){return compressOrderImage(file)})).then(function(images){
     var size=images.reduce(function(total,image){return total+image.length},0);
     if(size>4000000)throw new Error('Ảnh vẫn còn quá lớn. Hãy chọn ít ảnh hơn hoặc thu nhỏ ảnh rồi thử lại.');
@@ -1880,7 +1880,7 @@ function importOrderImages(files){
       openImageImport(result);
     });
   }).catch(function(err){toast(err.message||'Không thể đọc ảnh đơn hàng')})
-     .then(function(){button.disabled=false;button.removeAttribute('aria-busy');button.title=oldTitle});
+     .then(function(){button.disabled=false;button.removeAttribute('aria-busy');button.textContent=oldLabel});
 }
 function confirmImageImport(){
   if(!pendingImageImport)return;
