@@ -102,6 +102,11 @@ button.stat[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 
 /* ---------- Khung chính ---------- */
 .layout{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}
+/* Lịch sử thao tác: trạng thái đóng gọn, khi mở vẫn giữ khoảng thở cho nội dung. */
+.audit-history-card{padding:4px 12px;border-radius:12px}
+.audit-history-card>summary{padding:4px 0!important;line-height:1.4;font-size:13.5px}
+.audit-history-card[open]{padding:10px 12px}
+.audit-history-card[open]>summary{padding:2px 0 8px!important}
 .form{position:sticky;top:calc(var(--nav-h) + 14px);box-shadow:var(--shadow)}
 .form h2{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font-size:17px}
 .form-head-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -889,7 +894,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
         <div class="order-bulk-actions" hidden><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger ibtn" id="btnDeleteSelected" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Xóa đã chọn</span></button></div>
       </div>
       <details class="filter-advanced" id="advancedFilters"><summary>Lọc nâng cao</summary><div class="filter-advanced-grid"><label>Số ly từ<input id="filterQtyMin" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label><label>Số ly đến<input id="filterQtyMax" type="number" min="0" step="1" inputmode="numeric" placeholder="Không giới hạn"></label><label>Giá trị đơn từ<input id="filterTotalMin" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></label><label>Giá trị đơn đến<input id="filterTotalMax" type="number" min="0" step="1000" inputmode="numeric" placeholder="Không giới hạn"></label><button class="btn small ghost" id="clearAdvancedFilters" type="button">Xóa lọc nâng cao</button></div></details><div class="list" id="list" role="region" aria-label="Danh sách đơn hàng"></div><div class="pagination" id="pagination"></div>
-      <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:12px">Lịch sử thao tác</summary><div style="padding:0 12px 12px"><p class="hint" id="auditInfo">Lưu cục bộ trên thiết bị này.</p><div id="auditHistory" aria-live="polite"></div><button class="btn small ghost" id="btnExportAudit" type="button">Xuất lịch sử thao tác</button></div></details>
+      <details class="card audit-history-card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:12px">Lịch sử thao tác</summary><div style="padding:0 12px 12px"><p class="hint" id="auditInfo">Lưu cục bộ trên thiết bị này.</p><div id="auditHistory" aria-live="polite"></div><button class="btn small ghost" id="btnExportAudit" type="button">Xuất lịch sử thao tác</button></div></details>
     </main>
   </div>
 
@@ -932,8 +937,9 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
   <section class="page-panel" id="page-menu" hidden>
     <div class="menu-admin-grid">
       <div class="card">
-        <div class="section-title"><h2>Danh sách món</h2><span class="form-head-actions"><span class="hint" id="menuCount"></span><button class="btn small ico-btn" id="btnImportMenuImage" type="button" aria-label="Nhập ảnh menu" title="Chọn ảnh menu, hoặc kéo thả / dán (Ctrl+V) ảnh vào trang để AI tự điền menu"><svg class="i" aria-hidden="true"><use href="#i-scan-search"/></svg></button></span></div>
+        <div class="section-title menu-list-heading"><h2>Danh sách món</h2><span class="form-head-actions"><span class="hint" id="menuCount"></span><button class="btn small ico-btn" id="btnImportMenuImage" type="button" aria-label="Nhập ảnh menu" title="Chọn ảnh menu, hoặc kéo thả / dán (Ctrl+V) ảnh vào trang để AI tự điền menu"><svg class="i" aria-hidden="true"><use href="#i-scan-search"/></svg></button></span></div>
         <input id="menuImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+        <label class="sr" for="menuSearch">Tìm món trong menu</label><input id="menuSearch" type="search" placeholder="Tìm theo tên món, nhóm hoặc size…" autocomplete="off" aria-controls="menuAdminList">
         <div id="menuAdminList" class="menu-admin-list"></div>
       </div>
       <div class="card menu-editor">
@@ -2614,18 +2620,24 @@ function resetMenuEditor(){
   $('mGroup').value=GROUPS[0]||'';$('mPrices').value='500 ml=0';$('menuDelete').hidden=true;$('menuSave').textContent='Lưu món';
 }
 function renderMenuAdmin(){
-  $('menuCount').textContent=MENU.length+' món';
+  var query=($('menuSearch')&&$('menuSearch').value||'').trim().toLocaleLowerCase('vi');
+  var filtered=MENU.filter(function(item){
+    if(!query)return true;
+    var haystack=[item.n,item.label,item.g].concat(Object.keys(item.p||{})).join(' ').toLocaleLowerCase('vi');
+    return haystack.indexOf(query)>=0;
+  });
+  $('menuCount').textContent=query?filtered.length+'/'+MENU.length+' món':MENU.length+' món';
   $('menuGroups').innerHTML=GROUPS.map(function(g){return '<option value="'+esc(g)+'"></option>'}).join('');
   var groups=GROUPS.slice();
-  MENU.forEach(function(item){if(groups.indexOf(item.g)<0)groups.push(item.g)});
+  filtered.forEach(function(item){if(groups.indexOf(item.g)<0)groups.push(item.g)});
   $('menuAdminList').innerHTML=groups.map(function(group){
-    var items=MENU.filter(function(item){return item.g===group});
+    var items=filtered.filter(function(item){return item.g===group});
     if(!items.length)return '';
     return '<section class="menu-admin-group"><h3>'+esc(group)+'</h3>'+items.map(function(item){
       var prices=Object.keys(item.p).map(function(size){return size+': '+money(item.p[size])}).join(' · ');
       return '<div class="menu-admin-row"><div><b>'+esc(menuDisplayName(item))+'</b><small>'+esc(prices)+'</small></div><div class="actions"><button class="btn small ico-btn" type="button" data-menu-edit="'+esc(item.n)+'" aria-label="Sửa món" title="Sửa món">'+ic('square-pen')+'</button></div></div>';
     }).join('')+'</section>';
-  }).join('')||'<div class="empty-mini">Chưa có món nào. Hãy thêm món mới hoặc nhập từ ảnh menu.</div>';
+  }).join('')||(query?'<div class="empty-mini" role="status">Không tìm thấy món phù hợp với “'+esc(query)+'”.</div>':'<div class="empty-mini">Chưa có món nào. Hãy thêm món mới hoặc nhập từ ảnh menu.</div>');
   $('optionsAdmin').innerHTML=[{name:'Đá',values:ICE,kind:'ice'},{name:'Độ ngọt',values:SWEET,kind:'sweet'},{name:'Ghi chú nhanh',values:NOTES,kind:'notes'}].concat(EXTRA_OPTIONS.map(function(o,i){return {name:o.name,values:o.values,kind:'extra',index:i}})).map(function(o){return '<div class="options-admin-card"><div class="category-head"><b>'+esc(o.name)+'</b>'+(o.kind==='extra'?'<button class="btn small danger ico-btn" type="button" data-remove-option="'+o.index+'" aria-label="Xóa nhóm" title="Xóa nhóm">'+ic('trash')+'</button>':'')+'</div><div class="field"><textarea rows="4" data-option-kind="'+o.kind+'" data-option-index="'+(o.index==null?'':o.index)+'">'+esc(o.values.join('\n'))+'</textarea></div></div>'}).join('');
 }
 function editMenuItem(name){
@@ -2642,6 +2654,7 @@ function snapshotMenuPrices(name){
     }
   });
 }
+$('menuSearch').addEventListener('input',renderMenuAdmin);
 $('menuNew').onclick=resetMenuEditor;$('menuReset').onclick=resetMenuEditor;
 $('menuSave').onclick=function(){
   var name=$('mName').value.trim(),group=$('mGroup').value.trim(),parsedPrices=parsePriceText($('mPrices').value),prices=parsedPrices.prices,bad=parsedPrices.bad;
