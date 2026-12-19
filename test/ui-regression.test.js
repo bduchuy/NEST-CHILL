@@ -38,6 +38,7 @@ test('order editor supports full-order image review and existing-order editing',
 test('order editor preserves existing line identity and status while saving the whole order', () => {
   assert.match(html, /orderId:old\?old\.orderId\|\|orderId:orderId/);
   assert.match(html, /createdAt:old\?old\.createdAt:stamp\+index/);
+  assert.match(html, /old\.unitPrice!=null&&Number\.isFinite\(Number\(old\.unitPrice\)\)/);
   assert.match(html, /if\(!old\)\{rec\.status='Mới';rec\.statusLocked=false\}/);
   assert.match(html, /batch\.set\(store\.doc\(rec\.id\),data\)/);
   assert.match(html, /batch\.delete\(store\.doc\(l\.id\)\)/);
@@ -48,7 +49,7 @@ test('order editor exposes add, duplicate, remove and validation for every item 
   assert.match(html, /id="oeAddLine"/);
   assert.match(html, /data-row-duplicate/);
   assert.match(html, /data-row-remove/);
-  assert.match(html, /Number\(row\.qty\)>50/);
+  assert.match(html, /Number\(row\.qty\)>9999/);
   assert.match(html, /vui lòng kiểm tra tên món, size và số lượng/);
 });
 
