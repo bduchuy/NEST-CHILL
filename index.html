@@ -1905,8 +1905,9 @@ function confirmImageImport(){
   });
   var existingOrderLines=lines.filter(function(l){return l.date===selectedDate&&l.app===(order.app||records[0].app)&&l.code===(order.code||records[0].code)});
   var signature=function(l){return [String(l.item||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim(),String(l.size||'').toLowerCase().trim(),String(l.ice||''),String(l.sweet||''),JSON.stringify(l.options||{}),String(l.qty||1)].join('|')};
-  var known=new Set(existingOrderLines.map(signature));
-  records=records.filter(function(l){var sig=signature(l);if(known.has(sig))return false;known.add(sig);return true});
+  var knownCounts=new Map();
+  existingOrderLines.forEach(function(l){var sig=signature(l);knownCounts.set(sig,(knownCounts.get(sig)||0)+1)});
+  records=records.filter(function(l){var sig=signature(l),count=knownCounts.get(sig)||0;if(count>0){knownCounts.set(sig,count-1);return false}return true});
   if(!records.length){showImportError('Đơn này đã được nhập trước đó; không có dòng mới để thêm.');return}
   $('imageImportSave').disabled=true;
   saveImportedLines(records).then(function(){
