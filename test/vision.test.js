@@ -67,7 +67,7 @@ test('an explicitly configured AI_FREE_PROVIDERS allowlist is still respected', 
       const result = await generateVisionJSON(options);
       assert.equal(result.provider, 'groq');
       assert.equal(requests.length, 1);
-      assert.match(requests[0], /api\\.groq\\.com/);
+      assert.match(requests[0], /api\.groq\.com/);
     },
   );
 });
@@ -88,7 +88,7 @@ test('quota from Gemini falls through to the configured next provider', async ()
       assert.equal(result.provider, 'groq');
       assert.equal(result.fallback, true);
       assert.equal(requests.filter((url) => url.includes('generativelanguage.googleapis.com')).length, 2);
-      assert.match(requests[2], /api\\.groq\\.com/);
+      assert.match(requests[2], /api\.groq\.com/);
     },
   );
 });
