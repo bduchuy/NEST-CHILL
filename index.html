@@ -967,7 +967,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       <div class="field"><label for="fNote">Ghi chú</label><textarea id="fNote" placeholder="Ví dụ ít đá hơn, không ống hút"></textarea>
         <div class="chips" id="noteChips"></div></div><div id="extraOptionsForm"></div>
       <p class="err" id="fErr" role="alert"></p>
-      <div class="actions"><button class="btn primary" id="btnAdd" type="button">Thêm món</button><button class="btn ghost" id="btnCancelEdit" type="button" hidden>Hủy sửa</button><button class="btn ico-btn" id="btnResetItem" type="button" aria-label="Làm mới" title="Làm mới các tùy chọn món"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button></div>
+      <div class="actions"><button class="btn primary" id="btnAdd" type="button">Thêm món</button><button class="btn ghost" id="btnCancelEntry" type="button">Hủy</button><button class="btn ghost" id="btnCancelEdit" type="button" hidden>Hủy sửa</button><button class="btn ico-btn" id="btnResetItem" type="button" aria-label="Làm mới" title="Làm mới các tùy chọn món"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button></div>
     </aside>
 
     <main id="mainContent" tabindex="-1" aria-label="Danh sách đơn hàng">
@@ -2611,6 +2611,12 @@ $('qVal').addEventListener('keydown',function(e){
 $('btnAdd').onclick=addOrSave;
 $('btnResetItem').onclick=function(){if(editing){editing=null;f.code='';f.app='';f.date='';f.time=''}resetItem();$('fErr').textContent='';renderForm();toast('Đã làm mới các tùy chọn món')};
 $('btnNewOrder').onclick=newOrder;
+$('btnCancelEntry').onclick=function(){
+  if(savingOrder)return;
+  var hasDraft=!!(editing||f.code||f.app||f.date||f.time||f.group||f.item||f.size||f.ice||f.sweet||f.qty||f.note||(f.options&&Object.keys(f.options).some(function(k){return !!f.options[k]})));
+  if(!hasDraft){newOrder();return}
+  openConfirmDialog('Hủy thao tác nhập món?','Toàn bộ thông tin đang nhập dở sẽ bị xóa khỏi biểu mẫu. Các đơn đã lưu sẽ không bị ảnh hưởng.','', 'Hủy thao tác',newOrder);
+};
 $('btnCancelEdit').onclick=function(){editing=null;resetItem();renderForm()};
 $('fCode').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addOrSave()}});
 $('vDate').addEventListener('change',function(e){if(e.target.value){view.date=e.target.value;sel.clear();render();renderForm()}});
