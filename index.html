@@ -2924,10 +2924,11 @@ function loadMenuPriceHistory(){
 }
 function recordMenuPriceChanges(name,oldPrices,newPrices){
   var history=loadMenuPriceHistory(),date=new Date().toLocaleString('vi-VN');
-  Object.keys(newPrices).forEach(function(size){
-    if(Object.prototype.hasOwnProperty.call(oldPrices,size)&&Number(oldPrices[size])!==Number(newPrices[size])){
-      history.push({item:name,size:size,from:Number(oldPrices[size]),to:Number(newPrices[size]),date:date,at:Date.now()});
-    }
+  var sizes=Array.from(new Set(Object.keys(oldPrices||{}).concat(Object.keys(newPrices||{}))));
+  sizes.forEach(function(size){
+    var had=Object.prototype.hasOwnProperty.call(oldPrices||{},size),has=Object.prototype.hasOwnProperty.call(newPrices||{},size);
+    var from=had?Number(oldPrices[size]):0,to=has?Number(newPrices[size]):0;
+    if(from!==to)history.push({item:name,size:size,from:from,to:to,date:date,at:Date.now()});
   });
   try{localStorage.setItem(MENU_PRICE_HISTORY_KEY,JSON.stringify(history.slice(-1000)))}catch(e){toast('Không thể lưu lịch sử giá menu')}
 }
