@@ -8,7 +8,7 @@ Manage orders on Food Apps
 ### Cài đặt
 
 1. Trong Vercel, vào Project Settings > Environment Variables và cấu hình `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` để bật bộ đếm quota bắt buộc. Thiếu Redis, API sẽ fail-closed và không gọi Vision.
-2. Cấu hình `GEMINI_API_KEY` từ Google AI Studio. Có thể cấu hình thêm `GROQ_API_KEY` và cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` làm fallback ở cấp provider. Router cố định theo thứ tự Gemini -> Groq -> Cloudflare.
+2. Cấu hình `GEMINI_API_KEY` từ Google AI Studio. Có thể cấu hình thêm `GROQ_API_KEY` và cặp `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` làm fallback ở cấp provider. Router cố định theo thứ tự Gemini -> Groq -> Cloudflare. `AI_FREE_PROVIDERS` là tùy chọn: nếu được khai báo (ví dụ `gemini,groq`) thì chỉ các provider đó được gọi; nếu để trống/không khai báo, hệ thống dùng các provider đã có API key như phiên bản trước mốc 12h.
 3. Gemini thử `gemini-3.6-flash` trước; nếu gặp quota (429), model không khả dụng (404), lỗi máy chủ (5xx), timeout/mạng hoặc đầu ra JSON không hợp lệ thì tự thử `gemini-3.5-flash-lite`. Hai model dùng chung `GEMINI_API_KEY`. Có thể đổi bằng `GEMINI_MODEL` và `GEMINI_FALLBACK_MODEL`, nhưng chỉ được chọn hai model trong allowlist của ứng dụng. Groq mặc định dùng `qwen/qwen3.8-27b` (tối đa 3 ảnh/request); Cloudflare dùng `@cf/meta/llama-3.2-11b-vision-instruct` (1 ảnh/request).
 4. `GEMINI_MODEL` và `GEMINI_FALLBACK_MODEL` chỉ nhận model trong allowlist. `GROQ_VISION_MODEL` và `CLOUDFLARE_VISION_MODEL` là biến tùy chọn. `ALLOWED_ORIGINS` là tùy chọn (xem mục Bảo mật).
 5. Deploy lại. Chạy thử cục bộ bằng `vercel dev` với file `.env.local` theo mẫu `.env.example`.
