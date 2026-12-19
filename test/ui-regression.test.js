@@ -60,3 +60,13 @@ test('all inline JavaScript blocks remain syntactically valid', () => {
     new vm.Script(match[1], { filename: 'index.html:inline-script-' + index });
   });
 });
+
+test('audit and print histories sync across devices when cloud storage is available and retain local fallback', () => {
+  assert.match(html, /function initLogSync\(db\)/);
+  assert.match(html, /db\.collection\('audit_history'\)/);
+  assert.match(html, /db\.collection\('print_history'\)/);
+  assert.match(html, /collection\.onSnapshot\(/);
+  assert.match(html, /collection\.doc\(row\.id\)\.set\(row\)/);
+  assert.match(html, /Lưu cục bộ trên thiết bị này/);
+  assert.match(html, /Đồng bộ cloud giữa các thiết bị/);
+});
