@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <meta name="claude:search" content="Công cụ nhập đơn từ GrabFood, ShopeeFood, beFood, Xanh SM cho quán nước yến, cà phê, matcha, trà. Nhập món, chọn size, xem tem 50x30mm, tải file in tem, theo dõi trạng thái đơn và doanh thu trong ngày. Có bộ lọc trạng thái đơn và xuất báo cáo Excel theo ngày, tuần, tháng.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&display=swap">
@@ -24,7 +24,6 @@
   --r-xs:3px; --r-sm:5px; --r-md:8px; --r-lg:12px;
   --shadow:0 2px 8px rgba(28,28,27,.08);
   --shadow-pop:0 12px 32px -8px rgba(28,28,27,.28);
-  --pattern:url("assets/nest-chill-pattern.png");
   --font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
   --serif:'Fraunces','Iowan Old Style','Palatino Linotype',Georgia,serif;
   --nav-h:56px;
@@ -33,13 +32,13 @@
 /* Giao diện tối: thương hiệu không quy định, giữ lại cho người dùng đã quen, dùng nền đen ấm phẳng */
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#1c1b19; --surface:#262421; --surface2:#2e2b27; --ink:#f3eddf; --body:#d9cdb6; --muted:#bdb29d; --placeholder:#bdb29d; --line:#3e3a33; --line-strong:#585245;
-  --accent:#f08b8b; --accent-active:#f5a3a3; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#f08b8b; --btn-outline:#d9b88f; --pattern:none;
+  --accent:#f08b8b; --accent-active:#f5a3a3; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#f08b8b; --btn-outline:#d9b88f;
   --new:#f2c14e; --new-bg:#3a3014; --printed:#8ab9f7; --printed-bg:#16294a; --done:#78d9a0; --done-bg:#16382a; --cancel:#e0aaa0; --cancel-bg:#3a2523;
   --danger:#ff9b94; --danger-bg:#48262a; --warn-bg:#44391f;
   --shadow:0 2px 8px rgba(0,0,0,.35);--shadow-pop:0 12px 32px -8px rgba(0,0,0,.7);color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1c1b19; --surface:#262421; --surface2:#2e2b27; --ink:#f3eddf; --body:#d9cdb6; --muted:#bdb29d; --placeholder:#bdb29d; --line:#3e3a33; --line-strong:#585245;
-  --accent:#f08b8b; --accent-active:#f5a3a3; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#f08b8b; --btn-outline:#d9b88f; --pattern:none;
+  --accent:#f08b8b; --accent-active:#f5a3a3; --accent-ink:#241416; --accent-soft:#3b2529; --brand:#f08b8b; --btn-outline:#d9b88f;
   --new:#f2c14e; --new-bg:#3a3014; --printed:#8ab9f7; --printed-bg:#16294a; --done:#78d9a0; --done-bg:#16382a; --cancel:#e0aaa0; --cancel-bg:#3a2523;
   --danger:#ff9b94; --danger-bg:#48262a; --warn-bg:#44391f;
   --shadow:0 2px 8px rgba(0,0,0,.35);--shadow-pop:0 12px 32px -8px rgba(0,0,0,.7);color-scheme:dark}
@@ -565,29 +564,151 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 }
 
 /* ==========================================================================
-   Hệ thiết kế RMD (DESIGN.md) — "giấy in, không kính"
-   - Nền canvas kem có họa tiết xoáy tông đồng 4-6%, thẻ trắng viền hairline, gần như không đổ bóng.
-   - Đỏ đồng (--accent) cho nút chính, giá tiền, mục đang chọn; chữ trên nền đỏ luôn là kem, không trắng.
+   Nest Chill — nền tranh thủy mặc + kính mờ (frosted glass)
+   - Ảnh nền là file thật trong /assets (WebP 2560px, nâng lên 3840px cho màn lớn/retina),
+     vẽ một lần ở lớp cố định phía sau, không bị phóng to từ ảnh nhỏ nên giữ độ nét.
+   - Thẻ, khung nhập liệu, thanh điều hướng, khu vực báo cáo: nền trắng bán trong suốt + blur nhẹ.
+   ========================================================================== */
+:root{
+  --bg-img:url("assets/nest-chill-bg-2560.webp");
+  --glass-blur:10px;
+  --glass-blur-strong:16px;
+  --glass-edge:rgba(255,255,255,.72);
+  --bg:rgba(255,250,243,.62);
+  --surface:rgba(255,255,255,.70);
+  --surface2:rgba(255,255,255,.54);
+  --line:rgba(95,54,25,.18);
+  --line-strong:rgba(95,54,25,.32);
+}
+@media (min-width:1700px),(min-resolution:1.5dppx){
+  :root{--bg-img:url("assets/nest-chill-bg.webp")}
+}
+html{background:#efe7d8}
+body{background:transparent;position:relative;isolation:isolate}
+body::before{
+  content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
+  background:var(--bg-img) center center/cover no-repeat;
+}
+
+/* Kính mờ: nền trắng bán trong suốt, blur nhẹ để vẫn thấy tranh phía sau nhưng chữ dễ đọc */
+.card,.stat,.order,.foot-summary,.temgrid,.confirm-dialog,.import-preview,
+.navdropdown,#page-dashboard,.pv-card,.pv-top,.menu-admin-row,.options-admin-card,
+.chip,.btn:not(.primary),.seg,.pv-seg,.qty,.seltrigger,.empty,.toolbar-caption,
+input[type=text],input[type=date],input[type=time],input[type=search],select,textarea{
+  -webkit-backdrop-filter:blur(var(--glass-blur));
+  backdrop-filter:blur(var(--glass-blur));
+}
+.card,.stat,.order,.foot-summary,.temgrid,.confirm-dialog,#page-dashboard,.pv-card,.pv-top{
+  border-color:var(--glass-edge);
+  box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px -16px rgba(74,35,20,.28);
+}
+.stat.money{
+  background:color-mix(in srgb,var(--accent) 90%,transparent);
+  -webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));
+}
+/* Tiêu đề trang và khung trống nằm ngay trên tranh: thêm nền kính để chữ không lẫn vào chim, hoa, núi */
+/* Thanh tiêu đề trang: một dải kính rộng bằng cả hàng, tiêu đề bên trái, mô tả bên phải */
+.titlebar{padding:14px 0 12px}
+.toolbar-caption{
+  flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;
+  padding:12px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--glass-edge);
+}
+.toolbar-caption strong{
+  display:flex;align-items:center;gap:12px;font-size:clamp(20px,2.3vw,26px);line-height:1.2;white-space:nowrap;
+}
+.toolbar-caption strong::before{content:"";width:4px;height:1.1em;border-radius:3px;background:var(--brand);flex:none}
+.toolbar-caption-description{flex:1 1 320px;min-width:0;text-align:right;font-size:13px;line-height:1.45}
+@media (max-width:700px){
+  .titlebar{padding:14px 0 12px}
+  .toolbar-caption{padding:12px 16px}
+  .toolbar-caption-description{flex-basis:100%;text-align:left}
+}
+.empty{background:var(--surface);border-color:var(--line-strong)}
+/* Thanh điều hướng trên cùng (desktop) */
+.navdropdown{
+  background:rgba(255,255,255,.58);
+  -webkit-backdrop-filter:blur(var(--glass-blur-strong)) saturate(1.1);
+  backdrop-filter:blur(var(--glass-blur-strong)) saturate(1.1);
+  border-bottom-color:var(--glass-edge);
+}
+@media (min-width:701px){
+  /* Thanh điều hướng desktop: bo góc như banner và rộng bằng banner */
+  .navdropdown{
+    margin:12px 0 0;top:8px;border:1px solid var(--glass-edge);border-radius:20px;
+    box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px -16px rgba(74,35,20,.28);
+  }
+  .navdropdown-panel button::after{bottom:0}
+}
+/* Khu vực báo cáo: khung ngoài là kính, các thẻ bên trong trắng đậm hơn một chút để số liệu rõ */
+#page-dashboard{background:var(--surface2)}
+#page-dashboard .pv-card,#page-dashboard .pv-top{background:rgba(255,255,255,.62)}
+/* Danh sách chọn thả xuống cần đủ đặc để đọc */
+.selpanel{
+  background:rgba(255,255,255,.90);
+  -webkit-backdrop-filter:blur(var(--glass-blur-strong));backdrop-filter:blur(var(--glass-blur-strong));
+}
+@media (max-width:700px){
+  /* Điện thoại: thanh tab dưới cùng là kính, thanh trên cùng giữ trong suốt như cũ */
+  .navdropdown{background:transparent;border:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .navdropdown-panel{
+    background:rgba(255,255,255,.80);
+    -webkit-backdrop-filter:blur(var(--glass-blur-strong)) saturate(1.1);
+    backdrop-filter:blur(var(--glass-blur-strong)) saturate(1.1);
+    border-top-color:var(--glass-edge);
+  }
+}
+/* Trình duyệt không hỗ trợ backdrop-filter: tăng độ đặc để chữ vẫn đọc được */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root{--surface:rgba(255,255,255,.90);--surface2:rgba(255,255,255,.82)}
+  .navdropdown,.selpanel{background:rgba(255,255,255,.94)}
+}
+
+/* Giao diện tối: giữ kính tối, phủ nhẹ lớp tối lên tranh để chữ sáng dễ đọc */
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:rgba(21,25,31,.72);--surface:rgba(32,38,46,.78);--surface2:rgba(41,49,59,.68);
+    --line:rgba(255,255,255,.13);--line-strong:rgba(255,255,255,.24);--glass-edge:rgba(255,255,255,.14)}
+  html:not([data-theme="light"]){background:#12161c}
+  :root:not([data-theme="light"]) body::before{
+    background-image:linear-gradient(rgba(12,16,22,.30),rgba(12,16,22,.30)),var(--bg-img)}
+  :root:not([data-theme="light"]) .navdropdown{background:rgba(21,25,31,.62)}
+  :root:not([data-theme="light"]) .selpanel{background:rgba(32,38,46,.94)}
+  :root:not([data-theme="light"]) #page-dashboard .pv-card,
+  :root:not([data-theme="light"]) #page-dashboard .pv-top{background:rgba(32,38,46,.70)}
+  :root:not([data-theme="light"]) .card,:root:not([data-theme="light"]) .stat,
+  :root:not([data-theme="light"]) .order,:root:not([data-theme="light"]) .foot-summary,
+  :root:not([data-theme="light"]) .temgrid,:root:not([data-theme="light"]) .confirm-dialog,
+  :root:not([data-theme="light"]) #page-dashboard,:root:not([data-theme="light"]) .pv-card,
+  :root:not([data-theme="light"]) .pv-top{box-shadow:0 10px 30px -16px rgba(0,0,0,.6)}
+  @media(max-width:700px){
+    :root:not([data-theme="light"]) .navdropdown-panel{background:rgba(21,25,31,.82)}
+  }
+}
+:root[data-theme="dark"]{
+  --bg:rgba(21,25,31,.72);--surface:rgba(32,38,46,.78);--surface2:rgba(41,49,59,.68);
+  --line:rgba(255,255,255,.13);--line-strong:rgba(255,255,255,.24);--glass-edge:rgba(255,255,255,.14)}
+html[data-theme="dark"]{background:#12161c}
+:root[data-theme="dark"] body::before{
+  background-image:linear-gradient(rgba(12,16,22,.42),rgba(12,16,22,.42)),var(--bg-img)}
+:root[data-theme="dark"] .navdropdown{background:rgba(21,25,31,.62)}
+:root[data-theme="dark"] .selpanel{background:rgba(32,38,46,.94)}
+:root[data-theme="dark"] #page-dashboard .pv-card,
+:root[data-theme="dark"] #page-dashboard .pv-top{background:rgba(32,38,46,.70)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .stat,:root[data-theme="dark"] .order,
+:root[data-theme="dark"] .foot-summary,:root[data-theme="dark"] .temgrid,:root[data-theme="dark"] .confirm-dialog,
+:root[data-theme="dark"] #page-dashboard,:root[data-theme="dark"] .pv-card,:root[data-theme="dark"] .pv-top{
+  box-shadow:0 10px 30px -16px rgba(0,0,0,.6)}
+@media(max-width:700px){
+  :root[data-theme="dark"] .navdropdown-panel{background:rgba(21,25,31,.82)}
+}
+
+/* ==========================================================================
+   Hệ thiết kế RMD (DESIGN.md) phủ lên nền tranh + kính mờ ở trên
+   - Giữ nguyên ảnh nền và lớp kính; đổi bảng màu, bo góc, nút, chữ theo thương hiệu.
+   - Đỏ đồng (--accent) cho nút chính, giá tiền, mục đang chọn; chữ trên nền đỏ luôn là kem.
    - Bo góc: 3 / 5 (nút, ô nhập) / 8 (thẻ, khung) px. Nút chính và menu viết HOA, tracking nhẹ.
    - Tem in (.tem) giữ đen trắng để in nhiệt; chỉ phần xem trước ngoài màn hình đổi viền.
    ========================================================================== */
-html{background:var(--bg)}
-body{background-color:var(--bg);background-image:var(--pattern);background-size:176px 176px}
-
-/* Bề mặt phẳng: viền hairline, không kính, không bóng */
-.card,.stat,.order,.foot-summary,.temgrid,.confirm-dialog,.import-preview,.menu-admin-row,.options-admin-card,
-.pv-card,.pv-top,.empty,.toolbar-caption,.seg,.pv-seg,.qty,.seltrigger,.chip,.btn,
-input[type=text],input[type=date],input[type=time],input[type=search],select,textarea,#page-dashboard{
-  -webkit-backdrop-filter:none;backdrop-filter:none}
-.card,.stat,.order,.foot-summary,.temgrid,.confirm-dialog,.import-preview,.menu-admin-row,.options-admin-card,
-.pv-card,.pv-top,.toolbar-caption,#page-dashboard{box-shadow:none;border-color:var(--line)}
-.form{box-shadow:var(--shadow)}
-.confirm-dialog{box-shadow:var(--shadow-pop)}
-.empty{background:var(--surface);border-color:var(--line-strong)}
-.temgrid{background:var(--surface2)}
-#page-dashboard{background:var(--surface2);--pv-shadow:none;--pv-shadow-hover:var(--shadow)}
-.pv-card:not(.pv-static):hover{transform:none}
-
 /* Bo góc */
 .banner,.card,.stat,.order,.foot-summary,.temgrid,.confirm-dialog,.import-preview,.menu-admin-row,.options-admin-card,
 .pv-card,.pv-top,.empty,.toolbar-caption,.navdropdown,#page-dashboard,.selpanel{border-radius:var(--r-md)}
@@ -596,59 +717,36 @@ input[type=text],input[type=date],input[type=time],input[type=search],select,tex
 .temimg{border-radius:var(--r-xs);box-shadow:0 1px 1px rgba(28,28,27,.12),0 2px 8px rgba(28,28,27,.08)}
 .tem{border-color:var(--line-strong)}
 
-/* Chữ: nhãn và ghi chú không nhỏ hơn 13px */
+/* Chữ: nhãn và ghi chú không nhỏ hơn 13px; tiêu đề trang chữ thẳng, viết hoa */
 .hint,.field>label,.lab{font-size:13px}
 .toolbar-caption strong{font-style:normal;font-weight:500;text-transform:uppercase;letter-spacing:1px;font-size:clamp(17px,2vw,22px)}
+.toolbar-caption strong::before{border-radius:var(--r-xs);background:var(--accent)}
 .toolbar-caption-description{color:var(--body)}
 .stat b,.pv-kpi b,.pv-money{font-weight:500}
 .pv-when-date{font-style:normal;font-weight:500}
 
 /* Nút: viền đồng sẫm (phụ), đỏ đồng chữ kem (chính), hover chỉ tối màu đi */
-.btn{background:transparent;border-color:var(--btn-outline);color:var(--btn-outline);transition:background-color .15s,border-color .15s,color .15s}
-.btn:hover:not(:disabled){background:color-mix(in srgb,var(--btn-outline) 9%,transparent)}
-.btn.ghost{border-color:transparent;color:var(--muted)}
+.btn:not(.primary):not(.ghost){background:transparent;border-color:var(--btn-outline);color:var(--btn-outline)}
+.btn{transition:background-color .15s,border-color .15s,color .15s}
+.btn:not(.primary):not(.ghost):hover:not(:disabled){background:color-mix(in srgb,var(--btn-outline) 9%,transparent)}
 .btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);text-transform:uppercase;letter-spacing:.5px}
 .btn.primary:hover:not(:disabled),.btn.primary:active:not(:disabled){background:var(--accent-active);border-color:var(--accent-active)}
 .confirm-dialog .dlg-confirm{color:#f3eddf}
-.chip{background:var(--surface)}
 
-/* Ô nhập: viền hairline, focus đổi sang đỏ đồng + vòng 12% */
+/* Ô nhập: focus đổi sang đỏ đồng + vòng 12% */
 input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=search]:focus,select:focus,textarea:focus{
   border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
 
-/* Điều hướng: nền kem, mục đang chọn màu đỏ đồng */
-.navdropdown{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-bottom-color:var(--line)}
+/* Điều hướng: mục đang chọn màu đỏ đồng, nhãn viết hoa trên desktop */
 .navdropdown-panel button{font-size:13.5px;font-weight:500;letter-spacing:.3px;text-transform:uppercase}
 .navdropdown-panel button::after{background:var(--accent)}
 .navdropdown-panel button[aria-current="page"]{color:var(--accent)}
-@media (min-width:701px){
-  .navdropdown{margin:12px 0 0;top:8px;border:1px solid var(--line)}
-  .navdropdown-panel button::after{bottom:0}
-}
-@media (max-width:700px){
-  .navdropdown{background:transparent;border:0}
-  .navdropdown-panel{background:var(--surface);border-top:1px solid var(--line)}
-  .navdropdown-panel button{text-transform:none;letter-spacing:0}
-}
-.selpanel{background:var(--surface);border:1px solid var(--line-strong);box-shadow:var(--shadow-pop);-webkit-backdrop-filter:none;backdrop-filter:none}
-
-/* Thanh tiêu đề trang */
-.titlebar{padding:14px 0 12px}
-.toolbar-caption{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;padding:12px 20px;background:var(--surface);border:1px solid var(--line)}
-.toolbar-caption strong{display:flex;align-items:center;gap:12px;line-height:1.2;white-space:nowrap}
-.toolbar-caption strong::before{content:"";width:4px;height:1.1em;border-radius:var(--r-xs);background:var(--accent);flex:none}
-.toolbar-caption-description{flex:1 1 320px;min-width:0;text-align:right;font-size:13px;line-height:1.45}
-@media (max-width:700px){
-  .titlebar{padding:14px 0 12px}
-  .toolbar-caption{padding:12px 16px}
-  .toolbar-caption-description{flex-basis:100%;text-align:left}
-}
+@media (max-width:700px){.navdropdown-panel button{text-transform:none;letter-spacing:0}}
 
 /* Hàng món trong đơn: giá là chữ đậm nhất (ExtraBold, đỏ đồng) */
 .line .nm{font-weight:600}
 .line .pr{color:var(--accent);font-weight:800}
-.stat.money{background:var(--accent);border-color:var(--accent)}
 </style>
 
 <div class="wrap">
