@@ -2212,7 +2212,7 @@ document.addEventListener('click',function(e){
 $('fCode').addEventListener('input',function(e){f.code=e.target.value;updateNote()});
 $('fCode').addEventListener('change',function(){
   var code=f.code.trim();if(!code||editing)return;
-  var g=groupsOf(f.date).filter(function(x){return x.code===code})[0];
+  var g=groupsOf(f.date).filter(function(x){return x.code===code&&x.app===f.app})[0];
   if(g){f.app=g.app;f.time=g.time;renderForm()}
 });
 $('fDate').addEventListener('change',function(e){f.date=e.target.value;updateNote()});
