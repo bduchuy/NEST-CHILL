@@ -884,9 +884,6 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
         <div class="grow searchbox"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="vSearch" placeholder="Tìm đơn, món…" aria-label="Tìm đơn"></div>
         <select id="orderSort" data-dd-icon="arrow-up-down" aria-label="Sắp xếp"><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="priceAsc">Giá tăng dần</option><option value="priceDesc">Giá giảm dần</option></select>
         <select id="vApp" data-dd-icon="funnel" aria-label="Lọc theo app"></select>
-        <select id="vStatus" aria-label="Lọc theo trạng thái"><option value="">Mọi trạng thái</option><option>Mới</option><option>Đã in</option><option>Đã giao</option><option>Hủy</option></select>
-        <label class="sr" for="vTimeFrom">Từ giờ</label><input type="time" id="vTimeFrom" aria-label="Từ giờ">
-        <label class="sr" for="vTimeTo">Đến giờ</label><input type="time" id="vTimeTo" aria-label="Đến giờ">
         <div class="order-bulk-actions" hidden><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger ibtn" id="btnDeleteSelected" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Xóa đã chọn</span></button></div>
       </div>
       <div class="list" id="list"></div><div class="pagination" id="pagination"></div>
@@ -1345,7 +1342,7 @@ function initData(){
 }
 
 /* ---------- Trạng thái giao diện ---------- */
-var view={date:todayStr(),app:'',status:'',q:'',timeFrom:'',timeTo:''};
+var view={date:todayStr(),app:'',status:'',q:''};
 var currentOrderPage=1,ordersPerPage=5;
 var sel=new Set();
 var deleteSel=new Set();
@@ -1531,8 +1528,6 @@ function renderList(gs){
   var shown=gs.filter(function(g){
     if(view.app&&g.app!==view.app)return false;
     if(view.status&&g.status!==view.status)return false;
-    if(view.timeFrom&&String(g.time||'')<view.timeFrom)return false;
-    if(view.timeTo&&String(g.time||'')>view.timeTo)return false;
     if(q&&g.code.toLowerCase().indexOf(q)<0&&!g.lines.some(function(l){return l.item.toLowerCase().indexOf(q)>=0}))return false;
     return true;
   }).sort(function(a,b){var mode=$('orderSort')?$('orderSort').value:'newest';if(mode==='oldest')return (a.date+' '+a.time).localeCompare(b.date+' '+b.time);if(mode==='priceAsc')return a.total-b.total;if(mode==='priceDesc')return b.total-a.total;return (b.date+' '+b.time).localeCompare(a.date+' '+a.time)});
@@ -1612,9 +1607,6 @@ function render(){
   if(activePage==='dashboard')renderDashboard();
   $('vApp').innerHTML='<option value="">Tất cả app</option>'+APPS.map(function(a){return '<option value="'+esc(a.n)+'">'+esc(a.n)+'</option>'}).join('');
   $('vApp').value=view.app||'';
-  $('vStatus').value=view.status||'';
-  $('vTimeFrom').value=view.timeFrom||'';
-  $('vTimeTo').value=view.timeTo||'';
 }
 
 /* ---------- Form nhập ---------- */
@@ -2240,9 +2232,6 @@ $('dToday').onclick=function(){view.date=todayStr();sel.clear();render();renderF
 $('vSearch').addEventListener('input',function(e){view.q=e.target.value;currentOrderPage=1;render()});
 $('orderSort').addEventListener('change',function(){currentOrderPage=1;render()});
 $('vApp').addEventListener('change',function(){view.app=this.value;currentOrderPage=1;render()});
-$('vStatus').addEventListener('change',function(){view.status=this.value;currentOrderPage=1;render()});
-$('vTimeFrom').addEventListener('change',function(){view.timeFrom=this.value;currentOrderPage=1;render()});
-$('vTimeTo').addEventListener('change',function(){view.timeTo=this.value;currentOrderPage=1;render()});
 $('btnSelNone').onclick=function(){sel.clear();render()};
 $('btnMarkPrinted').onclick=function(){
   var gs=groupsOf(view.date).filter(function(g){return sel.has(g.key)&&g.status==='Mới'&&!g.statusLocked});
