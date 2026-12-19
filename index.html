@@ -744,9 +744,10 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 .navdropdown-panel button[aria-current="page"]{color:var(--accent)}
 @media (max-width:700px){.navdropdown-panel button{text-transform:none;letter-spacing:0}}
 
-/* Hàng món trong đơn: giá là chữ đậm nhất (ExtraBold, đỏ đồng) */
+/* Giá từng món dùng màu chữ chính; tổng tiền đơn được nhấn mạnh bằng màu đỏ */
 .line .nm{font-weight:600}
-.line .pr{color:var(--accent);font-weight:800}
+.line .pr{color:var(--text);font-weight:800}
+.foot-summary>.order-total{color:#dc2626}
 /* ==========================================================================
    Bộ icon thống nhất (sprite ở đầu trang) + nút icon + menu nhỏ + hướng dẫn gập
    ========================================================================== */
