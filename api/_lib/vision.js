@@ -4,6 +4,15 @@ const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
 const DEFAULT_GEMINI_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 const DEFAULT_GROQ_MODEL = 'qwen/qwen3.8-27b';
 const DEFAULT_CLOUDFLARE_MODEL = '@cf/meta/llama-3.2-11b-vision-instruct';
+const FREE_PROVIDER_NAMES = ['gemini', 'groq', 'cloudflare'];
+
+// Optional application allowlist. An unset/empty value preserves the pre-allowlist behavior.
+function getAllowedFreeProviders() {
+  const raw = String(process.env.AI_FREE_PROVIDERS || '').trim();
+  if (!raw) return null;
+  const configured = raw.split(',').map((name) => name.trim().toLowerCase()).filter(Boolean);
+  return FREE_PROVIDER_NAMES.filter((name) => configured.includes(name));
+}
 
 class VisionError extends Error {
   constructor(status, code, message) {
@@ -187,10 +196,16 @@ async function generateVisionJSON(options) {
   };
   // Provider order is intentionally fixed: Gemini -> Groq -> Cloudflare.
   const order = ['gemini', 'groq', 'cloudflare'];
-  const available = order.filter((name) => configured[name]);
+  const allowedFreeProviders = getAllowedFreeProviders();
+  const available = order.filter((name) => configured[name] &&
+    (!allowedFreeProviders || allowedFreeProviders.includes(name)));
   if (!available.length) {
-    throw new VisionError(500, 'server_not_configured',
-      'Chưa cấu hình API Vision. Hãy thêm ít nhất một trong các khóa GEMINI_API_KEY, GROQ_API_KEY hoặc cặp CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN.');
+    const hasAnyKey = Object.values(configured).some(Boolean);
+    throw new VisionError(hasAnyKey ? 503 : 500,
+      hasAnyKey ? 'no_allowed_provider_configured' : 'server_not_configured',
+      hasAnyKey
+        ? 'Không có provider nào vừa được cấu hình API key vừa nằm trong AI_FREE_PROVIDERS. Hãy kiểm tra allowlist hoặc bỏ trống biến này để dùng cấu hình tương thích cũ.'
+        : 'Chưa cấu hình API Vision. Hãy thêm ít nhất một trong các khóa GEMINI_API_KEY, GROQ_API_KEY hoặc cặp CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN.');
   }
 
   const allowedGeminiModels = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
