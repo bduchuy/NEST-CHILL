@@ -890,6 +890,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
         <div class="order-bulk-actions" hidden><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger ibtn" id="btnDeleteSelected" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Xóa đã chọn</span></button></div>
       </div>
       <div class="list" id="list"></div><div class="pagination" id="pagination"></div>
+      <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:12px">Lịch sử thao tác</summary><div style="padding:0 12px 12px"><p class="hint" id="auditInfo">Các thay đổi được ghi nhận trên trình duyệt hiện tại.</p><div id="auditHistory" aria-live="polite"></div><button class="btn small ghost" id="btnExportAudit" type="button">Xuất lịch sử thao tác</button></div></details>
     </main>
   </div>
 
@@ -1263,7 +1264,8 @@ var newId=function(){return 'o'+Date.now().toString(36)+Math.random().toString(3
 var AUDIT_KEY='nest_chill_audit_v1',PRINT_KEY='nest_chill_print_v1';
 function readLog(key){try{var v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function appendLog(key,entry,limit){try{var rows=readLog(key);rows.unshift(Object.assign({id:newId(),at:new Date().toISOString()},entry));localStorage.setItem(key,JSON.stringify(rows.slice(0,limit||300)));return true}catch(e){return false}}
-function logAction(action,l,detail){appendLog(AUDIT_KEY,{action:action,orderId:l&&l.orderId||'',code:l&&l.code||'',app:l&&l.app||'',item:l&&l.item||'',detail:detail||''},500)}
+function logAction(action,l,detail){appendLog(AUDIT_KEY,{action:action,orderId:l&&l.orderId||'',code:l&&l.code||'',app:l&&l.app||'',item:l&&l.item||'',detail:detail||''},500);renderAuditHistory()}
+function renderAuditHistory(){var rows=readLog(AUDIT_KEY),el=$('auditHistory');if(!el)return;$('auditInfo').textContent=rows.length+' thao tác gần nhất · Lưu cục bộ trên thiết bị này.';el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,15).map(function(r){return '<div class="list-item"><b>'+esc(r.action)+'</b><span>'+esc(r.code||'')+' · '+esc(r.item||r.app||'')+'</span><small>'+esc(r.detail||'')+' · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</small></div>'}).join('')+'</div>':'<p>Chưa có lịch sử thao tác.</p>'}
 function renderPrintHistory(){var rows=readLog(PRINT_KEY),el=$('printHistory');if(!el)return;$('printHistoryInfo').textContent=rows.length+' lượt gửi lệnh in được ghi nhận trên thiết bị này.';el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,12).map(function(r){return '<div class="list-item"><b>'+esc(r.code||'Không rõ mã đơn')+'</b><span>'+esc(r.date||'')+' · '+esc(r.app||'')+' · '+(r.count||0)+' tem · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</span><small>'+esc(r.status||'Đã gửi hộp thoại in')+'</small></div>'}).join('')+'</div>':'<p>Chưa có lịch sử in.</p>'}
 function saveLine(l){
   var previous=lines.slice(),i=lines.findIndex(function(x){return x.id===l.id});
@@ -2277,6 +2279,8 @@ function printTems(){
 }
 $('btnPrint').onclick=printTems;
 $('btnExportPrintHistory').onclick=function(){downloadJson(readLog(PRINT_KEY),'lich-su-in-tem-'+todayStr()+'.json')};
+$('btnExportAudit').onclick=function(){downloadJson(readLog(AUDIT_KEY),'lich-su-thao-tac-'+todayStr()+'.json')};
+renderAuditHistory();
 $('btnDownload').onclick=function(){
   if(!lastTems.length)return;
   var name='tem-'+view.date+'-'+lastTems.length+'-ly.html',data=printFile(lastTems);
