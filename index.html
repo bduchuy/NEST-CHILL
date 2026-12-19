@@ -1357,7 +1357,7 @@ function importJsonFile(file){
       try{
         downloadJson(old,'don-va-tem-truoc-khi-nhap-'+todayStr()+'.json');
         localStorage.setItem(LS,JSON.stringify(data));
-        lines=data;sel.clear();deleteSel.clear();editing=null;render();toast('Đã nhập '+data.length+' dòng đơn hàng');
+        lines=data;syncOrderHeaders();sel.clear();deleteSel.clear();editing=null;render();toast('Đã nhập '+data.length+' dòng đơn hàng');
       }catch(err){
         try{localStorage.setItem(LS,JSON.stringify(old))}catch(ignore){}
         lines=old;render();throw new Error('Không ghi được dữ liệu vào trình duyệt. Có thể bộ nhớ đã đầy.');
@@ -1447,14 +1447,14 @@ function saveLine(l){
 function removeLine(id){
   var previous=lines.slice();lines=lines.filter(function(x){return x.id!==id});render();
   var persist=mode==='db'?store.doc(id).delete():(lsSave()?Promise.resolve():Promise.reject(new Error('Không thể lưu thay đổi vào bộ nhớ trình duyệt.')));
-  return persist.then(function(){logAction('Xóa món',{id:id});toast('Đã xóa món');return true}).catch(function(err){lines=previous;render();toast('Chưa xóa được: '+(err&&err.message||'vui lòng thử lại'));return false});
+  return persist.then(function(){syncOrderHeaders();logAction('Xóa món',{id:id});toast('Đã xóa món');return true}).catch(function(err){lines=previous;render();toast('Chưa xóa được: '+(err&&err.message||'vui lòng thử lại'));return false});
 }
 function deleteOrders(keys){
   var removed=lines.filter(function(l){return keys.has(lineGroupKey(l))});
   if(!removed.length){toast('Không tìm thấy đơn cần xóa');return Promise.resolve(false)}
   var updated=lines.filter(function(l){return !keys.has(lineGroupKey(l))});
   function finish(){
-    lines=updated;
+    lines=updated;syncOrderHeaders();
     keys.forEach(function(k){sel.delete(k);deleteSel.delete(k)});
     render();
     toast('Đã xóa '+keys.size+' đơn hàng');
