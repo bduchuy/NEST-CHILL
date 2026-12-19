@@ -211,7 +211,8 @@ async function generateVisionJSON(options) {
   const allowedGeminiModels = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
   const primaryGeminiModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
   const fallbackGeminiModel = process.env.GEMINI_FALLBACK_MODEL || DEFAULT_GEMINI_FALLBACK_MODEL;
-  if (configured.gemini && (!allowedGeminiModels.includes(primaryGeminiModel) ||
+  if (configured.gemini && (!allowedFreeProviders || allowedFreeProviders.includes('gemini')) &&
+      (!allowedGeminiModels.includes(primaryGeminiModel) ||
       !allowedGeminiModels.includes(fallbackGeminiModel))) {
     throw new VisionError(500, 'gemini_model_not_allowlisted',
       'Cấu hình GEMINI_MODEL hoặc GEMINI_FALLBACK_MODEL không nằm trong allowlist: gemini-3.6-flash, gemini-3.5-flash-lite.');
