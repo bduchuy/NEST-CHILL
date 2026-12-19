@@ -1630,7 +1630,8 @@ function footActionsHTML(g,sm){
     '<div class="popmenu" role="menu" hidden><button type="button" role="menuitem" data-edit-datetime="1">'+ic('calendar-clock')+'<span>Sửa ngày giờ</span></button>'+
     '<button type="button" role="menuitem" class="danger" data-delete-order>'+ic('trash')+'<span>Xóa đơn</span></button></div></div>';
   return '<div class="foot-actions"><div class="foot-status">'+tem+stat+'</div><div class="foot-tools">'+
-    '<button class="btn small order-edit-open" data-edit-whole-order="1" type="button" aria-label="Sửa toàn bộ đơn '+esc(g.code)+'">'+ic('square-pen')+'<span>Sửa đơn</span></button>'+\n    '<button class="btn small ico-btn" data-add="'+esc(g.code)+'" type="button" aria-label="Thêm món vào đơn '+esc(g.code)+'" title="Thêm món vào đơn này"'+(cancelled?' disabled':'')+'>'+ic('shopping-cart-plus')+'</button>'+more+'</div></div>';
+    '<button class="btn small order-edit-open" data-edit-whole-order="1" type="button" aria-label="Sửa toàn bộ đơn '+esc(g.code)+'">'+ic('square-pen')+'<span>Sửa đơn</span></button>'+ 
+    '<button class="btn small ico-btn" data-add="'+esc(g.code)+'" type="button" aria-label="Thêm món vào đơn '+esc(g.code)+'" title="Thêm món vào đơn này"'+(cancelled?' disabled':'')+'>'+ic('shopping-cart-plus')+'</button>'+more+'</div></div>';
 }
 function renderList(gs){
   var q=view.q.trim().toLowerCase();
