@@ -1339,10 +1339,17 @@ function downloadJson(data,name){
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(url)},60000);
 }
+function menuBackupSnapshot(){
+  return {menu:MENU.map(function(item){return Object.assign({},item,{p:Object.assign({},item.p||{})})}),groups:GROUPS.slice(),ice:ICE.slice(),sweet:SWEET.slice(),notes:NOTES.slice(),extraOptions:EXTRA_OPTIONS.map(function(o){return {name:o.name,values:o.values.slice()}})};
+}
+function buildBackupBundle(orderRows){
+  return {format:'nest-chill-backup',version:2,exportedAt:new Date().toISOString(),orders:orderRows,menu:menuBackupSnapshot(),menuPriceHistory:loadMenuPriceHistory()};
+}
 function exportJson(){
   if(!ready){toast('Dữ liệu chưa tải xong, vui lòng thử lại');return}
-  var stamp=todayStr();downloadJson(lines,'don-va-tem-backup-'+stamp+'.json');
-  toast('Đã xuất '+lines.length+' dòng dữ liệu');
+  var stamp=todayStr(),bundle=buildBackupBundle(lines);
+  downloadJson(bundle,'nest-chill-backup-'+stamp+'.json');
+  toast('Đã sao lưu '+lines.length+' dòng đơn hàng và cấu hình menu');
 }
 function importJsonFile(file){
   if(mode!=='local'){toast('Chỉ hỗ trợ nhập JSON khi website đang lưu trên trình duyệt');return}
@@ -1350,19 +1357,35 @@ function importJsonFile(file){
   var reader=new FileReader();
   reader.onload=function(){
     try{
-      var data=JSON.parse(String(reader.result||''));
-      if(!Array.isArray(data))throw new Error('File phải chứa một mảng dữ liệu.');
+      var payload=JSON.parse(String(reader.result||'')),bundle=!Array.isArray(payload)&&payload&&payload.format==='nest-chill-backup'&&payload.version===2;
+      var data=bundle?payload.orders:payload;
+      if(!Array.isArray(data))throw new Error('File không đúng định dạng sao lưu Nest Chill.');
       var valid=data.every(function(x){return x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.id==='string'&&typeof x.code==='string'&&typeof x.app==='string'&&typeof x.date==='string'&&typeof x.item==='string'});
       if(!valid)throw new Error('Một hoặc nhiều bản ghi không đúng cấu trúc đơn hàng.');
-      if(!confirm('Tìm thấy '+data.length+' dòng đơn hàng. Dữ liệu hiện tại sẽ được sao lưu tự động rồi thay thế. Bạn muốn tiếp tục?'))return;
-      var old=lines.slice();
+      if(bundle){
+        var menuOk=payload.menu&&Array.isArray(payload.menu.menu)&&payload.menu.menu.every(function(m){return m&&typeof m.n==='string'&&typeof m.g==='string'&&m.p&&typeof m.p==='object'&&!Array.isArray(m.p)});
+        if(!menuOk)throw new Error('Cấu hình menu trong file sao lưu không hợp lệ.');
+      }
+      if(!confirm('Tìm thấy '+data.length+' dòng đơn hàng'+(bundle?' cùng cấu hình menu và lịch sử giá':'')+'. Dữ liệu hiện tại sẽ được sao lưu tự động rồi thay thế. Bạn muốn tiếp tục?'))return;
+      var old=lines.slice(),oldMenu=menuBackupSnapshot(),oldHistory=loadMenuPriceHistory();
       try{
-        downloadJson(old,'don-va-tem-truoc-khi-nhap-'+todayStr()+'.json');
+        downloadJson(buildBackupBundle(old),'nest-chill-truoc-khi-khoi-phuc-'+todayStr()+'.json');
         localStorage.setItem(LS,JSON.stringify(data));
-        lines=data;syncOrderHeaders();sel.clear();deleteSel.clear();editing=null;render();toast('Đã nhập '+data.length+' dòng đơn hàng');
+        if(bundle){
+          MENU=payload.menu.menu;GROUPS=payload.menu.groups||GROUPS;ICE=payload.menu.ice||ICE;SWEET=payload.menu.sweet||SWEET;NOTES=payload.menu.notes||NOTES;EXTRA_OPTIONS=payload.menu.extraOptions||EXTRA_OPTIONS;
+          if(!saveMenuConfig())throw new Error('Không thể khôi phục cấu hình menu vào bộ nhớ trình duyệt.');
+          localStorage.setItem(MENU_PRICE_HISTORY_KEY,JSON.stringify(Array.isArray(payload.menuPriceHistory)?payload.menuPriceHistory:[]));
+        }
+        lines=data;syncOrderHeaders();sel.clear();deleteSel.clear();editing=null;renderMenuAdmin();renderForm();render();toast('Đã khôi phục '+data.length+' dòng đơn hàng'+(bundle?' và cấu hình menu':''));
       }catch(err){
-        try{localStorage.setItem(LS,JSON.stringify(old))}catch(ignore){}
-        lines=old;render();throw new Error('Không ghi được dữ liệu vào trình duyệt. Có thể bộ nhớ đã đầy.');
+        try{
+          localStorage.setItem(LS,JSON.stringify(old));
+          MENU=oldMenu.menu;GROUPS=oldMenu.groups;ICE=oldMenu.ice;SWEET=oldMenu.sweet;NOTES=oldMenu.notes;EXTRA_OPTIONS=oldMenu.extraOptions;
+          localStorage.setItem(MENU_CONFIG_KEY,JSON.stringify(Object.assign({version:MENU_CONFIG_VERSION},oldMenu)));
+          localStorage.setItem(MENU_PRICE_HISTORY_KEY,JSON.stringify(oldHistory));
+        }catch(ignore){}
+        lines=old;renderMenuAdmin();renderForm();render();
+        throw new Error(err.message||'Không thể khôi phục dữ liệu.');
       }
     }catch(err){toast('Không thể nhập JSON: '+err.message)}
   };
