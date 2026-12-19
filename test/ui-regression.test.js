@@ -60,3 +60,12 @@ test('all inline JavaScript blocks remain syntactically valid', () => {
     new vm.Script(match[1], { filename: 'index.html:inline-script-' + index });
   });
 });
+
+test('menu supports out-of-stock toggles and safe item cloning', () => {
+  assert.match(html, /data-menu-toggle=/);
+  assert.match(html, /data-menu-clone=/);
+  assert.match(html, /function\(m\)\{return m\.g===f\.group&&m\.available!==false\}/);
+  assert.match(html, /function\(m\)\{return m\.available!==false\}/);
+  assert.match(html, /available:MENU\[index\]\.available!==false/);
+  assert.match(html, /var copy=\{g:source\.g,n:name,label:source\.label\|\|''/);
+});
