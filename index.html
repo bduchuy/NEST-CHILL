@@ -147,9 +147,9 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .datenav{display:inline-flex;gap:4px;align-items:center}
 .datenav input{width:auto}
 .list{display:flex;flex-direction:column;gap:12px}
-.order{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.order{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--other);border-radius:18px;padding:14px 16px;min-width:0}
 .order.sel{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),var(--shadow)}
-.order.cancelled{opacity:.72}
+.order.cancelled{opacity:.6}
 .order.cancelled .code,.order.cancelled .stt{text-decoration:line-through;text-decoration-thickness:1px}
 .order .head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .order-pick{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
@@ -178,12 +178,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .foot-status{margin-right:auto}
 .foot-tools{margin-left:auto;justify-content:flex-end}
 @media(max-width:620px){.foot-actions{flex-wrap:wrap}.foot-status,.foot-tools{width:100%}.foot-tools{justify-content:flex-end}}
-.foot-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:0;padding:4px 0 0;border-radius:0;background:transparent;border:0}
+.foot-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:9px 12px;border-radius:12px;background:var(--surface-2,var(--surface));border:1px solid var(--line)}
 .cup-total{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0}
 .cup-total-label{font-size:11px;font-weight:700;letter-spacing:.035em;text-transform:uppercase;color:var(--muted)}
 .cup-total strong{font-size:19px;font-weight:800;line-height:1.2;color:var(--accent);font-variant-numeric:tabular-nums}
 .foot-summary>.order-total{margin-left:auto;text-align:right;font-family:var(--serif);font-weight:700;font-size:23px;letter-spacing:-.015em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
-#temHelp,#reportsec>p.hint{max-width:72ch;line-height:1.65}
+
 .seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:11px;overflow:hidden;background:var(--surface)}
 .seg button{border:0;background:transparent;padding:5px 12px;font-size:13px;font-weight:600;border-left:1px solid var(--line);min-height:34px;color:var(--muted)}
 .seg button:first-child{border-left:0}
