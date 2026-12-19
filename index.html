@@ -1,4 +1,5 @@
 <!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<a class="skip-link" href="#mainContent">Bỏ qua điều hướng, đến danh sách đơn hàng</a>
 <meta name="claude:search" content="Công cụ nhập đơn từ GrabFood, ShopeeFood, beFood, Xanh SM cho quán nước yến, cà phê, matcha, trà. Nhập món, chọn size, xem tem 50x30mm, tải file in tem, theo dõi trạng thái đơn và doanh thu trong ngày. Có bộ lọc trạng thái đơn và xuất báo cáo Excel theo ngày, tuần, tháng.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&display=swap">
@@ -53,7 +54,7 @@ button{cursor:pointer}
 h1,h2,h3{margin:0}
 h2{font-size:16px;font-weight:700;letter-spacing:-.005em}
 .hint{color:var(--muted);font-size:12.5px;line-height:1.55}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.skip-link{position:fixed;z-index:1000;top:8px;left:8px;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;transform:translateY(-160%);transition:transform .15s}.skip-link:focus{transform:translateY(0)}
 
 /* ---------- Banner thương hiệu ---------- */
 .top{padding-top:max(12px,env(safe-area-inset-top,0px))}
@@ -147,7 +148,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .warn{background:var(--warn-bg)}
 
 /* ---------- Danh sách đơn ---------- */
-.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.filter-advanced{margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.filter-advanced summary{cursor:pointer;font-weight:600;color:var(--muted)}.filter-advanced-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}.filter-advanced-grid label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted)}.filter-advanced-grid input{width:100%;min-height:38px;border:1px solid var(--line-strong);border-radius:9px;padding:7px 9px;background:var(--surface);color:var(--ink)}.internal-order-id{font-size:10.5px;color:var(--muted);font-weight:500;white-space:nowrap}
 .tools .grow{flex:1 1 200px;min-width:0}
 .datenav{display:inline-flex;gap:4px;align-items:center}
 .datenav input{width:auto}
@@ -878,7 +879,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       <div class="actions"><button class="btn primary" id="btnAdd" type="button">Thêm món</button><button class="btn ghost" id="btnCancelEdit" type="button" hidden>Hủy sửa</button><button class="btn ico-btn" id="btnResetItem" type="button" aria-label="Làm mới" title="Làm mới các tùy chọn món"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button></div>
     </aside>
 
-    <main>
+    <main id="mainContent" tabindex="-1" aria-label="Danh sách đơn hàng">
       <div class="tools tools-main">
         <div class="datenav"><button class="btn small ico-btn" id="dPrev" type="button" aria-label="Ngày trước" title="Ngày trước"><svg class="i" aria-hidden="true"><use href="#i-circle-chevron-left"/></svg></button><input type="date" id="vDate" aria-label="Ngày xem"><button class="btn small ico-btn" id="dNext" type="button" aria-label="Ngày sau" title="Ngày sau"><svg class="i" aria-hidden="true"><use href="#i-circle-chevron-right"/></svg></button><button class="btn small ico-btn" id="dToday" type="button" aria-label="Hôm nay" title="Hôm nay"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg></button></div>
         <div class="grow searchbox"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="vSearch" placeholder="Tìm đơn, món…" aria-label="Tìm đơn"></div>
@@ -886,17 +887,17 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
         <select id="vApp" data-dd-icon="funnel" aria-label="Lọc theo app"></select>
         <div class="order-bulk-actions" hidden><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger ibtn" id="btnDeleteSelected" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Xóa đã chọn</span></button></div>
       </div>
-      <div class="list" id="list"></div><div class="pagination" id="pagination"></div>
+      <details class="filter-advanced" id="advancedFilters"><summary>Lọc nâng cao</summary><div class="filter-advanced-grid"><label>Số ly từ<input id="filterQtyMin" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label><label>Số ly đến<input id="filterQtyMax" type="number" min="0" step="1" inputmode="numeric" placeholder="Không giới hạn"></label><label>Giá trị đơn từ<input id="filterTotalMin" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></label><label>Giá trị đơn đến<input id="filterTotalMax" type="number" min="0" step="1000" inputmode="numeric" placeholder="Không giới hạn"></label><button class="btn small ghost" id="clearAdvancedFilters" type="button">Xóa lọc nâng cao</button></div></details><div class="list" id="list" role="region" aria-label="Danh sách đơn hàng"></div><div class="pagination" id="pagination"></div>
       <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:12px">Lịch sử thao tác</summary><div style="padding:0 12px 12px"><p class="hint" id="auditInfo">Lưu cục bộ trên thiết bị này.</p><div id="auditHistory" aria-live="polite"></div><button class="btn small ghost" id="btnExportAudit" type="button">Xuất lịch sử thao tác</button></div></details>
     </main>
   </div>
 
   <section class="card temsec" id="temsec" aria-label="Xem tem">
     <div class="temhead">
-      <div><h2>Tem đã chọn</h2><p id="temInfo">Chọn đơn ở danh sách để xem tem của đơn đó.</p></div>
+      <div><h2>Tem đã chọn</h2><p id="temInfo" role="status" aria-live="polite" aria-atomic="true">Chọn đơn ở danh sách để xem tem của đơn đó.</p></div>
       <div class="actions" style="margin:0">
         <button class="btn small ghost ico-btn" type="button" data-tip="temHelp" aria-expanded="false" aria-label="Hướng dẫn in tem" title="Hướng dẫn in tem"><svg class="i" aria-hidden="true"><use href="#i-circle-question-mark"/></svg></button>
-        <button class="btn small ghost ico-btn" id="btnSelNone" type="button" aria-label="Bỏ chọn" title="Bỏ chọn"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <button class="btn small ghost" id="btnSelPage" type="button" title="Chọn tất cả đơn đang hiển thị trên trang">Chọn trang</button><button class="btn small ghost ico-btn" id="btnSelNone" type="button" aria-label="Bỏ chọn" title="Bỏ chọn"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
         <button class="btn primary ibtn" id="btnPrint" type="button" disabled title="Mở hộp thoại in cho tất cả tem đang xem"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span>In tem</span></button>
         <button class="btn ico-btn" id="btnDownload" type="button" disabled aria-label="Tải file in tem" title="Tải file in tem"><svg class="i" aria-hidden="true"><use href="#i-file-down"/></svg></button>
         <button class="btn ico-btn" id="btnMarkPrinted" type="button" disabled aria-label="Đánh dấu đã in" title="Đánh dấu đã in"><svg class="i" aria-hidden="true"><use href="#i-printer-check-printed"/></svg></button>
@@ -968,7 +969,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
         </div>
       </div>
     </header>
-    <div class="pv-kpis" id="dashCards"></div>
+    <div class="pv-kpis" id="dashCards" role="region" aria-label="Các chỉ số Dashboard" aria-live="polite"></div>
     <div class="pv-row pv-row-main">
       <section class="pv-card"><h4 class="pv-h" id="dashHoursTitle">Đơn và số ly theo giờ</h4><div class="pv-scroll" id="dashHours"></div><div class="pv-legend"><span><i style="background:var(--pv-soft)"></i>Số đơn</span><span><i style="background:var(--pv-primary)"></i>Số ly</span></div></section>
       <section class="pv-card"><h4 class="pv-h">Doanh thu theo ứng dụng</h4><div class="pv-pie" id="dashApps"></div></section>
@@ -1009,6 +1010,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       <div class="field"><label for="imageImportDate">Ngày của đơn</label><input type="date" id="imageImportDate" required></div>
       <div class="field"><label for="imageImportTime">Giờ của đơn</label><input type="time" id="imageImportTime" required></div>
     </div>
+    <div id="imageImportQuantityCheck" class="note" role="status" aria-live="polite" hidden></div>
     <div id="imageImportValidation" class="image-import-validation" role="alert" aria-live="assertive" hidden></div>
     <p class="hint" style="margin:6px 0 0">Bạn có thể chỉnh ngày và giờ trước khi lưu. Thay đổi sẽ áp dụng cho toàn bộ món trong đơn.</p>
     <div class="import-preview" id="imageImportPreview"></div>
@@ -1257,12 +1259,15 @@ function importJsonFile(file){
 function useLocal(){mode='local';lines=lsLoad();ready=true;setSync();render()}
 function setSync(){var s=$('sync');s.className='sync'+(mode==='db'?' ok':'');$('syncTxt').textContent=mode==='db'?'Đã lưu trên cloud, dùng được từ nhiều máy':mode==='local'?'Đang lưu cục bộ':'Đang kết nối…'}
 var newId=function(){return 'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
+function newOrderId(date){return 'NC-'+String(date||todayStr()).replace(/-/g,'')+'-'+Math.random().toString(36).slice(2,7).toUpperCase();}
+function orderIdentity(l){return l.orderId?'id:'+l.orderId:'legacy:'+String(l.app||'')+'|'+String(l.code||'');}
+function lineGroupKey(l){return String(l.date||'')+'|'+orderIdentity(l);}
 var AUDIT_KEY='nest_chill_audit_v1',PRINT_KEY='nest_chill_print_v1';
 function readLog(key){try{var v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
 function appendLog(key,entry,limit){try{var rows=readLog(key);rows.unshift(Object.assign({id:newId(),at:new Date().toISOString()},entry));localStorage.setItem(key,JSON.stringify(rows.slice(0,limit||300)));return true}catch(e){return false}}
 function logAction(action,l,detail){appendLog(AUDIT_KEY,{action:action,orderId:l&&l.orderId||'',code:l&&l.code||'',app:l&&l.app||'',item:l&&l.item||'',detail:detail||''},500);renderAuditHistory()}
 function renderAuditHistory(){var rows=readLog(AUDIT_KEY),el=$('auditHistory');if(!el)return;$('auditInfo').textContent=rows.length+' thao tác gần nhất · Lưu trên thiết bị này.';el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,15).map(function(r){return '<div class="list-item"><b>'+esc(r.action)+'</b><span>'+esc(r.code||'')+' · '+esc(r.item||r.app||'')+'</span><small>'+esc(r.detail||'')+' · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</small></div>'}).join('')+'</div>':'<p>Chưa có lịch sử thao tác.</p>'}
-function renderPrintHistory(){var rows=readLog(PRINT_KEY),el=$('printHistory');if(!el)return;$('printHistoryInfo').textContent=rows.length+' lượt gửi lệnh in được ghi nhận trên thiết bị này.';el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,12).map(function(r){return '<div class="list-item"><b>'+esc(r.code||'Không rõ mã đơn')+'</b><span>'+esc(r.date||'')+' · '+esc(r.app||'')+' · '+(r.count||0)+' tem · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</span><small>'+esc(r.status||'Đã gửi hộp thoại in')+'</small></div>'}).join('')+'</div>':'<p>Chưa có lịch sử in.</p>'}
+function renderPrintHistory(){var rows=readLog(PRINT_KEY),el=$('printHistory');if(!el)return;$('printHistoryInfo').textContent=rows.length+' lượt gửi lệnh in được ghi nhận trên thiết bị này.';el.innerHTML=rows.length?'<div class="list">'+rows.slice(0,12).map(function(r){return '<div class="list-item"><b>'+esc(r.code||'Không rõ mã đơn')+'</b><span>'+esc(r.date||'')+' · '+esc(r.app||'')+' · '+(r.count||0)+' tem · '+esc(new Date(r.at).toLocaleString('vi-VN'))+'</span><small>'+esc(r.status||'Đã gửi hộp thoại in')+'</small><button class="btn small ghost" type="button" data-reprint-order="'+esc(r.orderId||'')+'" data-reprint-date="'+esc(r.date||'')+'" data-reprint-code="'+esc(r.code||'')+'" data-reprint-app="'+esc(r.app||'')+'">In lại đơn này</button></div>'}).join('')+'</div>':'<p>Chưa có lịch sử in.</p>'}
 function saveLine(l){
   var previous=lines.slice(),i=lines.findIndex(function(x){return x.id===l.id});
   if(i<0)lines.push(l);else lines[i]=l;
@@ -1276,9 +1281,9 @@ function removeLine(id){
   return persist.then(function(){logAction('Xóa món',{id:id});toast('Đã xóa món');return true}).catch(function(err){lines=previous;render();toast('Chưa xóa được: '+(err&&err.message||'vui lòng thử lại'));return false});
 }
 function deleteOrders(keys){
-  var removed=lines.filter(function(l){return keys.has(l.date+'|'+l.code)});
+  var removed=lines.filter(function(l){return keys.has(lineGroupKey(l))});
   if(!removed.length){toast('Không tìm thấy đơn cần xóa');return Promise.resolve(false)}
-  var updated=lines.filter(function(l){return !keys.has(l.date+'|'+l.code)});
+  var updated=lines.filter(function(l){return !keys.has(lineGroupKey(l))});
   function finish(){
     lines=updated;
     keys.forEach(function(k){sel.delete(k);deleteSel.delete(k)});
@@ -1313,7 +1318,7 @@ function requestDeleteOrders(keys){
 }
 function setStatus(keys,status){
   var locked=isFinalStatus(status);
-  var changed=lines.filter(function(l){return keys.has(l.date+'|'+l.code)&&l.status!==status&&(!l.statusLocked||!isFinalStatus(l.status))});
+  var changed=lines.filter(function(l){return keys.has(lineGroupKey(l))&&l.status!==status&&(!l.statusLocked||!isFinalStatus(l.status))});
   if(!changed.length)return Promise.resolve(true);
   var ids=new Set(changed.map(function(l){return l.id}));
   var updated=lines.map(function(l){return ids.has(l.id)?Object.assign({},l,{status:status,statusLocked:locked}):l});
@@ -1350,7 +1355,7 @@ function initData(){
 }
 
 /* ---------- Trạng thái giao diện ---------- */
-var view={date:todayStr(),app:'',status:'',q:''};
+var view={date:todayStr(),app:'',status:'',q:'',minQty:'',maxQty:'',minTotal:'',maxTotal:''};
 var currentOrderPage=1,ordersPerPage=5;
 var sel=new Set();
 var deleteSel=new Set();
@@ -1361,10 +1366,10 @@ var editing=null;
 function groupsOf(date){
   var ls=lines.filter(function(l){return l.date===date}).sort(function(a,b){return a.createdAt-b.createdAt});
   var map=new Map();
-  ls.forEach(function(l){if(!map.has(l.code))map.set(l.code,{code:l.code,date:date,lines:[]});map.get(l.code).lines.push(l)});
+  ls.forEach(function(l){var identity=orderIdentity(l);if(!map.has(identity))map.set(identity,{code:l.code,date:date,orderId:l.orderId||'',lines:[]});map.get(identity).lines.push(l)});
   var arr=Array.from(map.values()),temNo=0;
   arr.forEach(function(g,i){
-    g.stt=i+1;g.app=g.lines[0].app;g.time=g.lines[0].time;g.key=date+'|'+g.code;
+    g.stt=i+1;g.app=g.lines[0].app;g.time=g.lines[0].time;g.key=date+'|'+orderIdentity(g.lines[0]);
     g.mixed=g.lines.some(function(l){return l.app!==g.app});
     var act=g.lines.filter(function(l){return l.status!=='Hủy'});
     g.status=!act.length?'Hủy':act.some(function(l){return (l.status||'Mới')==='Mới'})?'Mới':act.some(function(l){return l.status==='Đã in'})?'Đã in':'Đã giao';
@@ -1536,7 +1541,11 @@ function renderList(gs){
   var shown=gs.filter(function(g){
     if(view.app&&g.app!==view.app)return false;
     if(view.status&&g.status!==view.status)return false;
-    if(q&&g.code.toLowerCase().indexOf(q)<0&&!g.lines.some(function(l){return l.item.toLowerCase().indexOf(q)>=0}))return false;
+    if(view.minQty!==''&&g.qty<Number(view.minQty))return false;
+    if(view.maxQty!==''&&g.qty>Number(view.maxQty))return false;
+    if(view.minTotal!==''&&g.total<Number(view.minTotal))return false;
+    if(view.maxTotal!==''&&g.total>Number(view.maxTotal))return false;
+    if(q&&g.code.toLowerCase().indexOf(q)<0&&String(g.orderId||'').toLowerCase().indexOf(q)<0&&!g.lines.some(function(l){return l.item.toLowerCase().indexOf(q)>=0}))return false;
     return true;
   }).sort(function(a,b){var mode=$('orderSort')?$('orderSort').value:'newest';if(mode==='oldest')return (a.date+' '+a.time).localeCompare(b.date+' '+b.time);if(mode==='priceAsc')return a.total-b.total;if(mode==='priceDesc')return b.total-a.total;return (b.date+' '+b.time).localeCompare(a.date+' '+a.time)});
   var totalPages=Math.max(1,Math.ceil(shown.length/ordersPerPage));currentOrderPage=Math.min(currentOrderPage,totalPages);var pageItems=shown.slice((currentOrderPage-1)*ordersPerPage,currentOrderPage*ordersPerPage);
@@ -1557,7 +1566,7 @@ function renderList(gs){
         '<div class="acts"><button class="btn small ico-btn" data-edit="'+l.id+'" type="button" aria-label="Sửa dòng món" title="Sửa"'+(g.status==='Hủy'?' disabled':'')+'>'+ic('square-pen')+'</button><button class="btn small danger ico-btn" data-del="'+l.id+'" type="button" aria-label="Xóa dòng món" title="Xóa"'+(g.status==='Hủy'?' disabled':'')+'>'+ic('trash')+'</button></div></li>';
     }).join('');
     return '<article class="order'+(sel.has(g.key)?' sel':'')+(g.status==='Hủy'?' cancelled':'')+'" style="border-left-color:'+appColor(g.app)+'" data-key="'+esc(g.key)+'">'+
-      '<div class="head"><label class="order-pick"><input type="checkbox" data-delete-select '+(deleteSel.has(g.key)?'checked ':'')+'aria-label="Chọn đơn #'+g.stt+' '+esc(g.code)+' để xóa" title="Chọn để xóa"></label><span class="stt">#'+g.stt+'</span><span class="code">'+esc(g.code)+'</span><span class="appname" style="color:'+appColor(g.app)+'">'+esc(g.app)+'</span><span class="time">'+esc(g.time)+'</span>'+
+      '<div class="head"><label class="order-pick"><input type="checkbox" data-delete-select '+(deleteSel.has(g.key)?'checked ':'')+'aria-label="Chọn đơn #'+g.stt+' '+esc(g.code)+' để xóa" title="Chọn để xóa"></label><span class="stt">#'+g.stt+'</span><span class="code">'+esc(g.code)+'</span>'+(g.orderId?'<span class="internal-order-id" title="Mã đơn nội bộ">'+esc(g.orderId)+'</span>':'')+'<span class="appname" style="color:'+appColor(g.app)+'">'+esc(g.app)+'</span><span class="time">'+esc(g.time)+'</span>'+
       (g.mixed?'<span class="pill warn">Trùng mã khác app</span>':'')+'<span class="spacer"></span><span class="pill '+sm.c+'">'+sm.lab+'</span></div>'+
       '<ul class="lines">'+ls+'</ul>'+
       '<div class="foot">'+
@@ -1671,10 +1680,10 @@ function addOrSave(){
   }
   $('fErr').textContent='';
   var code=f.code.trim();
-  var exist=lines.filter(function(l){return l.date===f.date&&l.code===code})[0];
+  var exist=lines.filter(function(l){return l.date===f.date&&l.app===f.app&&l.code===code})[0];
   var rec;
   if(editing){var old=lines.filter(function(l){return l.id===editing})[0];rec=Object.assign({},old)}
-  else rec={id:newId(),orderId:exist&&exist.orderId||newId(),createdAt:Date.now(),status:exist&&exist.statusLocked?exist.status:'Mới',statusLocked:!!(exist&&exist.statusLocked)};
+  else rec={id:newId(),orderId:exist&&exist.orderId||newOrderId(f.date),createdAt:Date.now(),status:exist&&exist.statusLocked?exist.status:'Mới',statusLocked:!!(exist&&exist.statusLocked)};
   var selectedMenuItem=menuItem(f.item);
   Object.assign(rec,{code:code,app:f.app,date:f.date,time:f.time,group:f.group,item:f.item,size:f.size,ice:f.ice,sweet:f.sweet,qty:f.qty,note:f.note.trim(),options:Object.assign({},f.options||{}),unitPrice:selectedMenuItem&&selectedMenuItem.p[f.size]||0});
   var wasEdit=!!editing,addedItem=f.item,btn=$('btnAdd'),oldLabel=btn.textContent;
@@ -1772,7 +1781,7 @@ function validOrderDateTime(date,time){
   return '';
 }
 function openEditOrderDateTime(g){
-  editingOrderDateTime={date:g.date,code:g.code,key:g.key};
+  editingOrderDateTime={date:g.date,code:g.code,app:g.app,orderId:g.orderId||'',key:g.key};
   $('editOrderDateTimeSummary').textContent='Đơn '+g.code+' · '+g.lines.length+' dòng món · '+g.qty+' ly';
   $('editOrderDate').value=g.date||todayStr();
   $('editOrderTime').value=g.time||'00:00';
@@ -1783,9 +1792,10 @@ function openEditOrderDateTime(g){
 function persistOrderDateTime(date,time){
   if(!editingOrderDateTime)return Promise.resolve(false);
   var target=editingOrderDateTime;
-  var affected=lines.filter(function(l){return l.date===target.date&&l.code===target.code});
+  var affected=lines.filter(function(l){return lineGroupKey(l)===target.key});
   if(!affected.length)return Promise.reject(new Error('Không tìm thấy đơn cần cập nhật.'));
-  var updated=lines.map(function(l){return l.date===target.date&&l.code===target.code?Object.assign({},l,{date:date,time:time}):l});
+  var affectedIds=new Set(affected.map(function(l){return l.id}));
+  var updated=lines.map(function(l){return affectedIds.has(l.id)?Object.assign({},l,{date:date,time:time}):l});
   if(mode==='db'){
     if(store&&store.firestore&&typeof store.firestore.batch==='function'){
       var batch=store.firestore.batch();
@@ -1890,7 +1900,7 @@ function confirmImageImport(){
     showImportError('Giờ chưa hợp lệ. Vui lòng chọn giờ hợp lệ.',timeEl);return;
   }
   clearImportError();
-  var result=pendingImageImport,order=result.order||{},timestamp=Date.now(),importOrderId=newId();
+  var result=pendingImageImport,order=result.order||{},timestamp=Date.now(),importOrderId=newOrderId(selectedDate);
   order.date=selectedDate;order.time=selectedTime;
   var records=result.lines.map(function(line,index){
     var existing=lines.filter(function(l){return l.date===line.date&&l.code===line.code})[0];
@@ -2204,7 +2214,7 @@ document.addEventListener('click',function(e){
 $('fCode').addEventListener('input',function(e){f.code=e.target.value;updateNote()});
 $('fCode').addEventListener('change',function(){
   var code=f.code.trim();if(!code||editing)return;
-  var g=groupsOf(f.date).filter(function(x){return x.code===code})[0];
+  var g=groupsOf(f.date).filter(function(x){return x.code===code&&x.app===f.app})[0];
   if(g){f.app=g.app;f.time=g.time;renderForm()}
 });
 $('fDate').addEventListener('change',function(e){f.date=e.target.value;updateNote()});
@@ -2241,6 +2251,9 @@ $('dToday').onclick=function(){view.date=todayStr();sel.clear();render();renderF
 $('vSearch').addEventListener('input',function(e){view.q=e.target.value;currentOrderPage=1;render()});
 $('orderSort').addEventListener('change',function(){currentOrderPage=1;render()});
 $('vApp').addEventListener('change',function(){view.app=this.value;currentOrderPage=1;render()});
+['filterQtyMin','filterQtyMax','filterTotalMin','filterTotalMax'].forEach(function(id){$(id).addEventListener('input',function(){view[{filterQtyMin:'minQty',filterQtyMax:'maxQty',filterTotalMin:'minTotal',filterTotalMax:'maxTotal'}[id]]=this.value;currentOrderPage=1;render()})});
+$('clearAdvancedFilters').addEventListener('click',function(){view.minQty=view.maxQty=view.minTotal=view.maxTotal='';['filterQtyMin','filterQtyMax','filterTotalMin','filterTotalMax'].forEach(function(id){$(id).value='' });currentOrderPage=1;render()});
+$('btnSelPage').onclick=function(){var cards=document.querySelectorAll('#list .order[data-key]');if(!cards.length){toast('Không có đơn hiển thị để chọn');return}Array.prototype.forEach.call(cards,function(card){sel.add(card.dataset.key)});render();$('temsec').scrollIntoView({behavior:'smooth',block:'start'})};
 $('btnSelNone').onclick=function(){sel.clear();render()};
 $('btnMarkPrinted').onclick=function(){
   var gs=groupsOf(view.date).filter(function(g){return sel.has(g.key)&&g.status==='Mới'&&!g.statusLocked});
@@ -2262,11 +2275,19 @@ function printTems(){
     var win=frame.contentWindow,d=win.document;
     d.open();d.write(printFile(lastTems));d.close();
     win.addEventListener('afterprint',cleanup);
-    setTimeout(function(){try{win.focus();win.print();var groups=groupsOf(view.date).filter(function(g){return sel.has(g.key)});groups.forEach(function(g){appendLog(PRINT_KEY,{code:g.code,app:g.app,date:g.date,count:temsOf(g).length,status:'Đã gửi hộp thoại in'},300)});renderPrintHistory()}catch(err){fail()}},300);
+    setTimeout(function(){try{win.focus();win.print();var groups=groupsOf(view.date).filter(function(g){return sel.has(g.key)});groups.forEach(function(g){appendLog(PRINT_KEY,{orderId:g.orderId||'',code:g.code,app:g.app,date:g.date,count:temsOf(g).length,status:'Đã gửi hộp thoại in'},300)});renderPrintHistory()}catch(err){fail()}},300);
   }catch(err){fail()}
 }
 $('btnPrint').onclick=printTems;
 $('btnExportPrintHistory').onclick=function(){downloadJson(readLog(PRINT_KEY),'lich-su-in-tem-'+todayStr()+'.json')};
+function findPrintGroup(date,code,app,orderId){
+  if(orderId){
+    var line=lines.find(function(l){return l.orderId===orderId});
+    return line&&groupsOf(line.date).find(function(g){return g.orderId===orderId})||null;
+  }
+  return groupsOf(date).find(function(g){return g.code===code&&g.app===app})||null;
+}
+$('printHistory').addEventListener('click',function(e){var b=e.target.closest('[data-reprint-date]');if(!b)return;var date=b.dataset.reprintDate,code=b.dataset.reprintCode,app=b.dataset.reprintApp,orderId=b.dataset.reprintOrder;var g=findPrintGroup(date,code,app,orderId);if(!g){toast('Không tìm thấy đơn gốc để in lại');return}view.date=g.date;sel.clear();sel.add(g.key);render();printTems()});
 $('btnExportAudit').onclick=function(){downloadJson(readLog(AUDIT_KEY),'lich-su-thao-tac-'+todayStr()+'.json')};
 renderAuditHistory();
 $('btnDownload').onclick=function(){
@@ -2750,6 +2771,7 @@ function renderDashboard(mode){
   $('dashCards').innerHTML=[
     ['orders','Tổng đơn',groups.length,active.length+' đơn chưa hủy',''],
     ['done','Đơn thành công',done,pct(done),'is-done'],
+    ['completion','Tỷ lệ hoàn thành',active.length?Math.round(done/active.length*100):0,active.length?'trên đơn không hủy':'Chưa có đơn','',0,1],
     ['cancel','Đơn hủy',canceled,pct(canceled),'is-cancel'],
     ['cups','Số ly',cups,active.length?(cups/active.length).toFixed(1).replace('.',',')+' ly/đơn':'',''],
     ['avg','Giá trị TB/đơn',active.length?Math.round(revenue/active.length):0,'','',1],
