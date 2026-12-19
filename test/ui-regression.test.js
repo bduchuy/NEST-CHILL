@@ -92,6 +92,7 @@ test('menu price changes are recorded and visible in the menu list', () => {
   assert.match(html, /MENU_PRICE_HISTORY_KEY='foodapp_menu_price_history_v1'/);
   assert.match(html, /function recordMenuPriceChanges\(name,oldPrices,newPrices\)/);
   assert.match(html, /recordMenuPriceChanges\(editingMenuName,MENU\[index\]\.p\|\|\{\},prices\)/);
+  assert.match(html, /var sizes=Array\.from\(new Set\(Object\.keys\(oldPrices\|\|\{\}\)\.concat\(Object\.keys\(newPrices\|\|\{\}\)\)\)\)/);
   assert.match(html, /menu-price-history/);
   assert.match(html, /Lịch sử giá/);
 });
