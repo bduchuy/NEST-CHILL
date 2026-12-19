@@ -83,6 +83,23 @@ test('order status changes retain a separate history record without replacing le
   assert.match(html, /syncOrderHeaders\(\);/);
 });
 
+test('JSON backup exports orders together with menu configuration and price history', () => {
+  assert.match(html, /function buildBackupBundle\(orderRows\)/);
+  assert.match(html, /format:'nest-chill-backup',version:2/);
+  assert.match(html, /menu:menuBackupSnapshot\(\)/);
+  assert.match(html, /menuPriceHistory:loadMenuPriceHistory\(\)/);
+  assert.match(html, /nest-chill-backup-/);
+});
+
+test('JSON restore accepts legacy order arrays and restores versioned menu backups safely', () => {
+  assert.match(html, /var payload=JSON\.parse\(String\(reader\.result\|\|''\)\),bundle=!Array\.isArray\(payload\)/);
+  assert.match(html, /var data=bundle\?payload\.orders:payload/);
+  assert.match(html, /payload\.format==='nest-chill-backup'&&payload\.version===2/);
+  assert.match(html, /payload\.menuPriceHistory/);
+  assert.match(html, /nest-chill-truoc-khi-khoi-phuc-/);
+  assert.match(html, /lines=old;renderMenuAdmin\(\);renderForm\(\);render\(\)/);
+});
+
 test('menu clone action uses the requested Lucide Copy outline SVG', () => {
   assert.match(html, /data-menu-clone=[\\s\\S]*?<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"/);
   assert.match(html, /<rect width="14" height="14" x="8" y="8" rx="2" ry="2"\/><path d="M4 16c-1\.1 0-2-\.9-2-2V4c0-1\.1 \.9-2 2-2h10c1\.1 0 2 \.9 2 2"\/>/);
