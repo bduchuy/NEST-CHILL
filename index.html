@@ -985,7 +985,22 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <div class="drop-overlay" id="dropOverlay" aria-hidden="true"><div><span id="dropTitle">Thả ảnh đơn vào đây</span><small id="dropHint">JPG, PNG, WebP hoặc GIF · tối đa 4 ảnh của cùng một đơn</small></div></div>
 
-<dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogDesc">
+
+<dialog class="confirm-dialog order-edit-dialog" id="orderEditDialog" aria-labelledby="orderEditTitle" aria-describedby="orderEditDescription">
+ <div class="dlg-body">
+  <div class="order-edit-head"><div><h2 id="orderEditTitle">Chỉnh sửa toàn bộ đơn</h2><p id="orderEditDescription">Cập nhật thông tin chung và từng dòng món trong cùng một màn hình.</p></div></div>
+  <div class="order-edit-meta">
+   <div class="field"><label for="oeCode">Mã đơn</label><input id="oeCode" type="text" autocomplete="off"></div>
+   <div class="field"><label for="oeApp">Food App</label><select id="oeApp"></select></div>
+   <div class="field"><label for="oeDate">Ngày</label><input id="oeDate" type="date"></div>
+   <div class="field"><label for="oeTime">Giờ</label><input id="oeTime" type="time"></div>
+  </div>
+  <div class="order-edit-summary"><span id="oeCount">0 dòng món</span><strong id="oeTotal">0đ</strong></div>
+  <div class="order-edit-list" id="orderEditRows"></div>
+  <div class="dlg-actions"><button class="dlg-back" id="oeCancel" type="button">Hủy</button><button class="dlg-confirm" id="oeSave" type="button">Lưu toàn bộ đơn</button></div>
+ </div>
+</dialog>
+\n<dialog class="confirm-dialog" id="confirmDialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogDesc">
   <div class="dlg-body">
     <div class="dlg-icon" aria-hidden="true">!</div>
     <h2 id="confirmDialogTitle"></h2>
@@ -1254,7 +1269,74 @@ function importJsonFile(file){
 function useLocal(){mode='local';lines=lsLoad();ready=true;setSync();render()}
 function setSync(){var s=$('sync');s.className='sync'+(mode==='db'?' ok':'');$('syncTxt').textContent=mode==='db'?'Đã lưu trên cloud, dùng được từ nhiều máy':mode==='local'?'Đang lưu cục bộ':'Đang kết nối…'}
 var newId=function(){return 'o'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)};
-function saveLine(l){
+
+/* ---------- Chỉnh sửa toàn bộ đơn trong một lượt ---------- */
+var editingWholeOrder=null;
+function openWholeOrderEditor(g){
+  editingWholeOrder={date:g.date,code:g.code};
+  $('oeCode').value=g.code;$('oeDate').value=g.date;$('oeTime').value=g.time;
+  $('oeApp').innerHTML=APPS.map(function(a){return '<option value="'+esc(a.n)+'">'+esc(a.n)+'</option>'}).join('');
+  $('oeApp').value=g.app;
+  $('orderEditRows').innerHTML=g.lines.map(function(l,i){
+    var row='<section class="order-edit-row" data-order-edit-id="'+esc(l.id)+'">';
+    function field(label,key,value,type){return '<div class="field"><label>'+label+'</label><input data-edit-field="'+key+'" type="'+(type||'text')+'" value="'+esc(value==null?'':String(value))+'"></div>'}
+    row+=field('Tên món','item',l.item);
+    row+=field('Size','size',l.size);
+    row+=field('Số lượng','qty',l.qty||1,'number');
+    row+=field('Đơn giá (đ)','unitPrice',l.unitPrice||0,'number');
+    row+='<div class="field"><label>Đá</label><input data-edit-field="ice" value="'+esc(l.ice||'')+'"></div>';
+    row+='<div class="field"><label>Độ ngọt</label><input data-edit-field="sweet" value="'+esc(l.sweet||'')+'"></div>';
+    row+='<div class="field"><label>Ghi chú món</label><input data-edit-field="note" value="'+esc(l.note||'')+'"></div>';
+    row+='<div class="field"><label>Nhóm món</label><input data-edit-field="group" value="'+esc(l.group||((menuItem(l.item)||{}).g)||'')+'"></div>';
+    row+='</section>';return row;
+  }).join('');
+  $('oeCount').textContent=g.lines.length+' dòng món · '+g.qty+' ly';
+  updateWholeOrderTotal();$('oeSave').disabled=false;$('orderEditDialog').showModal();
+  $('oeCode').focus({preventScroll:true});
+}
+function updateWholeOrderTotal(){
+  var total=0,qty=0;
+  document.querySelectorAll('#orderEditRows .order-edit-row').forEach(function(row){
+    var v={};row.querySelectorAll('[data-edit-field]').forEach(function(input){v[input.dataset.editField]=input.value});
+    total+=(Math.max(0,+v.unitPrice||0)*Math.max(0,+v.qty||0));qty+=Math.max(0,+v.qty||0);
+  });
+  $('oeTotal').textContent=money(total);$('oeCount').textContent=document.querySelectorAll('#orderEditRows .order-edit-row').length+' dòng món · '+qty+' ly';
+}
+$('orderEditRows').addEventListener('input',updateWholeOrderTotal);
+$('oeCancel').addEventListener('click',function(){$('orderEditDialog').close();editingWholeOrder=null});
+$('orderEditDialog').addEventListener('cancel',function(){editingWholeOrder=null});
+$('oeSave').addEventListener('click',function(){
+  if(!editingWholeOrder)return;
+  var old=editingWholeOrder,code=$('oeCode').value.trim(),date=$('oeDate').value,time=$('oeTime').value,app=$('oeApp').value;
+  var err=validOrderDateTime(date,time);
+  if(!code||!app||err){toast(err||'Vui lòng nhập mã đơn và chọn Food App.');return}
+  var rows=Array.prototype.slice.call(document.querySelectorAll('#orderEditRows .order-edit-row'));
+  var updates=[],invalid='';
+  rows.forEach(function(row){
+    var id=row.dataset.orderEditId,oldLine=lines.filter(function(l){return l.id===id})[0];if(!oldLine)return;
+    var v={};row.querySelectorAll('[data-edit-field]').forEach(function(input){v[input.dataset.editField]=input.value.trim()});
+    var qty=Number(v.qty),price=Number(v.unitPrice);
+    if(!v.item||!v.size||!Number.isInteger(qty)||qty<1||qty>50||!Number.isFinite(price)||price<0){invalid='Kiểm tra tên món, size, số lượng (1–50) và đơn giá hợp lệ.';return}
+    updates.push(Object.assign({},oldLine,{code:code,date:date,time:time,app:app,item:v.item,size:v.size,qty:qty,unitPrice:price,ice:v.ice,sweet:v.sweet,note:v.note,group:v.group}));
+  });
+  if(invalid||updates.length!==rows.length){toast(invalid||'Không tìm thấy đủ các dòng món để lưu.');return}
+  var save=$('oeSave');save.disabled=true;save.setAttribute('aria-busy','true');save.textContent='Đang lưu…';
+  var updated=lines.map(function(l){var next=updates.filter(function(x){return x.id===l.id})[0];return next||l});
+  var persist;
+  if(mode==='db'){
+    if(store&&store.firestore&&typeof store.firestore.batch==='function'){
+      var batch=store.firestore.batch();updates.forEach(function(l){var data=Object.assign({},l);delete data.id;batch.set(store.doc(l.id),data)});persist=batch.commit();
+    }else{persist=Promise.all(updates.map(function(l){var data=Object.assign({},l);delete data.id;return store.doc(l.id).set(data)}))}
+  }else{
+    try{localStorage.setItem(LS,JSON.stringify(updated));persist=Promise.resolve()}catch(e){persist=Promise.reject(e)}
+  }
+  Promise.resolve(persist).then(function(){
+    lines=updated;view.date=date;view.app='';sel.clear();deleteSel.clear();editingWholeOrder=null;$('orderEditDialog').close();render();toast('Đã cập nhật toàn bộ '+updates.length+' dòng món.');
+  }).catch(function(){
+    toast('Chưa lưu được đơn. Dữ liệu cũ vẫn được giữ nguyên; vui lòng thử lại.');
+  }).finally(function(){save.disabled=false;save.removeAttribute('aria-busy');save.textContent='Lưu toàn bộ đơn'});
+});
+\nfunction saveLine(l){
   var previous=lines.slice(),i=lines.findIndex(function(x){return x.id===l.id});
   if(i<0)lines.push(l);else lines[i]=l;
   render();
@@ -1439,7 +1521,35 @@ function printFile(tems){
    '.l1{font-size:6.5pt;font-weight:700}.l1 span{font-weight:400}.l2{font-size:6pt;color:#6b6b6b}.l3{font-size:10pt;font-weight:700;margin:.3mm 0}.l4,.l5{font-size:7.5pt}.l6{font-size:6pt;font-style:italic}'+
    '.bar{padding:10px;font:14px Arial;background:#eee}.bar button{font:inherit;padding:8px 14px}'+
    '@media screen{body{background:#ddd}.tem{margin:10px auto;box-shadow:0 1px 4px #0004}}@media print{.bar{display:none}}'+
-   '</style></head><body><div class="bar"><button onclick="print()">In '+tems.length+' tem</button> Chọn khổ giấy 50 x 30 mm, lề 0 trong cửa sổ in.</div>'+body+
+   '
+/* Order-wide editor: dense but scannable rows, touch-safe controls */
+.order-edit-dialog{width:min(1120px,calc(100vw - 28px));max-width:none;max-height:min(92dvh,900px);overflow:auto}
+.order-edit-dialog .dlg-body{padding:clamp(16px,3vw,28px)}
+.order-edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.order-edit-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.order-edit-meta .field{margin:0}
+.order-edit-meta input,.order-edit-row input,.order-edit-row select{width:100%;min-width:0;min-height:42px;padding:9px 10px;border:1px solid var(--line-strong);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+.order-edit-list{display:grid;gap:10px;max-height:48vh;overflow:auto;padding:2px}
+.order-edit-row{display:grid;grid-template-columns:minmax(150px,1.5fr) minmax(90px,.7fr) 76px 100px 100px minmax(150px,1.2fr);gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.order-edit-row .field{margin:0;min-width:0}
+.order-edit-row label,.order-edit-meta label{display:block;margin:0 0 5px;color:var(--muted);font-size:11px;font-weight:700}
+.order-edit-summary{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:12px 0;color:var(--muted);font-size:13px}
+.order-edit-summary strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.order-edit-dialog .dlg-actions{position:sticky;bottom:-1px;padding-top:14px;background:var(--surface)}
+.order-edit-dialog .dlg-confirm{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.order-edit-open{white-space:nowrap}
+@media(max-width:760px){
+ .order-edit-dialog{width:calc(100vw - 12px);max-height:calc(100dvh - 12px);border-radius:18px}
+ .order-edit-meta{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .order-edit-list{max-height:none;overflow:visible}
+ .order-edit-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .order-edit-row .field:first-child,.order-edit-row .field:last-child{grid-column:1/-1}
+ .order-edit-row .field:first-child{padding-bottom:8px;border-bottom:1px dashed var(--line)}
+ .order-edit-dialog .dlg-actions{position:sticky;bottom:0}
+}
+@media(max-width:380px){.order-edit-meta{grid-template-columns:1fr}.order-edit-row{padding:10px}}
+@media(prefers-reduced-motion:reduce){.order-edit-dialog[open]{animation:none!important}}
+\n</style></head><body><div class="bar"><button onclick="print()">In '+tems.length+' tem</button> Chọn khổ giấy 50 x 30 mm, lề 0 trong cửa sổ in.</div>'+body+
    '<script>document.querySelectorAll(".fit").forEach(function(e){var s=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+1&&s>4&&n<40){s-=.4;e.style.fontSize=s+"px";n++}})<\/script></body></html>';
 }
 
@@ -1520,7 +1630,7 @@ function footActionsHTML(g,sm){
     '<div class="popmenu" role="menu" hidden><button type="button" role="menuitem" data-edit-datetime="1">'+ic('calendar-clock')+'<span>Sửa ngày giờ</span></button>'+
     '<button type="button" role="menuitem" class="danger" data-delete-order>'+ic('trash')+'<span>Xóa đơn</span></button></div></div>';
   return '<div class="foot-actions"><div class="foot-status">'+tem+stat+'</div><div class="foot-tools">'+
-    '<button class="btn small ico-btn" data-add="'+esc(g.code)+'" type="button" aria-label="Thêm món vào đơn '+esc(g.code)+'" title="Thêm món vào đơn này"'+(cancelled?' disabled':'')+'>'+ic('shopping-cart-plus')+'</button>'+more+'</div></div>';
+    '<button class="btn small order-edit-open" data-edit-whole-order="1" type="button" aria-label="Sửa toàn bộ đơn '+esc(g.code)+'">'+ic('square-pen')+'<span>Sửa đơn</span></button>'+\n    '<button class="btn small ico-btn" data-add="'+esc(g.code)+'" type="button" aria-label="Thêm món vào đơn '+esc(g.code)+'" title="Thêm món vào đơn này"'+(cancelled?' disabled':'')+'>'+ic('shopping-cart-plus')+'</button>'+more+'</div></div>';
 }
 function renderList(gs){
   var q=view.q.trim().toLowerCase();
@@ -2166,7 +2276,7 @@ document.addEventListener('click',function(e){
       }
       return;
     }
-    if(b.dataset.deleteOrder!==undefined){requestDeleteOrders(new Set([key]));return}
+    if(b.dataset.deleteOrder!==undefined){requestDeleteOrders(new Set([key]));return}\n    if(b.dataset.editWholeOrder!==undefined&&g){openWholeOrderEditor(g);return}
     if(b.dataset.editDatetime!==undefined&&g){openEditOrderDateTime(g);return}
     if(b.dataset.sel){if(sel.has(key))sel.delete(key);else{sel.clear();sel.add(key)}render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}
     if(b.dataset.add&&g){f.code=g.code;f.app=g.app;f.time=g.time;f.date=g.date;editing=null;resetItem();renderForm();$('formCard').scrollIntoView({behavior:'smooth',block:'nearest'});$('fItem').focus();return}
