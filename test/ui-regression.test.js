@@ -3,9 +3,10 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
+const path = require('node:path');
 const test = require('node:test');
 
-const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 test('audit history panel is compact when collapsed and readable when expanded', () => {
   assert.match(html, /<details class="card audit-history-card"[^>]*>/);
