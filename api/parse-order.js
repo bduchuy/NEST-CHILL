@@ -18,8 +18,9 @@ const { reserveVisionRequest } = require('./_lib/usage-limit');
  *   extraOptions array    (tùy chọn) [{name:"Topping", values:["Trân châu","Thạch"]}]
  *
  * Biến môi trường:
- *   AI_FREE_PROVIDERS (chỉ các tài khoản Free đã xác minh), cùng API key của provider tương ứng
- *   Thứ tự provider cố định: Gemini -> Groq -> Cloudflare; provider ngoài allowlist không được gọi
+ *   GEMINI_API_KEY / GROQ_API_KEY / CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (cấu hình ít nhất một)
+ *   AI_FREE_PROVIDERS (tùy chọn): giới hạn provider được phép; bỏ trống dùng các provider có API key
+ *   Thứ tự provider cố định: Gemini -> Groq -> Cloudflare
  *   ALLOWED_ORIGINS    (tùy chọn) Danh sách origin được phép, ngăn cách bằng dấu phẩy
  */
 
