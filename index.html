@@ -1851,7 +1851,7 @@ function oeOpenImport(result){
 function oeOpenExisting(group){
  var originals=lines.filter(function(l){return lineGroupKey(l)===group.key});
  if(!originals.length)return;
- orderEditorState={kind:'edit',originals:originals.map(function(l){return Object.assign({},l,{options:Object.assign({},l.options||{})})}),warnings:[],rows:originals.map(oeRowDefaults),header:{code:group.code,app:group.app,date:group.date,time:group.time}};
+ orderEditorState={kind:'edit',originals:originals.map(function(l){return Object.assign({},l,{options:Object.assign({},l.options||{})})}),warnings:originals.some(function(l){return l.status==='Đã in'})?[{message:'Đơn này đã in tem. Nếu thay đổi món hoặc tuỳ chọn, hãy kiểm tra và in lại tem khi cần.'}]:[],rows:originals.map(oeRowDefaults),header:{code:group.code,app:group.app,date:group.date,time:group.time}};
  oeRender();$('orderEditorDialog').showModal();
 }
 function oeRender(){
