@@ -293,6 +293,8 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order-editor-totals{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .order-editor-totals b{display:block;color:var(--ink);font-size:16px}
 .order-editor-footer .dlg-actions{margin:0;flex:none}
+/* Order Editor không sử dụng hiệu ứng kính mờ. */
+.order-editor-dialog,.order-editor-dialog *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Nút thao tác Order Editor dùng cùng hệ thiết kế với các nút của Nest Chill. */
 .order-editor-footer .dlg-actions button{
  min-height:42px;padding:8px 16px;border-radius:12px;
@@ -1681,7 +1683,7 @@ function renderList(gs){
       var cx=l.status==='Hủy';
       return '<li class="line"><div class="nm">'+esc(l.item)+' ('+esc(l.size)+') × '+(l.qty||1)+(cx?' <span class="pill cancel">hủy</span>':'')+'</div><div class="pr">'+money(priceOf(l))+'</div>'+
         '<div class="opt">'+esc(l.ice||'')+(l.sweet?' · '+esc(l.sweet):'')+(l.note?' · '+esc(l.note):'')+(l.options?' · '+esc(Object.keys(l.options).filter(function(k){return l.options[k]}).map(function(k){return k+': '+l.options[k]}).join(', ')):'')+'</div>'+
-        '<div class="acts"><button class="btn small ico-btn" data-edit="'+l.id+'" type="button" aria-label="Sửa dòng món" title="Sửa"'+(g.status==='Hủy'?' disabled':'')+'>'+ic('square-pen')+'</button><button class="btn small danger ico-btn" data-del="'+l.id+'" type="button" aria-label="Xóa dòng món" title="Xóa"'+(g.status==='Hủy'?' disabled':'')+'>'+ic('trash')+'</button></div></li>';
+        '<div class="acts"><button class="btn small ico-btn" data-edit="'+l.id+'" type="button" aria-label="Sửa dòng món" title="Sửa"'+(g.status==='Hủy'?' disabled':'')+'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pen-line preview-icon" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></button><button class="btn small danger ico-btn" data-del="'+l.id+'" type="button" aria-label="Xóa dòng món" title="Xóa"'+(g.status==='Hủy'?' disabled':'')+'>'+ic('trash')+'</button></div></li>';
     }).join('');
     return '<article class="order'+(sel.has(g.key)?' sel':'')+(g.status==='Hủy'?' cancelled':'')+'" style="border-left-color:'+appColor(g.app)+'" data-key="'+esc(g.key)+'">'+
       '<div class="head"><label class="order-pick"><input type="checkbox" data-delete-select '+(deleteSel.has(g.key)?'checked ':'')+'aria-label="Chọn đơn #'+g.stt+' '+esc(g.code)+' để xóa" title="Chọn để xóa"></label><span class="stt">#'+g.stt+'</span><span class="code">'+esc(g.code)+'</span>'+(g.orderId?'<span class="internal-order-id" title="Mã đơn nội bộ">'+esc(g.orderId)+'</span>':'')+'<span class="appname" style="color:'+appColor(g.app)+'">'+esc(g.app)+'</span><span class="time">'+esc(g.time)+'</span>'+
