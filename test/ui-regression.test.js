@@ -61,6 +61,59 @@ test('all inline JavaScript blocks remain syntactically valid', () => {
   });
 });
 
+test('order data model creates parent headers with stable internal identity and child item references', () => {
+  assert.match(html, /function orderModelDocId\(l\)/);
+  assert.match(html, /function buildOrderHeaders\(source\)/);
+  assert.match(html, /orderId:l\.orderId\|\|id/);
+  assert.match(html, /sourceCode:l\.code\|\|''/);
+  assert.match(html, /sourceApp:l\.app\|\|''/);
+  assert.match(html, /itemIds:\[\]/);
+  assert.match(html, /schemaVersion:2/);
+  assert.match(html, /ORDER_HEADERS_KEY='nest_chill_order_headers_v2'/);
+  assert.match(html, /store\.firestore\.collection\('order_headers'\)/);
+});
+
+test('order status changes retain a separate history record without replacing legacy line records', () => {
+  assert.match(html, /function recordOrderStatusChanges\(changed,status\)/);
+  assert.match(html, /ORDER_STATUS_HISTORY_KEY='nest_chill_order_status_history_v2'/);
+  assert.match(html, /from:l\.status\|\|''/);
+  assert.match(html, /to:status/);
+  assert.match(html, /store\.firestore\.collection\('order_status_history'\)/);
+  assert.match(html, /store=db\.collection\('orders'\)/);
+  assert.match(html, /syncOrderHeaders\(\);/);
+});
+
+test('JSON backup exports orders together with menu configuration and price history', () => {
+  assert.match(html, /function buildBackupBundle\(orderRows\)/);
+  assert.match(html, /format:'nest-chill-backup',version:2/);
+  assert.match(html, /menu:menuBackupSnapshot\(\)/);
+  assert.match(html, /menuPriceHistory:loadMenuPriceHistory\(\)/);
+  assert.match(html, /nest-chill-backup-/);
+});
+
+test('JSON restore accepts legacy order arrays and restores versioned menu backups safely', () => {
+  assert.match(html, /var payload=JSON\.parse\(String\(reader\.result\|\|''\)\),bundle=!Array\.isArray\(payload\)/);
+  assert.match(html, /var data=bundle\?payload\.orders:payload/);
+  assert.match(html, /payload\.format==='nest-chill-backup'&&payload\.version===2/);
+  assert.match(html, /payload\.menuPriceHistory/);
+  assert.match(html, /nest-chill-truoc-khi-khoi-phuc-/);
+  assert.match(html, /lines=old;renderMenuAdmin\(\);renderForm\(\);render\(\)/);
+});
+
+test('menu clone action uses the requested Lucide Copy outline SVG', () => {
+  assert.match(html, /data-menu-clone=[\\s\\S]*?<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"/);
+  assert.match(html, /<rect width="14" height="14" x="8" y="8" rx="2" ry="2"\/><path d="M4 16c-1\.1 0-2-\.9-2-2V4c0-1\.1 \.9-2 2-2h10c1\.1 0 2 \.9 2 2"\/>/);
+});
+
+test('menu price changes are recorded and visible in the menu list', () => {
+  assert.match(html, /MENU_PRICE_HISTORY_KEY='foodapp_menu_price_history_v1'/);
+  assert.match(html, /function recordMenuPriceChanges\(name,oldPrices,newPrices\)/);
+  assert.match(html, /recordMenuPriceChanges\(editingMenuName,MENU\[index\]\.p\|\|\{\},prices\)/);
+  assert.match(html, /var sizes=Array\.from\(new Set\(Object\.keys\(oldPrices\|\|\{\}\)\.concat\(Object\.keys\(newPrices\|\|\{\}\)\)\)\)/);
+  assert.match(html, /menu-price-history/);
+  assert.match(html, /Lịch sử giá/);
+});
+
 test('menu supports out-of-stock toggles and safe item cloning', () => {
   assert.match(html, /data-menu-toggle=/);
   assert.match(html, /data-menu-clone=/);
