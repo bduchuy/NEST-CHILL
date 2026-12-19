@@ -1839,7 +1839,7 @@ function oeParseOptions(value){
 function oeMoney(n){return money(n||0)}
 function oeRowDefaults(line){
  var x=Object.assign({item:'',size:'',qty:1,ice:'',sweet:'',note:'',options:{},unitPrice:0},line||{});
- x.qty=Math.max(1,Math.min(50,Number(x.qty)||1));return x;
+ x.qty=Math.max(1,Math.min(9999,Number(x.qty)||1));return x;
 }
 function oeOpenImport(result){
  var order=result.order||{},now=new Date();
@@ -1871,7 +1871,7 @@ function oeRender(){
   return '<section class="order-editor-row" data-row-index="'+i+'">'+
    '<div class="field"><label for="oeItem'+i+'">Tên món</label><input id="oeItem'+i+'" list="oeMenuOptions" data-row-field="item" value="'+esc(row.item)+'" placeholder="Tìm hoặc nhập tên món"></div>'+
    '<div class="field"><label for="oeSize'+i+'">Size</label><input id="oeSize'+i+'" list="oeSizeOptions'+i+'" data-row-field="size" value="'+esc(row.size)+'" placeholder="Size"><datalist id="oeSizeOptions'+i+'">'+sizes.map(function(v){return '<option value="'+esc(v)+'"></option>'}).join('')+'</datalist></div>'+
-   '<div class="field"><label for="oeQty'+i+'">SL</label><input id="oeQty'+i+'" type="number" min="1" max="50" step="1" data-row-field="qty" value="'+esc(row.qty)+'"></div>'+
+   '<div class="field"><label for="oeQty'+i+'">SL</label><input id="oeQty'+i+'" type="number" min="1" max="9999" step="1" data-row-field="qty" value="'+esc(row.qty)+'"></div>'+
    '<div class="field"><label for="oeIce'+i+'">Đá</label><select id="oeIce'+i+'" data-row-field="ice">'+iceOpts+'</select></div>'+
    '<div class="field"><label for="oeSweet'+i+'">Độ ngọt</label><select id="oeSweet'+i+'" data-row-field="sweet">'+sweetOpts+'</select></div>'+
    '<div class="field field-note"><label for="oeNote'+i+'">Ghi chú</label><input id="oeNote'+i+'" data-row-field="note" value="'+esc(row.note||'')+'" placeholder="Ghi chú riêng"></div>'+
@@ -1889,7 +1889,7 @@ function oeSyncRow(target,commit){
  var card=target.closest('[data-row-index]');if(!card||!orderEditorState)return;
  var i=Number(card.dataset.rowIndex),row=orderEditorState.rows[i];if(!row)return;
  var field=target.dataset.rowField;if(!field)return;
- row[field]=field==='qty'?Math.max(1,Math.min(50,Number(target.value)||1)):target.value;
+ row[field]=field==='qty'?Math.max(1,Math.min(9999,Number(target.value)||1)):target.value;
  if(field==='item'){
   var m=oeMenu(row.item);if(m){row.group=m.g;if(m.p[row.size]==null)row.size=Object.keys(m.p)[0]||'';row.unitPrice=m.p[row.size]||0}
   else row.group='';
@@ -1910,8 +1910,8 @@ function oeSaveAll(){
  if(!h.code||!h.app||error){$('oeError').textContent=!h.code?'Vui lòng nhập mã đơn.':!h.app?'Vui lòng chọn ứng dụng.':error;$('oeError').hidden=false;return}
  if(!st.rows.length){$('oeError').textContent='Đơn cần có ít nhất một món.';$('oeError').hidden=false;return}
  for(var i=0;i<st.rows.length;i++){
-  var row=st.rows[i];if(!String(row.item||'').trim()||!String(row.size||'').trim()||!Number.isInteger(Number(row.qty))||Number(row.qty)<1||Number(row.qty)>50){
-   $('oeError').textContent='Dòng '+(i+1)+': vui lòng kiểm tra tên món, size và số lượng (1–50).';$('oeError').hidden=false;
+  var row=st.rows[i];if(!String(row.item||'').trim()||!String(row.size||'').trim()||!Number.isInteger(Number(row.qty))||Number(row.qty)<1||Number(row.qty)>9999){
+   $('oeError').textContent='Dòng '+(i+1)+': vui lòng kiểm tra tên món, size và số lượng (1–9999).';$('oeError').hidden=false;
    var el=$('oeRows').querySelector('[data-row-index="'+i+'"] input[data-row-field="'+(!row.item?'item':!row.size?'size':'qty')+'"]');if(el)el.focus();return;
   }
  }
@@ -1919,10 +1919,11 @@ function oeSaveAll(){
  var orderId=st.kind==='edit'?(originals[0].orderId||newOrderId(h.date)):newOrderId(h.date),stamp=Date.now();
  var records=st.rows.map(function(row,index){
   var old=row.id&&oldById[row.id]?oldById[row.id]:null,m=oeMenu(row.item);
+  var itemName=String(row.item).trim(),sizeName=String(row.size).trim(),productChanged=!old||old.item!==itemName||old.size!==sizeName;
+  var unitPrice=old&&!productChanged&&old.unitPrice!=null&&Number.isFinite(Number(old.unitPrice))?Number(old.unitPrice):(m&&m.p[sizeName]!=null?m.p[sizeName]:Number(row.unitPrice)||0);
   var rec=Object.assign({},old||{},row,{id:old?old.id:newId(),orderId:old?old.orderId||orderId:orderId,createdAt:old?old.createdAt:stamp+index,
-   code:h.code,app:h.app,date:h.date,time:h.time,group:m?m.g:(row.group||''),item:String(row.item).trim(),size:String(row.size).trim(),qty:Number(row.qty),
-   ice:row.ice||'',sweet:row.sweet||'',note:String(row.note||'').trim(),options:Object.assign({},row.options||{}),
-   unitPrice:m&&m.p[row.size]!=null?m.p[row.size]:Number(row.unitPrice)||0});
+   code:h.code,app:h.app,date:h.date,time:h.time,group:m?m.g:(row.group||''),item:itemName,size:sizeName,qty:Number(row.qty),
+   ice:row.ice||'',sweet:row.sweet||'',note:String(row.note||'').trim(),options:Object.assign({},row.options||{}),unitPrice:unitPrice});
   if(!old){rec.status='Mới';rec.statusLocked=false}
   return rec;
  });
