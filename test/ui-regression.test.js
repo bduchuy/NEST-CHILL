@@ -26,6 +26,32 @@ test('menu admin supports live search without removing existing edit/save/import
   assert.match(html, /Không tìm thấy món phù hợp/);
 });
 
+test('order editor supports full-order image review and existing-order editing', () => {
+  assert.match(html, /id="orderEditorDialog"/);
+  assert.match(html, /function oeOpenImport\(result\)/);
+  assert.match(html, /function oeOpenExisting\(group\)/);
+  assert.match(html, /function oeSaveAll\(\)/);
+  assert.match(html, /data-edit-order=/);
+  assert.match(html, /Lưu toàn bộ đơn/);
+});
+
+test('order editor preserves existing line identity and status while saving the whole order', () => {
+  assert.match(html, /orderId:old\?old\.orderId\|\|orderId:orderId/);
+  assert.match(html, /createdAt:old\?old\.createdAt:stamp\+index/);
+  assert.match(html, /if\(!old\)\{rec\.status='Mới';rec\.statusLocked=false\}/);
+  assert.match(html, /batch\.set\(store\.doc\(rec\.id\),data\)/);
+  assert.match(html, /batch\.delete\(store\.doc\(l\.id\)\)/);
+  assert.match(html, /localStorage\.setItem\(LS,JSON\.stringify\(next\)\)/);
+});
+
+test('order editor exposes add, duplicate, remove and validation for every item row', () => {
+  assert.match(html, /id="oeAddLine"/);
+  assert.match(html, /data-row-duplicate/);
+  assert.match(html, /data-row-remove/);
+  assert.match(html, /Number\(row\.qty\)>50/);
+  assert.match(html, /vui lòng kiểm tra tên món, size và số lượng/);
+});
+
 test('all inline JavaScript blocks remain syntactically valid', () => {
   const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)];
   assert.ok(scripts.length > 0, 'expected inline scripts');
