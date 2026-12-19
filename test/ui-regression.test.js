@@ -61,6 +61,28 @@ test('all inline JavaScript blocks remain syntactically valid', () => {
   });
 });
 
+test('order data model creates parent headers with stable internal identity and child item references', () => {
+  assert.match(html, /function orderModelDocId\(l\)/);
+  assert.match(html, /function buildOrderHeaders\(source\)/);
+  assert.match(html, /orderId:l\.orderId\|\|id/);
+  assert.match(html, /sourceCode:l\.code\|\|''/);
+  assert.match(html, /sourceApp:l\.app\|\|''/);
+  assert.match(html, /itemIds:\[\]/);
+  assert.match(html, /schemaVersion:2/);
+  assert.match(html, /ORDER_HEADERS_KEY='nest_chill_order_headers_v2'/);
+  assert.match(html, /store\.firestore\.collection\('order_headers'\)/);
+});
+
+test('order status changes retain a separate history record without replacing legacy line records', () => {
+  assert.match(html, /function recordOrderStatusChanges\(changed,status\)/);
+  assert.match(html, /ORDER_STATUS_HISTORY_KEY='nest_chill_order_status_history_v2'/);
+  assert.match(html, /from:l\.status\|\|''/);
+  assert.match(html, /to:status/);
+  assert.match(html, /store\.firestore\.collection\('order_status_history'\)/);
+  assert.match(html, /store=db\.collection\('orders'\)/);
+  assert.match(html, /syncOrderHeaders\(\);/);
+});
+
 test('menu supports out-of-stock toggles and safe item cloning', () => {
   assert.match(html, /data-menu-toggle=/);
   assert.match(html, /data-menu-clone=/);
