@@ -1279,15 +1279,16 @@ function openWholeOrderEditor(g){
   $('oeApp').value=g.app;
   $('orderEditRows').innerHTML=g.lines.map(function(l,i){
     var row='<section class="order-edit-row" data-order-edit-id="'+esc(l.id)+'">';
-    function field(label,key,value,type){return '<div class="field"><label>'+label+'</label><input data-edit-field="'+key+'" type="'+(type||'text')+'" value="'+esc(value==null?'':String(value))+'"></div>'}
+    function field(label,key,value,type){return '<div class="field"><label>'+label+'</label><input aria-label="'+label+'" data-edit-field="'+key+'" type="'+(type||'text')+'" value="'+esc(value==null?'':String(value))+'"></div>'}
     row+=field('Tên món','item',l.item);
     row+=field('Size','size',l.size);
     row+=field('Số lượng','qty',l.qty||1,'number');
     row+=field('Đơn giá (đ)','unitPrice',l.unitPrice||0,'number');
-    row+='<div class="field"><label>Đá</label><input data-edit-field="ice" value="'+esc(l.ice||'')+'"></div>';
-    row+='<div class="field"><label>Độ ngọt</label><input data-edit-field="sweet" value="'+esc(l.sweet||'')+'"></div>';
-    row+='<div class="field"><label>Ghi chú món</label><input data-edit-field="note" value="'+esc(l.note||'')+'"></div>';
-    row+='<div class="field"><label>Nhóm món</label><input data-edit-field="group" value="'+esc(l.group||((menuItem(l.item)||{}).g)||'')+'"></div>';
+    row+='<div class="field"><label>Đá</label><input aria-label="Đá" data-edit-field="ice" value="'+esc(l.ice||'')+'"></div>';
+    row+='<div class="field"><label>Độ ngọt</label><input aria-label="Độ ngọt" data-edit-field="sweet" value="'+esc(l.sweet||'')+'"></div>';
+    row+='<div class="field"><label>Ghi chú món</label><input aria-label="Ghi chú món" data-edit-field="note" value="'+esc(l.note||'')+'"></div>';
+    row+='<div class="field"><label>Nhóm món</label><input aria-label="Nhóm món" data-edit-field="group" value="'+esc(l.group||((menuItem(l.item)||{}).g)||'')+'"></div>';
+    row+='<div class="field"><label>Tùy chọn / topping</label><input aria-label="Tùy chọn và topping" data-edit-field="options" value="'+esc(Object.keys(l.options||{}).filter(function(k){return l.options[k]}).map(function(k){return k+': '+l.options[k]}).join('; '))+'"></div>';
     row+='</section>';return row;
   }).join('');
   $('oeCount').textContent=g.lines.length+' dòng món · '+g.qty+' ly';
@@ -1317,7 +1318,8 @@ $('oeSave').addEventListener('click',function(){
     var v={};row.querySelectorAll('[data-edit-field]').forEach(function(input){v[input.dataset.editField]=input.value.trim()});
     var qty=Number(v.qty),price=Number(v.unitPrice);
     if(!v.item||!v.size||!Number.isInteger(qty)||qty<1||qty>50||!Number.isFinite(price)||price<0){invalid='Kiểm tra tên món, size, số lượng (1–50) và đơn giá hợp lệ.';return}
-    updates.push(Object.assign({},oldLine,{code:code,date:date,time:time,app:app,item:v.item,size:v.size,qty:qty,unitPrice:price,ice:v.ice,sweet:v.sweet,note:v.note,group:v.group}));
+    var options={};(v.options||'').split(';').forEach(function(part){var at=part.indexOf(':');if(at>0){var k=part.slice(0,at).trim(),value=part.slice(at+1).trim();if(k&&value)options[k]=value}});
+    updates.push(Object.assign({},oldLine,{code:code,date:date,time:time,app:app,item:v.item,size:v.size,qty:qty,unitPrice:price,ice:v.ice,sweet:v.sweet,note:v.note,group:v.group,options:options}));
   });
   if(invalid||updates.length!==rows.length){toast(invalid||'Không tìm thấy đủ các dòng món để lưu.');return}
   var save=$('oeSave');save.disabled=true;save.setAttribute('aria-busy','true');save.textContent='Đang lưu…';
