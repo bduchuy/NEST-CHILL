@@ -1,4 +1,5 @@
-<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<a class="skip-link" href="#mainContent">Bỏ qua điều hướng, đến danh sách đơn hàng</a>
 <meta name="claude:search" content="Công cụ nhập đơn từ GrabFood, ShopeeFood, beFood, Xanh SM cho quán nước yến, cà phê, matcha, trà. Nhập món, chọn size, xem tem 50x30mm, tải file in tem, theo dõi trạng thái đơn và doanh thu trong ngày. Có bộ lọc trạng thái đơn và xuất báo cáo Excel theo ngày, tuần, tháng.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..700&display=swap">
@@ -53,7 +54,7 @@ button{cursor:pointer}
 h1,h2,h3{margin:0}
 h2{font-size:16px;font-weight:700;letter-spacing:-.005em}
 .hint{color:var(--muted);font-size:12.5px;line-height:1.55}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.skip-link{position:fixed;z-index:1000;top:8px;left:8px;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:700;transform:translateY(-160%);transition:transform .15s}.skip-link:focus{transform:translateY(0)}
 
 /* ---------- Banner thương hiệu ---------- */
 .top{padding-top:max(12px,env(safe-area-inset-top,0px))}
@@ -878,7 +879,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       <div class="actions"><button class="btn primary" id="btnAdd" type="button">Thêm món</button><button class="btn ghost" id="btnCancelEdit" type="button" hidden>Hủy sửa</button><button class="btn ico-btn" id="btnResetItem" type="button" aria-label="Làm mới" title="Làm mới các tùy chọn món"><svg class="i" aria-hidden="true"><use href="#i-rotate-ccw"/></svg></button></div>
     </aside>
 
-    <main>
+    <main id="mainContent" tabindex="-1" aria-label="Danh sách đơn hàng">
       <div class="tools tools-main">
         <div class="datenav"><button class="btn small ico-btn" id="dPrev" type="button" aria-label="Ngày trước" title="Ngày trước"><svg class="i" aria-hidden="true"><use href="#i-circle-chevron-left"/></svg></button><input type="date" id="vDate" aria-label="Ngày xem"><button class="btn small ico-btn" id="dNext" type="button" aria-label="Ngày sau" title="Ngày sau"><svg class="i" aria-hidden="true"><use href="#i-circle-chevron-right"/></svg></button><button class="btn small ico-btn" id="dToday" type="button" aria-label="Hôm nay" title="Hôm nay"><svg class="i" aria-hidden="true"><use href="#i-calendar-days"/></svg></button></div>
         <div class="grow searchbox"><svg class="i" aria-hidden="true"><use href="#i-search"/></svg><input type="search" id="vSearch" placeholder="Tìm đơn, món…" aria-label="Tìm đơn"></div>
@@ -886,14 +887,14 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
         <select id="vApp" data-dd-icon="funnel" aria-label="Lọc theo app"></select>
         <div class="order-bulk-actions" hidden><span id="deleteSelectionInfo">0 đơn được chọn</span><button class="btn small danger ibtn" id="btnDeleteSelected" type="button" disabled><svg class="i" aria-hidden="true"><use href="#i-trash"/></svg><span>Xóa đã chọn</span></button></div>
       </div>
-      <details class="filter-advanced" id="advancedFilters"><summary>Lọc nâng cao</summary><div class="filter-advanced-grid"><label>Số ly từ<input id="filterQtyMin" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label><label>Số ly đến<input id="filterQtyMax" type="number" min="0" step="1" inputmode="numeric" placeholder="Không giới hạn"></label><label>Giá trị đơn từ<input id="filterTotalMin" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></label><label>Giá trị đơn đến<input id="filterTotalMax" type="number" min="0" step="1000" inputmode="numeric" placeholder="Không giới hạn"></label><button class="btn small ghost" id="clearAdvancedFilters" type="button">Xóa lọc nâng cao</button></div></details><div class="list" id="list"></div><div class="pagination" id="pagination"></div>
+      <details class="filter-advanced" id="advancedFilters"><summary>Lọc nâng cao</summary><div class="filter-advanced-grid"><label>Số ly từ<input id="filterQtyMin" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label><label>Số ly đến<input id="filterQtyMax" type="number" min="0" step="1" inputmode="numeric" placeholder="Không giới hạn"></label><label>Giá trị đơn từ<input id="filterTotalMin" type="number" min="0" step="1000" inputmode="numeric" placeholder="0"></label><label>Giá trị đơn đến<input id="filterTotalMax" type="number" min="0" step="1000" inputmode="numeric" placeholder="Không giới hạn"></label><button class="btn small ghost" id="clearAdvancedFilters" type="button">Xóa lọc nâng cao</button></div></details><div class="list" id="list" role="region" aria-label="Danh sách đơn hàng"></div><div class="pagination" id="pagination"></div>
       <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;padding:12px">Lịch sử thao tác</summary><div style="padding:0 12px 12px"><p class="hint" id="auditInfo">Lưu cục bộ trên thiết bị này.</p><div id="auditHistory" aria-live="polite"></div><button class="btn small ghost" id="btnExportAudit" type="button">Xuất lịch sử thao tác</button></div></details>
     </main>
   </div>
 
   <section class="card temsec" id="temsec" aria-label="Xem tem">
     <div class="temhead">
-      <div><h2>Tem đã chọn</h2><p id="temInfo">Chọn đơn ở danh sách để xem tem của đơn đó.</p></div>
+      <div><h2>Tem đã chọn</h2><p id="temInfo" role="status" aria-live="polite" aria-atomic="true">Chọn đơn ở danh sách để xem tem của đơn đó.</p></div>
       <div class="actions" style="margin:0">
         <button class="btn small ghost ico-btn" type="button" data-tip="temHelp" aria-expanded="false" aria-label="Hướng dẫn in tem" title="Hướng dẫn in tem"><svg class="i" aria-hidden="true"><use href="#i-circle-question-mark"/></svg></button>
         <button class="btn small ghost ico-btn" id="btnSelNone" type="button" aria-label="Bỏ chọn" title="Bỏ chọn"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
@@ -968,7 +969,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
         </div>
       </div>
     </header>
-    <div class="pv-kpis" id="dashCards"></div>
+    <div class="pv-kpis" id="dashCards" role="region" aria-label="Các chỉ số Dashboard" aria-live="polite"></div>
     <div class="pv-row pv-row-main">
       <section class="pv-card"><h4 class="pv-h" id="dashHoursTitle">Đơn và số ly theo giờ</h4><div class="pv-scroll" id="dashHours"></div><div class="pv-legend"><span><i style="background:var(--pv-soft)"></i>Số đơn</span><span><i style="background:var(--pv-primary)"></i>Số ly</span></div></section>
       <section class="pv-card"><h4 class="pv-h">Doanh thu theo ứng dụng</h4><div class="pv-pie" id="dashApps"></div></section>
