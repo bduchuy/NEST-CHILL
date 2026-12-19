@@ -1885,7 +1885,7 @@ function oeRender(){
  $('oeQtyTotal').textContent=qty+' ly';$('oeMoneyTotal').textContent=oeMoney(total);
  $('oeError').hidden=true;$('oeError').textContent='';$('oeSave').disabled=!st.rows.length;
 }
-function oeSyncRow(target){
+function oeSyncRow(target,commit){
  var card=target.closest('[data-row-index]');if(!card||!orderEditorState)return;
  var i=Number(card.dataset.rowIndex),row=orderEditorState.rows[i];if(!row)return;
  var field=target.dataset.rowField;if(!field)return;
@@ -1896,8 +1896,8 @@ function oeSyncRow(target){
  }
  if(field==='size'){var m2=oeMenu(row.item);if(m2&&m2.p[row.size]!=null)row.unitPrice=m2.p[row.size]}
  if(field==='optionsText')row.options=oeParseOptions(row.optionsText);
- if(field==='item'||field==='size'||field==='qty')oeRender();
- else{
+ if(commit&&(field==='item'||field==='size')){oeRender();return}
+ {
   var qty=orderEditorState.rows.reduce(function(sum,r){return sum+(Number(r.qty)||0)},0);
   var total=orderEditorState.rows.reduce(function(sum,r){var m=oeMenu(r.item);return sum+(m&&m.p[r.size]!=null?m.p[r.size]:Number(r.unitPrice)||0)*(Number(r.qty)||0)},0);
   $('oeQtyTotal').textContent=qty+' ly';$('oeMoneyTotal').textContent=oeMoney(total);
@@ -1949,8 +1949,8 @@ function oeSaveAll(){
  .then(function(){save.disabled=false;save.textContent='Lưu toàn bộ đơn'});
 }
 $('oeAddLine').addEventListener('click',function(){if(!orderEditorState)return;orderEditorState.rows.push(oeRowDefaults({qty:1}));oeRender();var last=$('oeRows').querySelector('[data-row-index="'+(orderEditorState.rows.length-1)+'"] input[data-row-field="item"]');if(last)last.focus()});
-$('oeRows').addEventListener('input',function(e){oeSyncRow(e.target)});
-$('oeRows').addEventListener('change',function(e){oeSyncRow(e.target)});
+$('oeRows').addEventListener('input',function(e){oeSyncRow(e.target,false)});
+$('oeRows').addEventListener('change',function(e){oeSyncRow(e.target,true)});
 $('oeRows').addEventListener('click',function(e){
  var b=e.target.closest('button');if(!b||!orderEditorState)return;
  if(b.dataset.rowRemove!=null){orderEditorState.rows.splice(Number(b.dataset.rowRemove),1);oeRender()}
