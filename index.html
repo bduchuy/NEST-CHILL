@@ -1378,7 +1378,9 @@ function initLogSync(db){
   [[AUDIT_KEY,'audit_history'],[PRINT_KEY,'print_history']].forEach(function(pair){
     var key=pair[0],collection=db.collection(pair[1]);logCollections[key]=collection;
     collection.onSnapshot(function(snapshot){
-      mergeLogRows(key,snapshot.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())}));
+      var remote=snapshot.docs.map(function(doc){return Object.assign({id:doc.id},doc.data())}),known=new Set(remote.map(function(row){return row.id}));
+      readLog(key).slice(0,200).forEach(function(row){if(row&&row.id&&!known.has(row.id))collection.doc(row.id).set(row).catch(function(){logSyncState='local';renderAuditHistory();renderPrintHistory()})});
+      mergeLogRows(key,remote);
       logSyncState='cloud';renderAuditHistory();renderPrintHistory();
     },function(){logSyncState='local';renderAuditHistory();renderPrintHistory()});
   });
