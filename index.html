@@ -164,6 +164,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order.cancelled{opacity:.6}
 .order.cancelled .code,.order.cancelled .stt{text-decoration:line-through;text-decoration-thickness:1px}
 .order .head{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.quick-qty{width:52px;min-width:0;height:28px;padding:2px 4px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);font:600 13px var(--font);font-variant-numeric:tabular-nums;text-align:center}.quick-qty:disabled{opacity:.65}
 .order-pick{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px;white-space:nowrap}
 .order-pick input{margin:0;width:16px;height:16px;accent-color:var(--danger)}
 .order-bulk-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-2px 0 12px}
@@ -1476,6 +1477,52 @@ function saveLine(l){
   var persist=mode==='db'?(function(){var d=Object.assign({},l);delete d.id;return store.doc(l.id).set(d)})():(lsSave()?Promise.resolve():Promise.reject(new Error('Không thể lưu vào bộ nhớ trình duyệt. Hãy xuất bản sao lưu và giải phóng dung lượng.')));
   return persist.then(function(){syncOrderHeaders();logAction(i<0?'Tạo món':'Cập nhật món',l);return true}).catch(function(err){lines=previous;render();throw err||new Error('Không lưu được dữ liệu.')});
 }
+function duplicateOrder(g){
+  if(!g||!Array.isArray(g.lines)||!g.lines.length)return Promise.resolve(false);
+  var source=g.lines.filter(function(l){return l.status!=='Hủy'});
+  if(!source.length){toast('Đơn không có món hợp lệ để nhân bản');return Promise.resolve(false)}
+  var previous=lines.slice(),orderId=newOrderId(g.date),stamp=Date.now();
+  var copies=source.map(function(l,index){
+    return Object.assign({},l,{id:newId(),orderId:orderId,createdAt:stamp+index,status:'Mới',statusLocked:false});
+  });
+  lines=lines.concat(copies);render();
+  function persistCopies(){
+    if(mode!=='db')return lsSave()?Promise.resolve():Promise.reject(new Error('Không thể lưu vào bộ nhớ trình duyệt.'));
+    if(!store||!store.firestore||typeof store.firestore.batch!=='function'){
+      return Promise.all(copies.map(function(rec){var data=Object.assign({},rec);delete data.id;return store.doc(rec.id).set(data)}));
+    }
+    var jobs=Promise.resolve();
+    for(var start=0;start<copies.length;start+=400){
+      (function(chunk){jobs=jobs.then(function(){
+        var batch=store.firestore.batch();
+        chunk.forEach(function(rec){var data=Object.assign({},rec);delete data.id;batch.set(store.doc(rec.id),data)});
+        return batch.commit();
+      })})(copies.slice(start,start+400));
+    }
+    return jobs;
+  }
+  function rollbackPersistedCopies(){
+    if(mode!=='db'||!store||!store.firestore||typeof store.firestore.batch!=='function')return Promise.resolve();
+    var jobs=Promise.resolve();
+    for(var start=0;start<copies.length;start+=400){
+      (function(chunk){jobs=jobs.then(function(){
+        var batch=store.firestore.batch();chunk.forEach(function(rec){batch.delete(store.doc(rec.id))});
+        return batch.commit();
+      })})(copies.slice(start,start+400));
+    }
+    return jobs.catch(function(){});
+  }
+  return persistCopies().then(function(){
+    copies.forEach(function(rec){logAction('Nhân bản đơn',rec,'Từ đơn '+g.code)});
+    return syncOrderHeaders().then(function(){
+      toast('Đã nhân bản đơn thành đơn mới với '+copies.length+' dòng món');return true;
+    });
+  }).catch(function(err){
+    return rollbackPersistedCopies().then(function(){
+      lines=previous;render();toast('Chưa nhân bản được đơn: '+(err&&err.message||'vui lòng thử lại'));return false;
+    });
+  });
+}
 function removeLine(id){
   var previous=lines.slice();lines=lines.filter(function(x){return x.id!==id});render();
   var persist=mode==='db'?store.doc(id).delete():(lsSave()?Promise.resolve():Promise.reject(new Error('Không thể lưu thay đổi vào bộ nhớ trình duyệt.')));
@@ -1749,7 +1796,7 @@ function footActionsHTML(g,sm){
     '<div class="popmenu" role="menu" hidden><button type="button" role="menuitem" data-edit-datetime="1">'+ic('calendar-clock')+'<span>Sửa ngày giờ</span></button>'+
     '<button type="button" role="menuitem" class="danger" data-delete-order>'+ic('trash')+'<span>Xóa đơn</span></button></div></div>';
   return '<div class="foot-actions"><div class="foot-status">'+tem+stat+'</div><div class="foot-tools">'+
-    '<button class="btn small ico-btn" data-edit-order="1" type="button" aria-label="Chỉnh sửa toàn bộ đơn '+esc(g.code)+'" title="Chỉnh sửa toàn bộ đơn"'+(cancelled?' disabled':'')+'>'+ic('square-pen')+'</button><button class="btn small ico-btn" data-add="'+esc(g.code)+'" type="button" aria-label="Thêm món vào đơn '+esc(g.code)+'" title="Thêm món vào đơn này"'+(cancelled?' disabled':'')+'>'+ic('shopping-cart-plus')+'</button>'+more+'</div></div>';
+    '<button class="btn small ico-btn" data-edit-order="1" type="button" aria-label="Chỉnh sửa toàn bộ đơn '+esc(g.code)+'" title="Chỉnh sửa toàn bộ đơn"'+(cancelled?' disabled':'')+'>'+ic('square-pen')+'</button><button class="btn small ico-btn" data-duplicate-order="1" type="button" aria-label="Nhân bản đơn '+esc(g.code)+'" title="Nhân bản đơn"'+(cancelled?' disabled':'')+'>'+ic('copy')+'</button><button class="btn small ico-btn" data-add="'+esc(g.code)+'" type="button" aria-label="Thêm món vào đơn '+esc(g.code)+'" title="Thêm món vào đơn này"'+(cancelled?' disabled':'')+'>'+ic('shopping-cart-plus')+'</button>'+more+'</div></div>';
 }
 function renderList(gs){
   var q=view.q.trim().toLowerCase();
@@ -1776,7 +1823,7 @@ function renderList(gs){
     var sm=statusMeta(g.status);
     var ls=g.lines.map(function(l){
       var cx=l.status==='Hủy';
-      return '<li class="line"><div class="nm">'+esc(l.item)+' ('+esc(l.size)+') × '+(l.qty||1)+(cx?' <span class="pill cancel">hủy</span>':'')+'</div><div class="pr">'+money(priceOf(l))+'</div>'+
+      return '<li class="line"><div class="nm">'+esc(l.item)+' ('+esc(l.size)+') × '+'<input class="quick-qty" type="number" min="1" max="50" step="1" value="'+(l.qty||1)+'" data-quick-qty="'+esc(l.id)+'" aria-label="Số lượng '+esc(l.item)+'"'+(cx||g.status==='Hủy'?' disabled':'')+' />'+(cx?' <span class="pill cancel">hủy</span>':'')+'</div><div class="pr">'+money(priceOf(l))+'</div>'+
         '<div class="opt">'+esc(l.ice||'')+(l.sweet?' · '+esc(l.sweet):'')+(l.note?' · '+esc(l.note):'')+(l.options?' · '+esc(Object.keys(l.options).filter(function(k){return l.options[k]}).map(function(k){return k+': '+l.options[k]}).join(', ')):'')+'</div>'+
         '<div class="acts"><button class="btn small ico-btn" data-edit="'+l.id+'" type="button" aria-label="Sửa dòng món" title="Sửa"'+(g.status==='Hủy'?' disabled':'')+'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pen-line preview-icon" aria-hidden="true"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></svg></button><button class="btn small danger ico-btn" data-del="'+l.id+'" type="button" aria-label="Xóa dòng món" title="Xóa"'+(g.status==='Hủy'?' disabled':'')+'>'+ic('trash')+'</button></div></li>';
     }).join('');
@@ -2469,6 +2516,16 @@ $('imageImportDialog').addEventListener('click',function(e){
 });
 $('imageImportDialog').addEventListener('cancel',function(){pendingImageImport=null});
 document.addEventListener('change',function(e){
+  var qtyInput=e.target.closest('input[data-quick-qty]');
+  if(qtyInput){
+    var id=qtyInput.dataset.quickQty,line=lines.find(function(l){return l.id===id});
+    if(!line)return;
+    var qty=Number(qtyInput.value);
+    if(!Number.isInteger(qty)||qty<1||qty>50){toast('Số lượng phải từ 1 đến 50');render();return}
+    if(qty===Number(line.qty||1))return;
+    saveLine(Object.assign({},line,{qty:qty})).then(function(){toast('Đã cập nhật số lượng')}).catch(function(){toast('Chưa cập nhật được số lượng')});
+    return;
+  }
   var input=e.target.closest('input[data-delete-select]');
   if(!input)return;
   var card=input.closest('.order');if(!card)return;
@@ -2507,6 +2564,7 @@ document.addEventListener('click',function(e){
       return;
     }
     if(b.dataset.deleteOrder!==undefined){requestDeleteOrders(new Set([key]));return}
+    if(b.dataset.duplicateOrder!==undefined&&g){duplicateOrder(g);return}
     if(b.dataset.editDatetime!==undefined&&g){openEditOrderDateTime(g);return}
     if(b.dataset.editOrder!==undefined&&g){oeOpenExisting(g);return}
     if(b.dataset.sel){if(sel.has(key))sel.delete(key);else{sel.clear();sel.add(key)}render();if(sel.has(key))$('temsec').scrollIntoView({behavior:'smooth',block:'start'});return}

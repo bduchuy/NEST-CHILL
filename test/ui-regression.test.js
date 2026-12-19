@@ -124,3 +124,20 @@ test('menu supports out-of-stock toggles and safe item cloning', () => {
   assert.match(html, /available:MENU\[index\]\.available!==false/);
   assert.match(html, /var copy=\{g:source\.g,n:name,label:source\.label\|\|''/);
 });
+
+
+test('order list supports direct quantity editing with bounded validation', () => {
+  assert.match(html, /class="quick-qty" type="number" min="1" max="50"/);
+  assert.match(html, /data-quick-qty=/);
+  assert.match(html, /if\(!Number\.isInteger\(qty\)\|\|qty<1\|\|qty>50\)/);
+  assert.match(html, /saveLine\(Object\.assign\(\{\},line,\{qty:qty\}\)\)/);
+});
+
+test('order duplication creates a separate order and chunks Firestore writes safely', () => {
+  assert.match(html, /data-duplicate-order=/);
+  assert.match(html, /function duplicateOrder\(g\)/);
+  assert.match(html, /orderId:orderId,createdAt:stamp\+index,status:'Mới',statusLocked:false/);
+  assert.match(html, /for\(var start=0;start<copies\.length;start\+=400\)/);
+  assert.match(html, /rollbackPersistedCopies/);
+  assert.match(html, /Từ đơn '\+g\.code/);
+});
