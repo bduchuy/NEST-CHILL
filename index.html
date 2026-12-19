@@ -600,9 +600,21 @@ input[type=text],input[type=date],input[type=time],input[type=search],select,tex
   -webkit-backdrop-filter:blur(var(--glass-blur));backdrop-filter:blur(var(--glass-blur));
 }
 /* Tiêu đề trang và khung trống nằm ngay trên tranh: thêm nền kính để chữ không lẫn vào chim, hoa, núi */
+/* Thanh tiêu đề trang: một dải kính rộng bằng cả hàng, tiêu đề bên trái, mô tả bên phải */
+.titlebar{padding:14px 0 12px}
 .toolbar-caption{
-  width:fit-content;max-width:100%;padding:12px 20px 14px;margin-top:6px;border-radius:18px;
-  background:var(--surface);border:1px solid var(--glass-edge);
+  flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 24px;
+  padding:12px 20px;border-radius:18px;background:var(--surface);border:1px solid var(--glass-edge);
+}
+.toolbar-caption strong{
+  display:flex;align-items:center;gap:12px;font-size:clamp(20px,2.3vw,26px);line-height:1.2;white-space:nowrap;
+}
+.toolbar-caption strong::before{content:"";width:4px;height:1.1em;border-radius:3px;background:var(--brand);flex:none}
+.toolbar-caption-description{flex:1 1 320px;min-width:0;text-align:right;font-size:13px;line-height:1.45}
+@media (max-width:700px){
+  .titlebar{padding:14px 0 12px}
+  .toolbar-caption{padding:12px 16px}
+  .toolbar-caption-description{flex-basis:100%;text-align:left}
 }
 .empty{background:var(--surface);border-color:var(--line-strong)}
 /* Thanh điều hướng trên cùng (desktop) */
@@ -611,6 +623,14 @@ input[type=text],input[type=date],input[type=time],input[type=search],select,tex
   -webkit-backdrop-filter:blur(var(--glass-blur-strong)) saturate(1.1);
   backdrop-filter:blur(var(--glass-blur-strong)) saturate(1.1);
   border-bottom-color:var(--glass-edge);
+}
+@media (min-width:701px){
+  /* Thanh điều hướng desktop: bo góc như banner và rộng bằng banner */
+  .navdropdown{
+    margin:12px 0 0;top:8px;border:1px solid var(--glass-edge);border-radius:20px;
+    box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 30px -16px rgba(74,35,20,.28);
+  }
+  .navdropdown-panel button::after{bottom:0}
 }
 /* Khu vực báo cáo: khung ngoài là kính, các thẻ bên trong trắng đậm hơn một chút để số liệu rõ */
 #page-dashboard{background:var(--surface2)}
@@ -1397,7 +1417,7 @@ function renderList(gs){
       '<div class="foot-summary"><span class="cup-total" title="Tổng số ly chưa hủy"><span class="cup-total-label">Tổng số ly</span><strong>'+g.qty+' ly</strong></span>'+
       '<b class="order-total" style="font-variant-numeric:tabular-nums">'+money(g.total)+'</b></div></div></article>';
   }).join('');
-  $('pagination').innerHTML=shown.length>ordersPerPage?'<button class="btn small" id="prevOrderPage" '+(currentOrderPage===1?'disabled':'')+'>← Trước</button><span class="page-info">Trang '+currentOrderPage+' / '+totalPages+' · '+shown.length+' đơn</span><button class="btn small" id="nextOrderPage" '+(currentOrderPage===totalPages?'disabled':'')+'>Sau →</button>':'<span class="page-info">'+shown.length+' đơn</span>';
+  $('pagination').innerHTML=shown.length>ordersPerPage?'<button class="btn small" id="prevOrderPage" '+(currentOrderPage===1?'disabled':'')+'>← Trước</button><span class="page-info">Trang '+currentOrderPage+' / '+totalPages+'</span><button class="btn small" id="nextOrderPage" '+(currentOrderPage===totalPages?'disabled':'')+'>Sau →</button>':'';
 }
 function renderTems(gs){
   var chosen=gs.filter(function(g){return sel.has(g.key)});
