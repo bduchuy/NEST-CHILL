@@ -1011,7 +1011,6 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       <div class="field"><label for="imageImportDate">Ngày của đơn</label><input type="date" id="imageImportDate" required></div>
       <div class="field"><label for="imageImportTime">Giờ của đơn</label><input type="time" id="imageImportTime" required></div>
     </div>
-    <div id="imageImportQuantityCheck" class="note" role="status" aria-live="polite" hidden></div>
     <div id="imageImportValidation" class="image-import-validation" role="alert" aria-live="assertive" hidden></div>
     <p class="hint" style="margin:6px 0 0">Bạn có thể chỉnh ngày và giờ trước khi lưu. Thay đổi sẽ áp dụng cho toàn bộ món trong đơn.</p>
     <div class="import-preview" id="imageImportPreview"></div>
@@ -1916,7 +1915,7 @@ function confirmImageImport(){
     showImportError('Giờ chưa hợp lệ. Vui lòng chọn giờ hợp lệ.',timeEl);return;
   }
   clearImportError();
-  var result=pendingImageImport,order=result.order||{},timestamp=Date.now(),importOrderId=newOrderId(selectedDate);
+  var result=pendingImageImport,order=result.order||{},timestamp=Date.now(),importOrderId=newId();
   order.date=selectedDate;order.time=selectedTime;
   var records=result.lines.map(function(line,index){
     var existing=lines.filter(function(l){return l.date===line.date&&l.code===line.code})[0];
