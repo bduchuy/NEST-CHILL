@@ -58,7 +58,7 @@ test('legacy configuration: configured Gemini works when AI_FREE_PROVIDERS is un
 test('an explicitly configured AI_FREE_PROVIDERS allowlist is still respected', async () => {
   const requests = [];
   await withEnvironment(
-    { AI_FREE_PROVIDERS: 'groq', GEMINI_API_KEY: 'gemini-key', GROQ_API_KEY: 'groq-key' },
+    { AI_FREE_PROVIDERS: 'groq', GEMINI_API_KEY: 'gemini-key', GEMINI_MODEL: 'not-allowed-because-disabled', GROQ_API_KEY: 'groq-key' },
     async (url) => {
       requests.push(String(url));
       return response(200, { choices: [{ message: { content: '{"ok":true}' } }] });
