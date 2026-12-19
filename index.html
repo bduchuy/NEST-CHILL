@@ -897,7 +897,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       <div><h2>Tem đã chọn</h2><p id="temInfo" role="status" aria-live="polite" aria-atomic="true">Chọn đơn ở danh sách để xem tem của đơn đó.</p></div>
       <div class="actions" style="margin:0">
         <button class="btn small ghost ico-btn" type="button" data-tip="temHelp" aria-expanded="false" aria-label="Hướng dẫn in tem" title="Hướng dẫn in tem"><svg class="i" aria-hidden="true"><use href="#i-circle-question-mark"/></svg></button>
-        <button class="btn small ghost ico-btn" id="btnSelNone" type="button" aria-label="Bỏ chọn" title="Bỏ chọn"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
+        <button class="btn small ghost" id="btnSelPage" type="button" title="Chọn tất cả đơn đang hiển thị trên trang">Chọn trang</button><button class="btn small ghost ico-btn" id="btnSelNone" type="button" aria-label="Bỏ chọn" title="Bỏ chọn"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></button>
         <button class="btn primary ibtn" id="btnPrint" type="button" disabled title="Mở hộp thoại in cho tất cả tem đang xem"><svg class="i" aria-hidden="true"><use href="#i-printer"/></svg><span>In tem</span></button>
         <button class="btn ico-btn" id="btnDownload" type="button" disabled aria-label="Tải file in tem" title="Tải file in tem"><svg class="i" aria-hidden="true"><use href="#i-file-down"/></svg></button>
         <button class="btn ico-btn" id="btnMarkPrinted" type="button" disabled aria-label="Đánh dấu đã in" title="Đánh dấu đã in"><svg class="i" aria-hidden="true"><use href="#i-printer-check-printed"/></svg></button>
@@ -2252,6 +2252,7 @@ $('orderSort').addEventListener('change',function(){currentOrderPage=1;render()}
 $('vApp').addEventListener('change',function(){view.app=this.value;currentOrderPage=1;render()});
 ['filterQtyMin','filterQtyMax','filterTotalMin','filterTotalMax'].forEach(function(id){$(id).addEventListener('input',function(){view[{filterQtyMin:'minQty',filterQtyMax:'maxQty',filterTotalMin:'minTotal',filterTotalMax:'maxTotal'}[id]]=this.value;currentOrderPage=1;render()})});
 $('clearAdvancedFilters').addEventListener('click',function(){view.minQty=view.maxQty=view.minTotal=view.maxTotal='';['filterQtyMin','filterQtyMax','filterTotalMin','filterTotalMax'].forEach(function(id){$(id).value='' });currentOrderPage=1;render()});
+$('btnSelPage').onclick=function(){var cards=document.querySelectorAll('#list .order[data-key]');if(!cards.length){toast('Không có đơn hiển thị để chọn');return}Array.prototype.forEach.call(cards,function(card){sel.add(card.dataset.key)});render();$('temsec').scrollIntoView({behavior:'smooth',block:'start'})};
 $('btnSelNone').onclick=function(){sel.clear();render()};
 $('btnMarkPrinted').onclick=function(){
   var gs=groupsOf(view.date).filter(function(g){return sel.has(g.key)&&g.status==='Mới'&&!g.statusLocked});
