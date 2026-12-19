@@ -371,6 +371,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .menu-admin-row:hover{border-color:var(--line-strong);background:var(--bg)}
 .menu-admin-row b,.menu-admin-row small{display:block}
 .menu-admin-row small{color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.menu-price-history{margin-top:5px;font-size:11.5px;color:var(--muted)}.menu-price-history summary{cursor:pointer;display:inline-block;font-weight:600}.menu-price-history small{display:block;margin-top:3px}
 .menu-admin-row .actions{margin:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .menu-admin-row .menu-availability{font-size:11px;font-weight:600;letter-spacing:.01em}
 .menu-admin-row .menu-availability.is-unavailable{color:var(--danger)}
@@ -1190,6 +1191,7 @@ var EXTRA_OPTIONS=[{name:'Topping',values:['Trân châu','Thạch']}];
 var NOTES=['Ít đá hơn','Ít ngọt hơn','Không ống hút','Đá để riêng','Giao nhanh giúp mình'];
 var STATUS=[{k:'Mới',c:'new',lab:'Chưa in'},{k:'Đã in',c:'printed',lab:'Đã in'},{k:'Đã giao',c:'done',lab:'Đã giao'},{k:'Hủy',c:'cancel',lab:'Hủy'}];
 var MENU_CONFIG_KEY='foodapp_menu_config_v1',MENU_CONFIG_VERSION=2;
+var MENU_PRICE_HISTORY_KEY='foodapp_menu_price_history_v1';
 var MENU_GROUP_MIGRATION={
  'Cà phê đen':['GU ĐẬM VỊ','Yến Gu đậm'],
  'Cà phê sữa':['GU ĐẬM VỊ','Yến Gu ngọt'],
@@ -2910,10 +2912,24 @@ function renderMenuAdmin(){
     if(!items.length)return '';
     return '<section class="menu-admin-group"><h3>'+esc(group)+'</h3>'+items.map(function(item){
       var prices=Object.keys(item.p).map(function(size){return size+': '+money(item.p[size])}).join(' · ');
-      return '<div class="menu-admin-row"><div><b>'+esc(menuDisplayName(item))+'</b><small>'+esc(prices)+'</small><small class="menu-availability '+(item.available===false?'is-unavailable':'is-available')+'">'+(item.available===false?'Tạm hết hàng':'Đang bán')+'</small></div><div class="actions"><button class="btn small" type="button" data-menu-toggle="'+esc(item.n)+'" aria-label="'+(item.available===false?'Mở bán món':'Đánh dấu tạm hết hàng')+'" title="'+(item.available===false?'Mở bán':'Tạm hết hàng')+'">'+(item.available===false?'Mở bán':'Hết hàng')+'</button><button class="btn small ico-btn" type="button" data-menu-clone="'+esc(item.n)+'" aria-label="Nhân bản món" title="Nhân bản món">'+ic('copy')+'</button><button class="btn small ico-btn" type="button" data-menu-edit="'+esc(item.n)+'" aria-label="Sửa món" title="Sửa món">'+ic('square-pen')+'</button></div></div>';
+      var priceHistory=loadMenuPriceHistory().filter(function(entry){return entry.item===item.n}).slice(-8).reverse();
+      var historyHtml=priceHistory.length?'<details class="menu-price-history"><summary>Lịch sử giá ('+priceHistory.length+')</summary>'+priceHistory.map(function(entry){return '<small>'+esc(entry.size)+': '+money(entry.from)+' → '+money(entry.to)+' · '+esc(entry.date)+'</small>'}).join('')+'</details>':'';
+      return '<div class="menu-admin-row"><div><b>'+esc(menuDisplayName(item))+'</b><small>'+esc(prices)+'</small>'+historyHtml+'<small class="menu-availability '+(item.available===false?'is-unavailable':'is-available')+'">'+(item.available===false?'Tạm hết hàng':'Đang bán')+'</small></div><div class="actions"><button class="btn small" type="button" data-menu-toggle="'+esc(item.n)+'" aria-label="'+(item.available===false?'Mở bán món':'Đánh dấu tạm hết hàng')+'" title="'+(item.available===false?'Mở bán':'Tạm hết hàng')+'">'+(item.available===false?'Mở bán':'Hết hàng')+'</button><button class="btn small ico-btn" type="button" data-menu-clone="'+esc(item.n)+'" aria-label="Nhân bản món" title="Nhân bản món"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><button class="btn small ico-btn" type="button" data-menu-edit="'+esc(item.n)+'" aria-label="Sửa món" title="Sửa món">'+ic('square-pen')+'</button></div></div>';
     }).join('')+'</section>';
   }).join('')||(query?'<div class="empty-mini" role="status">Không tìm thấy món phù hợp với “'+esc(query)+'”.</div>':'<div class="empty-mini">Chưa có món nào. Hãy thêm món mới hoặc nhập từ ảnh menu.</div>');
   $('optionsAdmin').innerHTML=[{name:'Đá',values:ICE,kind:'ice'},{name:'Độ ngọt',values:SWEET,kind:'sweet'},{name:'Ghi chú nhanh',values:NOTES,kind:'notes'}].concat(EXTRA_OPTIONS.map(function(o,i){return {name:o.name,values:o.values,kind:'extra',index:i}})).map(function(o){return '<div class="options-admin-card"><div class="category-head"><b>'+esc(o.name)+'</b>'+(o.kind==='extra'?'<button class="btn small danger ico-btn" type="button" data-remove-option="'+o.index+'" aria-label="Xóa nhóm" title="Xóa nhóm">'+ic('trash')+'</button>':'')+'</div><div class="field"><textarea rows="4" data-option-kind="'+o.kind+'" data-option-index="'+(o.index==null?'':o.index)+'">'+esc(o.values.join('\n'))+'</textarea></div></div>'}).join('');
+}
+function loadMenuPriceHistory(){
+  try{var data=JSON.parse(localStorage.getItem(MENU_PRICE_HISTORY_KEY)||'[]');return Array.isArray(data)?data:[]}catch(e){return []}
+}
+function recordMenuPriceChanges(name,oldPrices,newPrices){
+  var history=loadMenuPriceHistory(),date=new Date().toLocaleString('vi-VN');
+  Object.keys(newPrices).forEach(function(size){
+    if(Object.prototype.hasOwnProperty.call(oldPrices,size)&&Number(oldPrices[size])!==Number(newPrices[size])){
+      history.push({item:name,size:size,from:Number(oldPrices[size]),to:Number(newPrices[size]),date:date,at:Date.now()});
+    }
+  });
+  try{localStorage.setItem(MENU_PRICE_HISTORY_KEY,JSON.stringify(history.slice(-1000)))}catch(e){toast('Không thể lưu lịch sử giá menu')}
 }
 function editMenuItem(name){
   var item=menuItem(name);if(!item)return;
@@ -2939,7 +2955,7 @@ $('menuSave').onclick=function(){
     if(f.item===editingMenuName){f.item=name;f.group=group}
     snapshotMenuPrices(editingMenuName);
     var index=MENU.findIndex(function(item){return item.n===editingMenuName});
-    if(index>=0)MENU[index]={g:group,n:name,label:MENU[index].label||'',p:prices,available:MENU[index].available!==false};
+    if(index>=0){recordMenuPriceChanges(editingMenuName,MENU[index].p||{},prices);MENU[index]={g:group,n:name,label:MENU[index].label||'',p:prices,available:MENU[index].available!==false};}
   }else MENU.push({g:group,n:name,p:prices});
   if(GROUPS.indexOf(group)<0)GROUPS.push(group);
   if(!saveMenuConfig())return;
