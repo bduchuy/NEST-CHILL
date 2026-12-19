@@ -1403,9 +1403,13 @@ function syncOrderHeaders(){
   try{localStorage.setItem(ORDER_HEADERS_KEY,JSON.stringify(headers))}catch(e){}
   if(mode==='db'&&store&&store.firestore&&typeof store.firestore.batch==='function'){
     try{
-      var batch=store.firestore.batch(),collection=store.firestore.collection('order_headers');
-      headers.forEach(function(h){var data=Object.assign({},h);delete data.id;batch.set(collection.doc(h.id),data,{merge:true})});
-      return batch.commit().catch(function(){return false});
+      var collection=store.firestore.collection('order_headers'),jobs=[];
+      for(var start=0;start<headers.length;start+=400){
+        var batch=store.firestore.batch();
+        headers.slice(start,start+400).forEach(function(h){var data=Object.assign({},h);delete data.id;batch.set(collection.doc(h.id),data,{merge:true})});
+        jobs.push(batch.commit());
+      }
+      return Promise.all(jobs).then(function(){return true}).catch(function(){return false});
     }catch(e){return Promise.resolve(false)}
   }
   return Promise.resolve(true);
@@ -1424,9 +1428,12 @@ function recordOrderStatusChanges(changed,status){
   }catch(e){}
   if(mode==='db'&&store&&store.firestore&&typeof store.firestore.batch==='function'){
     try{
-      var batch=store.firestore.batch(),collection=store.firestore.collection('order_status_history');
-      rows.forEach(function(r){var data=Object.assign({},r);delete data.id;batch.set(collection.doc(r.id),data)});
-      batch.commit().catch(function(){});
+      var collection=store.firestore.collection('order_status_history');
+      for(var start=0;start<rows.length;start+=400){
+        var batch=store.firestore.batch();
+        rows.slice(start,start+400).forEach(function(r){var data=Object.assign({},r);delete data.id;batch.set(collection.doc(r.id),data)});
+        batch.commit().catch(function(){});
+      }
     }catch(e){}
   }
 }
