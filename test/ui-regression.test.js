@@ -83,6 +83,19 @@ test('order status changes retain a separate history record without replacing le
   assert.match(html, /syncOrderHeaders\(\);/);
 });
 
+test('menu clone action uses the requested Lucide Copy outline SVG', () => {
+  assert.match(html, /data-menu-clone=[\\s\\S]*?<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"/);
+  assert.match(html, /<rect width="14" height="14" x="8" y="8" rx="2" ry="2"\/><path d="M4 16c-1\.1 0-2-\.9-2-2V4c0-1\.1 \.9-2 2-2h10c1\.1 0 2 \.9 2 2"\/>/);
+});
+
+test('menu price changes are recorded and visible in the menu list', () => {
+  assert.match(html, /MENU_PRICE_HISTORY_KEY='foodapp_menu_price_history_v1'/);
+  assert.match(html, /function recordMenuPriceChanges\(name,oldPrices,newPrices\)/);
+  assert.match(html, /recordMenuPriceChanges\(editingMenuName,MENU\[index\]\.p\|\|\{\},prices\)/);
+  assert.match(html, /menu-price-history/);
+  assert.match(html, /Lịch sử giá/);
+});
+
 test('menu supports out-of-stock toggles and safe item cloning', () => {
   assert.match(html, /data-menu-toggle=/);
   assert.match(html, /data-menu-clone=/);
