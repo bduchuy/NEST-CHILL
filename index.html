@@ -1726,6 +1726,13 @@ function openImageImport(result){
   $('imageImportDate').value=order.date||todayStr();
   $('imageImportTime').value=order.time||new Date().toTimeString().slice(0,5);
   $('imageImportValidation').hidden=true;$('imageImportValidation').textContent='';
+  var extractedQty=result.lines.reduce(function(sum,line){return sum+(Number(line.qty)||1)},0);
+  var printedQty=Number(order.totalQuantity)||0,quantityCheck=$('imageImportQuantityCheck');
+  quantityCheck.hidden=false;
+  quantityCheck.textContent=printedQty&&printedQty!==extractedQty
+    ?'Cảnh báo: tổng số lượng đọc từ từng dòng là '+extractedQty+', nhưng tài liệu ghi '+printedQty+'. Hãy kiểm tra các dòng bị thiếu hoặc đọc sai.'
+    :'Tổng số lượng nhận diện: '+extractedQty+' ly'+(printedQty?' · khớp tổng trên tài liệu':' · tài liệu không ghi tổng riêng')+'.';
+  quantityCheck.className='note'+(printedQty&&printedQty!==extractedQty?' warn':'');
   [$('imageImportDate'),$('imageImportTime')].forEach(function(el){el.removeAttribute('aria-invalid');el.closest('.field').classList.remove('has-error')});
   var preview=$('imageImportPreview');preview.textContent='';
   result.lines.forEach(function(line,index){
