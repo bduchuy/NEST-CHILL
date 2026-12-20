@@ -262,3 +262,13 @@ test('order image import displays a branded percentage progress bar', () => {
   assert.match(html, /Tiến trình ước tính/);
   assert.match(html, /bar\.setAttribute\('aria-valuenow'/);
 });
+
+
+test('order editor surfaces are fully opaque with no visual effects', () => {
+  assert.match(html, /--order-editor-bg:#fffdf9/);
+  assert.match(html, /#orderEditorDialog\[open\][\s\S]*?background-color:var\(--order-editor-bg\)!important/);
+  assert.match(html, /#orderEditorDialog::backdrop\{[\s\S]*?background:var\(--order-editor-backdrop\)!important/);
+  assert.match(html, /#orderEditorDialog \.order-editor-shell,[\s\S]*?\.order-editor-content,[\s\S]*?\.order-editor-footer\{[\s\S]*?backdrop-filter:none!important/);
+  assert.match(html, /#orderEditorDialog \.order-editor-row\{[\s\S]*?background-color:var\(--order-editor-row-bg\)!important/);
+  assert.match(html, /#orderEditorDialog \.order-editor-dialog[\s\S]*?/);
+});
