@@ -232,3 +232,14 @@ test('shared component foundation provides consistent dimensions and keyboard fo
   assert.match(html, /--component-control-height:42px/);
   assert.match(html, /summary:focus-visible/);
 });
+
+
+test('order workflow uses solid surfaces and a readable image-loading state', () => {
+  assert.match(html, /#page-orders\{\s*--orders-panel-bg:#fffdf9/);
+  assert.match(html, /#page-orders \.card,[\s\S]*?#orderEditorDialog\s*\{[\s\S]*?backdrop-filter:none!important/);
+  assert.match(html, /#btnImportImage\[aria-busy="true"\][\s\S]*?white-space:nowrap/);
+  assert.match(html, /#btnImportImage\[aria-busy="true"\]::before/);
+  assert.match(html, /oldContent=button\.innerHTML,oldAriaLabel=button\.getAttribute\('aria-label'\)/);
+  assert.match(html, /button\.innerHTML=oldContent/);
+  assert.match(html, /button\.setAttribute\('aria-label','Đang đọc ảnh, vui lòng chờ'\)/);
+});
