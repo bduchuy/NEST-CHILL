@@ -71,7 +71,16 @@
   --orders-control-bg:#171c23;
   --orders-muted-bg:#29313b;
 }
-/* Trạng thái đọc ảnh: giữ nhãn trên một dòng, có vòng tiến trình rõ ràng. */
+/* Thanh tiến trình đọc ảnh: màu thương hiệu, phần trăm rõ ràng và tương phản cao. */
+#btnImportImage[aria-busy="true"]{opacity:.65;cursor:wait}
+.order-image-progress{margin:10px 0 14px;padding:12px 13px;border:1px solid var(--line-strong);border-radius:12px;background:var(--orders-panel-bg);color:var(--ink)}
+.order-image-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
+.order-image-progress-label{font-size:13px;font-weight:700;line-height:1.35}
+.order-image-progress-value{flex:none;color:var(--accent);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.order-image-progress-track{height:9px;overflow:hidden;border-radius:999px;background:var(--orders-muted-bg);box-shadow:inset 0 0 0 1px var(--line)}
+.order-image-progress-fill{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent);transition:width .22s ease}
+.order-image-progress-detail{margin-top:7px;color:var(--muted);font-size:11.5px;line-height:1.4}
+@media(prefers-reduced-motion:reduce){.order-image-progress-fill{transition:none}}
 #btnImportImage[aria-busy="true"]{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   width:auto;min-width:116px;max-width:none;padding:0 12px;
@@ -85,7 +94,7 @@
   animation:orderImageLoading .7s linear infinite;
 }
 @keyframes orderImageLoading{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#btnImportImage[aria-busy="true"]::before{animation:none}}
+
 
 </style></head><body>
 <a class="skip-link" href="#mainContent">Bỏ qua điều hướng, đến danh sách đơn hàng</a>
@@ -1054,6 +1063,7 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
       <h2><span id="formTitle">Nhập món</span><span class="form-head-actions"><button class="btn small ico-btn" id="btnImportImage" type="button" aria-label="Nhập ảnh đơn" title="Chọn ảnh, hoặc kéo thả / dán (Ctrl+V) ảnh vào trang"><svg class="i" aria-hidden="true"><use href="#i-scan-search"/></svg></button><button class="btn small ghost ico-btn" type="button" data-tip="tipImport" aria-expanded="false" aria-label="Mẹo nhập nhanh" title="Mẹo nhập nhanh"><svg class="i" aria-hidden="true"><use href="#i-badge-info"/></svg></button><button class="btn small ghost ibtn" id="btnNewOrder" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span>Đơn mới</span></button></span></h2>
       <input id="orderImageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
       <p class="hint tipbox" id="tipImport" hidden>Mẹo: kéo thả hoặc dán (Ctrl+V) ảnh đơn vào trang để nhập nhanh, tối đa 4 ảnh.</p>
+      <div class="order-image-progress" id="orderImageProgress" role="status" aria-live="polite" hidden><div class="order-image-progress-head"><span class="order-image-progress-label" id="orderImageProgressLabel">Đang chuẩn bị ảnh…</span><span class="order-image-progress-value" id="orderImageProgressValue">0%</span></div><div class="order-image-progress-track" role="progressbar" id="orderImageProgressBar" aria-label="Tiến trình đọc ảnh" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="order-image-progress-fill" id="orderImageProgressFill"></span></div><div class="order-image-progress-detail" id="orderImageProgressDetail">Vui lòng giữ trang mở trong khi xử lý.</div></div>
       <div class="note" id="formNote" hidden></div>
       <div class="field"><label for="fCode">Mã đơn</label><input type="text" id="fCode" autocomplete="off" placeholder="Ví dụ GF-2363"></div>
       <div class="field"><span class="lab" id="lApp">Food App</span><div class="chips" id="fApp" role="group" aria-labelledby="lApp"></div></div>
@@ -2339,31 +2349,81 @@ function saveImportedLines(records){
   lines=updated;render();return Promise.resolve();
 }
 var pendingImageImport=null;
+function updateOrderImageProgress(percent,label,detail){
+  var panel=$('orderImageProgress'),fill=$('orderImageProgressFill'),value=$('orderImageProgressValue'),bar=$('orderImageProgressBar');
+  if(!panel||!fill||!value||!bar)return;
+  var n=Math.max(0,Math.min(100,Math.round(percent)));
+  panel.hidden=false;fill.style.width=n+'%';value.textContent=n+'%';bar.setAttribute('aria-valuenow',String(n));
+  $('orderImageProgressLabel').textContent=label||'Đang đọc ảnh…';
+  $('orderImageProgressDetail').textContent=detail||'Vui lòng giữ trang mở trong khi xử lý.';
+}
+function hideOrderImageProgress(){
+  var panel=$('orderImageProgress');if(panel)panel.hidden=true;
+}
+function parseOrderImagesRequest(images,onUpload,onAnalyzing){
+  return new Promise(function(resolve,reject){
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST','/api/parse-order',true);
+    xhr.setRequestHeader('Content-Type','application/json');
+    xhr.upload.onprogress=function(event){
+      if(event.lengthComputable)onUpload(event.loaded/event.total);
+    };
+    xhr.upload.onload=function(){onAnalyzing()};
+    xhr.onload=function(){
+      var result;
+      try{result=JSON.parse(xhr.responseText||'{}')}catch(err){reject(new Error('API không trả về dữ liệu hợp lệ. Hãy kiểm tra API đã được deploy trên Vercel.'));return}
+      if(xhr.status<200||xhr.status>=300||!result.ok){reject(new Error(result.message||'Không đọc được ảnh đơn hàng.'));return}
+      resolve(result);
+    };
+    xhr.onerror=function(){reject(new Error('Không thể kết nối máy chủ để đọc ảnh. Vui lòng thử lại.'))};
+    xhr.ontimeout=function(){reject(new Error('Đọc ảnh mất quá nhiều thời gian. Vui lòng thử lại.'))};
+    xhr.timeout=120000;
+    xhr.send(JSON.stringify({images:images,menu:MENU,ice:ICE,sweet:SWEET,extraOptions:EXTRA_OPTIONS}));
+  });
+}
 function importOrderImages(files){
   if(!files.length)return;
   if(!ready){toast('Đơn hàng chưa tải xong, vui lòng thử lại');return}
   if(files.length>4){toast('Chọn tối đa 4 ảnh của cùng một đơn');return}
-  var button=$('btnImportImage'),oldContent=button.innerHTML,oldAriaLabel=button.getAttribute('aria-label');
-  button.disabled=true;button.setAttribute('aria-busy','true');button.setAttribute('aria-label','Đang đọc ảnh, vui lòng chờ');button.textContent='Đang đọc ảnh…';
-  Promise.all(files.map(function(file){return compressOrderImage(file)})).then(function(images){
+  var button=$('btnImportImage'),oldContent=button.innerHTML,oldAriaLabel=button.getAttribute('aria-label'),analysisTimer=null,analysisProgress=78;
+  button.disabled=true;button.setAttribute('aria-busy','true');button.setAttribute('aria-label','Đang đọc ảnh, vui lòng chờ');
+  updateOrderImageProgress(4,'Đang chuẩn bị ảnh…','Đang nén '+files.length+' ảnh để gửi đi.');
+  Promise.all(files.map(function(file,index){
+    return compressOrderImage(file).then(function(image){
+      updateOrderImageProgress(8+Math.round((index+1)/files.length*17),'Đang xử lý ảnh…','Đã tối ưu '+(index+1)+'/'+files.length+' ảnh.');
+      return image;
+    });
+  })).then(function(images){
     var size=images.reduce(function(total,image){return total+image.length},0);
     if(size>4000000)throw new Error('Ảnh vẫn còn quá lớn. Hãy chọn ít ảnh hơn hoặc thu nhỏ ảnh rồi thử lại.');
-    return fetch('/api/parse-order',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({images:images,menu:MENU,ice:ICE,sweet:SWEET,extraOptions:EXTRA_OPTIONS})
+    updateOrderImageProgress(25,'Đang tải ảnh lên…','Đang gửi ảnh an toàn đến hệ thống AI.');
+    return parseOrderImagesRequest(images,function(ratio){
+      updateOrderImageProgress(25+ratio*53,'Đang tải ảnh lên…','Đã tải lên '+Math.round(ratio*100)+'% dữ liệu ảnh.');
+    },function(){
+      updateOrderImageProgress(80,'AI đang phân tích ảnh…','Đã gửi ảnh thành công. Đang nhận diện món, số lượng và thông tin đơn.');
+      analysisTimer=setInterval(function(){
+        analysisProgress=Math.min(95,analysisProgress+1);
+        updateOrderImageProgress(analysisProgress,'AI đang phân tích ảnh…','Tiến trình ước tính trong lúc hệ thống nhận diện nội dung.');
+      },900);
     });
-  }).then(function(response){
-    return response.text().then(function(text){
-      var result;
-      try{result=JSON.parse(text)}catch(err){throw new Error('API không trả về dữ liệu hợp lệ. Hãy kiểm tra API đã được deploy trên Vercel.')}
-      if(!response.ok||!result.ok)throw new Error(result.message||'Không đọc được ảnh đơn hàng.');
-      if(!Array.isArray(result.lines))throw new Error('Dữ liệu đơn hàng trả về không hợp lệ.');
-      if(!result.lines.length)throw new Error('Không nhận diện được món nào trong ảnh.');
-      openImageImport(result);
-    });
-  }).catch(function(err){toast(err.message||'Không thể đọc ảnh đơn hàng')})
-     .then(function(){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=oldContent;if(oldAriaLabel)button.setAttribute('aria-label',oldAriaLabel);else button.removeAttribute('aria-label')});
+  }).then(function(result){
+    if(analysisTimer){clearInterval(analysisTimer);analysisTimer=null}
+    updateOrderImageProgress(100,'Đã đọc ảnh thành công','Đang mở màn hình kiểm tra và chỉnh sửa đơn.');
+    if(!Array.isArray(result.lines))throw new Error('Dữ liệu đơn hàng trả về không hợp lệ.');
+    if(!result.lines.length)throw new Error('Không nhận diện được món nào trong ảnh.');
+    openImageImport(result);
+  }).catch(function(err){
+    if(analysisTimer){clearInterval(analysisTimer);analysisTimer=null}
+    hideOrderImageProgress();toast(err.message||'Không thể đọc ảnh đơn hàng');
+  }).then(function(){
+    button.disabled=false;button.removeAttribute('aria-busy');
+    if(oldContent)button.innerHTML=oldContent;
+    if(oldAriaLabel)button.setAttribute('aria-label',oldAriaLabel);else button.removeAttribute('aria-label');
+    if(analysisTimer){clearInterval(analysisTimer);analysisTimer=null}
+    if($('orderImageProgress')&&!$('orderImageProgress').hidden){
+      setTimeout(function(){hideOrderImageProgress()},900);
+    }
+  });
 }
 function confirmImageImport(){
   if(!pendingImageImport)return;
