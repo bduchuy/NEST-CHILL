@@ -141,3 +141,32 @@ test('order duplication creates a separate order and chunks Firestore writes saf
   assert.match(html, /rollbackPersistedCopies/);
   assert.match(html, /Từ đơn '\+g\.code/);
 });
+
+
+test('print history panel stays compact while collapsed and expands with readable spacing', () => {
+  assert.match(html, /<details class="card print-history-card"/);
+  assert.match(html, /\.print-history-card\{padding:2px 12px/);
+  assert.match(html, /\.print-history-card>summary\{padding:4px 0!important/);
+  assert.match(html, /\.print-history-card\[open\]\{padding:10px 12px/);
+  assert.match(html, /id="printHistory"/);
+  assert.match(html, /id="btnExportPrintHistory"/);
+});
+
+test('duplicate order action uses the Lucide Copy Plus icon with accessible labeling', () => {
+  assert.match(html, /data-duplicate-order="1"/);
+  assert.match(html, /aria-label="Nhân bản đơn /);
+  assert.match(html, /title="Nhân bản đơn"/);
+  assert.match(html, /class="lucide lucide-copy-plus preview-icon"/);
+  assert.match(html, /<line x1="15" x2="15" y1="12" y2="18"\/>/);
+  assert.match(html, /<line x1="12" x2="18" y1="15" y2="15"\/>/);
+  assert.match(html, /function duplicateOrder\(g\)/);
+});
+
+test('order entry cancel action is wired and protects saved orders behind confirmation', () => {
+  assert.match(html, /id="btnCancelEntry"/);
+  assert.match(html, /\$\('btnCancelEntry'\)\.onclick=function\(\)/);
+  assert.match(html, /if\(savingOrder\)return/);
+  assert.match(html, /openConfirmDialog\('Hủy thao tác nhập món\?/);
+  assert.match(html, /Các đơn đã lưu sẽ không bị ảnh hưởng/);
+  assert.match(html, /'Hủy thao tác',newOrder\)/);
+});
