@@ -1,79 +1,8 @@
 <!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
-/* Order page: dùng bề mặt đặc, không dùng kính mờ để nội dung và biểu mẫu luôn rõ. */
-#page-orders{
-  --orders-panel-bg:#fffdf9;
-  --orders-control-bg:#fff;
-  --orders-muted-bg:#f5f0e8;
-}
-#page-orders .card,
-#page-orders .stat,
-#page-orders .order,
-#page-orders .foot-summary,
-#page-orders .temgrid,
-#page-orders .toolbar-caption,
-#page-orders .chip,
-#page-orders .qty,
-#page-orders .seltrigger,
-#page-orders .empty,
-#page-orders input[type=text],
-#page-orders input[type=date],
-#page-orders input[type=time],
-#page-orders input[type=search],
-#page-orders select,
-#page-orders textarea,
-#orderEditorDialog,
-#orderEditorDialog .order-editor-head,
-#orderEditorDialog .order-editor-footer,
-#orderEditorDialog .order-editor-row{
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-}
-#page-orders .card,
-#page-orders .order,
-#page-orders .foot-summary,
-#page-orders .temgrid,
-#page-orders .toolbar-caption,
-#orderEditorDialog,
-#orderEditorDialog .order-editor-head,
-#orderEditorDialog .order-editor-footer{
-  background:var(--orders-panel-bg);
-}
-#page-orders .stat,
-#page-orders .order-editor-row,
-#page-orders .qty,
-#page-orders .chip,
-#page-orders .seltrigger,
-#page-orders .empty{
-  background:var(--orders-muted-bg);
-}
-#page-orders input[type=text],
-#page-orders input[type=date],
-#page-orders input[type=time],
-#page-orders input[type=search],
-#page-orders select,
-#page-orders textarea,
-#orderEditorDialog input,
-#orderEditorDialog select,
-#orderEditorDialog textarea{
-  background:var(--orders-control-bg);
-}
-#page-orders .stat.money{background:var(--accent)}
-#orderEditorDialog .order-editor-row{background:var(--orders-muted-bg)}
-@media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) #page-orders{
-    --orders-panel-bg:#20262e;
-    --orders-control-bg:#171c23;
-    --orders-muted-bg:#29313b;
-  }
-}
-:root[data-theme="dark"] #page-orders{
-  --orders-panel-bg:#20262e;
-  --orders-control-bg:#171c23;
-  --orders-muted-bg:#29313b;
-}
+/* Chỉ style trạng thái đọc ảnh; không thay đổi giao diện trang Đơn hàng. */
 /* Thanh tiến trình đọc ảnh: màu thương hiệu, phần trăm rõ ràng và tương phản cao. */
 #btnImportImage[aria-busy="true"]{opacity:.65;cursor:wait}
-.order-image-progress{margin:10px 0 14px;padding:12px 13px;border:1px solid var(--line-strong);border-radius:12px;background:var(--orders-panel-bg);color:var(--ink)}
+.order-image-progress{margin:10px 0 14px;padding:12px 13px;border:1px solid var(--line-strong);border-radius:12px;background:var(--surface);color:var(--ink)}
 .order-image-progress-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:9px}
 .order-image-progress-label{font-size:13px;font-weight:700;line-height:1.35}
 .order-image-progress-value{flex:none;color:var(--accent);font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
@@ -85,7 +14,7 @@
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
   width:auto;min-width:116px;max-width:none;padding:0 12px;
   white-space:nowrap;flex:none;font-size:12px;line-height:1.2;
-  color:var(--ink);background:var(--orders-panel-bg);
+  color:var(--ink);background:var(--surface);
   border-color:var(--line-strong);cursor:wait;
 }
 #btnImportImage[aria-busy="true"]::before{
@@ -401,14 +330,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order-editor-footer .dlg-actions button{flex:0 0 auto}
 .order-editor-footer .dlg-actions .dlg-confirm{margin-left:0}
 
-/* Order Editor: bề mặt đặc hoàn toàn, không kính mờ, không xuyên nền, không animation. */
-:root{
+/* Chỉ cửa sổ Kiểm tra và chỉnh sửa đơn có nền đặc; giữ nguyên màn hình phía sau. */
+#orderEditorDialog{
   --order-editor-bg:#fffdf9;
   --order-editor-row-bg:#f5f0e8;
   --order-editor-input-bg:#ffffff;
-  --order-editor-backdrop:#302923;
 }
-#orderEditorDialog,
 #orderEditorDialog[open]{
   background-color:var(--order-editor-bg)!important;
   background-image:none!important;
@@ -421,13 +348,6 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
   box-shadow:none!important;
   animation:none!important;
   transition:none!important;
-}
-#orderEditorDialog::backdrop{
-  background:var(--order-editor-backdrop)!important;
-  opacity:1!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  animation:none!important;
 }
 #orderEditorDialog .order-editor-shell,
 #orderEditorDialog .order-editor-head,
@@ -465,18 +385,16 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
   backdrop-filter:none!important;
 }
 @media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
+  :root:not([data-theme="light"]) #orderEditorDialog{
     --order-editor-bg:#20262e;
     --order-editor-row-bg:#29313b;
     --order-editor-input-bg:#171c23;
-    --order-editor-backdrop:#090d12;
   }
 }
-:root[data-theme="dark"]{
+:root[data-theme="dark"] #orderEditorDialog{
   --order-editor-bg:#20262e;
   --order-editor-row-bg:#29313b;
   --order-editor-input-bg:#171c23;
-  --order-editor-backdrop:#090d12;
 }
 /* Order Editor không sử dụng hiệu ứng kính mờ. */
 .order-editor-dialog,.order-editor-dialog *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
