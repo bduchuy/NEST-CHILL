@@ -249,3 +249,16 @@ test('order editor footer actions have visible spacing on desktop and mobile', (
   assert.match(html, /\.order-editor-footer \.dlg-actions\{display:flex;align-items:center;gap:10px\}/);
   assert.match(html, /grid-template-columns:minmax\(76px,\.75fr\) minmax\(0,1\.35fr\);gap:10px/);
 });
+
+
+test('order image import displays a branded percentage progress bar', () => {
+  assert.match(html, /id="orderImageProgress"/);
+  assert.match(html, /id="orderImageProgressBar"[^>]*role="progressbar"/);
+  assert.match(html, /\.order-image-progress-fill[\s\S]*?background:var\(--accent\)/);
+  assert.match(html, /function updateOrderImageProgress\(percent,label,detail\)/);
+  assert.match(html, /function parseOrderImagesRequest\(images,onUpload,onAnalyzing\)/);
+  assert.match(html, /xhr\.upload\.onprogress/);
+  assert.match(html, /AI đang phân tích ảnh…/);
+  assert.match(html, /Tiến trình ước tính/);
+  assert.match(html, /bar\.setAttribute\('aria-valuenow'/);
+});
