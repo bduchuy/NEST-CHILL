@@ -243,3 +243,9 @@ test('order workflow uses solid surfaces and a readable image-loading state', ()
   assert.match(html, /button\.innerHTML=oldContent/);
   assert.match(html, /button\.setAttribute\('aria-label','Đang đọc ảnh, vui lòng chờ'\)/);
 });
+
+
+test('order editor footer actions have visible spacing on desktop and mobile', () => {
+  assert.match(html, /\.order-editor-footer \.dlg-actions\{display:flex;align-items:center;gap:10px\}/);
+  assert.match(html, /grid-template-columns:minmax\(76px,\.75fr\) minmax\(0,1\.35fr\);gap:10px/);
+});
