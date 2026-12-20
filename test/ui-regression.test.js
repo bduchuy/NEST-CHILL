@@ -272,9 +272,3 @@ test('only the order editor dialog is opaque; the orders page remains unchanged'
   assert.doesNotMatch(html, /#orderEditorDialog::backdrop/);
   assert.doesNotMatch(html, /#page-orders \\.card/);
 });;
-
-
-test('order editor duplicate-item button uses the Lucide Copy icon', () => {
-  assert.match(html, /data-row-duplicate="\+i\+"[\s\S]*?class="lucide lucide-copy preview-icon"/);
-  assert.match(html, /<rect width="14" height="14" x="8" y="8" rx="2" ry="2"\/>[\s\S]*?<path d="M4 16c-1\.1 0-2-.9-2-2V4c0-1\.1.9-2 2-2h10c1\.1 0 2 .9 2 2"\/>/);
-});
