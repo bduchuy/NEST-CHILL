@@ -1,4 +1,93 @@
-<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* Order page: dùng bề mặt đặc, không dùng kính mờ để nội dung và biểu mẫu luôn rõ. */
+#page-orders{
+  --orders-panel-bg:#fffdf9;
+  --orders-control-bg:#fff;
+  --orders-muted-bg:#f5f0e8;
+}
+#page-orders .card,
+#page-orders .stat,
+#page-orders .order,
+#page-orders .foot-summary,
+#page-orders .temgrid,
+#page-orders .toolbar-caption,
+#page-orders .chip,
+#page-orders .qty,
+#page-orders .seltrigger,
+#page-orders .empty,
+#page-orders input[type=text],
+#page-orders input[type=date],
+#page-orders input[type=time],
+#page-orders input[type=search],
+#page-orders select,
+#page-orders textarea,
+#orderEditorDialog,
+#orderEditorDialog .order-editor-head,
+#orderEditorDialog .order-editor-footer,
+#orderEditorDialog .order-editor-row{
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+#page-orders .card,
+#page-orders .order,
+#page-orders .foot-summary,
+#page-orders .temgrid,
+#page-orders .toolbar-caption,
+#orderEditorDialog,
+#orderEditorDialog .order-editor-head,
+#orderEditorDialog .order-editor-footer{
+  background:var(--orders-panel-bg);
+}
+#page-orders .stat,
+#page-orders .order-editor-row,
+#page-orders .qty,
+#page-orders .chip,
+#page-orders .seltrigger,
+#page-orders .empty{
+  background:var(--orders-muted-bg);
+}
+#page-orders input[type=text],
+#page-orders input[type=date],
+#page-orders input[type=time],
+#page-orders input[type=search],
+#page-orders select,
+#page-orders textarea,
+#orderEditorDialog input,
+#orderEditorDialog select,
+#orderEditorDialog textarea{
+  background:var(--orders-control-bg);
+}
+#page-orders .stat.money{background:var(--accent)}
+#orderEditorDialog .order-editor-row{background:var(--orders-muted-bg)}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) #page-orders{
+    --orders-panel-bg:#20262e;
+    --orders-control-bg:#171c23;
+    --orders-muted-bg:#29313b;
+  }
+}
+:root[data-theme="dark"] #page-orders{
+  --orders-panel-bg:#20262e;
+  --orders-control-bg:#171c23;
+  --orders-muted-bg:#29313b;
+}
+/* Trạng thái đọc ảnh: giữ nhãn trên một dòng, có vòng tiến trình rõ ràng. */
+#btnImportImage[aria-busy="true"]{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  width:auto;min-width:116px;max-width:none;padding:0 12px;
+  white-space:nowrap;flex:none;font-size:12px;line-height:1.2;
+  color:var(--ink);background:var(--orders-panel-bg);
+  border-color:var(--line-strong);cursor:wait;
+}
+#btnImportImage[aria-busy="true"]::before{
+  content:"";width:14px;height:14px;flex:none;border:2px solid currentColor;
+  border-right-color:transparent;border-radius:50%;
+  animation:orderImageLoading .7s linear infinite;
+}
+@keyframes orderImageLoading{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#btnImportImage[aria-busy="true"]::before{animation:none}}
+
+</style></head><body>
 <a class="skip-link" href="#mainContent">Bỏ qua điều hướng, đến danh sách đơn hàng</a>
 <meta name="claude:search" content="Công cụ nhập đơn từ GrabFood, ShopeeFood, beFood, Xanh SM cho quán nước yến, cà phê, matcha, trà. Nhập món, chọn size, xem tem 50x30mm, tải file in tem, theo dõi trạng thái đơn và doanh thu trong ngày. Có bộ lọc trạng thái đơn và xuất báo cáo Excel theo ngày, tuần, tháng.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2249,8 +2338,8 @@ function importOrderImages(files){
   if(!files.length)return;
   if(!ready){toast('Đơn hàng chưa tải xong, vui lòng thử lại');return}
   if(files.length>4){toast('Chọn tối đa 4 ảnh của cùng một đơn');return}
-  var button=$('btnImportImage'),oldLabel=button.textContent;
-  button.disabled=true;button.setAttribute('aria-busy','true');button.textContent='Đang đọc ảnh…';
+  var button=$('btnImportImage'),oldContent=button.innerHTML,oldAriaLabel=button.getAttribute('aria-label');
+  button.disabled=true;button.setAttribute('aria-busy','true');button.setAttribute('aria-label','Đang đọc ảnh, vui lòng chờ');button.textContent='Đang đọc ảnh…';
   Promise.all(files.map(function(file){return compressOrderImage(file)})).then(function(images){
     var size=images.reduce(function(total,image){return total+image.length},0);
     if(size>4000000)throw new Error('Ảnh vẫn còn quá lớn. Hãy chọn ít ảnh hơn hoặc thu nhỏ ảnh rồi thử lại.');
@@ -2269,7 +2358,7 @@ function importOrderImages(files){
       openImageImport(result);
     });
   }).catch(function(err){toast(err.message||'Không thể đọc ảnh đơn hàng')})
-     .then(function(){button.disabled=false;button.removeAttribute('aria-busy');button.textContent=oldLabel});
+     .then(function(){button.disabled=false;button.removeAttribute('aria-busy');button.innerHTML=oldContent;if(oldAriaLabel)button.setAttribute('aria-label',oldAriaLabel);else button.removeAttribute('aria-label')});
 }
 function confirmImageImport(){
   if(!pendingImageImport)return;
