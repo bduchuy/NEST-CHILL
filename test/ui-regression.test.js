@@ -170,3 +170,13 @@ test('order entry cancel action is wired and protects saved orders behind confir
   assert.match(html, /Các đơn đã lưu sẽ không bị ảnh hưởng/);
   assert.match(html, /'Hủy thao tác',newOrder\)/);
 });
+
+
+test('dashboard omits the completion-rate KPI while retaining other summary cards', () => {
+  assert.doesNotMatch(html, /\['completion','Tỷ lệ hoàn thành'/);
+  assert.match(html, /\['orders','Tổng đơn'/);
+  assert.match(html, /\['done','Đơn thành công'/);
+  assert.match(html, /\['cancel','Đơn hủy'/);
+  assert.match(html, /\['cups','Số ly'/);
+  assert.match(html, /\['money','Doanh thu'/);
+});
