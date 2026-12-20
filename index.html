@@ -387,6 +387,11 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order-editor-totals{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .order-editor-totals b{display:block;color:var(--ink);font-size:16px}
 .order-editor-footer .dlg-actions{margin:0;flex:none}
+/* Tách rõ hai nút Hủy và Lưu toàn bộ đơn trên mọi kích thước màn hình. */
+.order-editor-footer .dlg-actions{display:flex;align-items:center;gap:10px}
+.order-editor-footer .dlg-actions button{flex:0 0 auto}
+.order-editor-footer .dlg-actions .dlg-confirm{margin-left:0}
+
 /* Order Editor không sử dụng hiệu ứng kính mờ. */
 .order-editor-dialog,.order-editor-dialog *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Nút thao tác Order Editor dùng cùng hệ thiết kế với các nút của Nest Chill. */
@@ -412,7 +417,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order-editor-footer .dlg-actions button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:520px){
  .order-editor-footer{padding:10px 13px;gap:10px;align-items:stretch;flex-direction:column}
- .order-editor-footer .dlg-actions{width:100%;display:grid;grid-template-columns:1fr 1.35fr}
+ .order-editor-footer .dlg-actions{width:100%;display:grid;grid-template-columns:minmax(76px,.75fr) minmax(0,1.35fr);gap:10px}
  .order-editor-footer .dlg-actions button{width:100%;padding-inline:10px}
 }
 .order-editor-warning{margin:0 0 12px}
