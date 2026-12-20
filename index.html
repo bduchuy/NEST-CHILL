@@ -401,6 +401,83 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 .order-editor-footer .dlg-actions button{flex:0 0 auto}
 .order-editor-footer .dlg-actions .dlg-confirm{margin-left:0}
 
+/* Order Editor: bề mặt đặc hoàn toàn, không kính mờ, không xuyên nền, không animation. */
+:root{
+  --order-editor-bg:#fffdf9;
+  --order-editor-row-bg:#f5f0e8;
+  --order-editor-input-bg:#ffffff;
+  --order-editor-backdrop:#302923;
+}
+#orderEditorDialog,
+#orderEditorDialog[open]{
+  background-color:var(--order-editor-bg)!important;
+  background-image:none!important;
+  color:#24211e!important;
+  opacity:1!important;
+  filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  mix-blend-mode:normal!important;
+  box-shadow:none!important;
+  animation:none!important;
+  transition:none!important;
+}
+#orderEditorDialog::backdrop{
+  background:var(--order-editor-backdrop)!important;
+  opacity:1!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  animation:none!important;
+}
+#orderEditorDialog .order-editor-shell,
+#orderEditorDialog .order-editor-head,
+#orderEditorDialog .order-editor-content,
+#orderEditorDialog .order-editor-footer{
+  background-color:var(--order-editor-bg)!important;
+  background-image:none!important;
+  opacity:1!important;
+  filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  mix-blend-mode:normal!important;
+  box-shadow:none!important;
+  animation:none!important;
+  transition:none!important;
+}
+#orderEditorDialog .order-editor-row{
+  background-color:var(--order-editor-row-bg)!important;
+  background-image:none!important;
+  opacity:1!important;
+  filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  mix-blend-mode:normal!important;
+  box-shadow:none!important;
+}
+#orderEditorDialog input,
+#orderEditorDialog select,
+#orderEditorDialog textarea{
+  background-color:var(--order-editor-input-bg)!important;
+  background-image:none!important;
+  opacity:1!important;
+  filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --order-editor-bg:#20262e;
+    --order-editor-row-bg:#29313b;
+    --order-editor-input-bg:#171c23;
+    --order-editor-backdrop:#090d12;
+  }
+}
+:root[data-theme="dark"]{
+  --order-editor-bg:#20262e;
+  --order-editor-row-bg:#29313b;
+  --order-editor-input-bg:#171c23;
+  --order-editor-backdrop:#090d12;
+}
 /* Order Editor không sử dụng hiệu ứng kính mờ. */
 .order-editor-dialog,.order-editor-dialog *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Nút thao tác Order Editor dùng cùng hệ thiết kế với các nút của Nest Chill. */
