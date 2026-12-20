@@ -3205,7 +3205,6 @@ function renderDashboard(mode){
   $('dashCards').innerHTML=[
     ['orders','Tổng đơn',groups.length,active.length+' đơn chưa hủy',''],
     ['done','Đơn thành công',done,pct(done),'is-done'],
-    ['completion','Tỷ lệ hoàn thành',active.length?Math.round(done/active.length*100):0,active.length?'trên đơn không hủy':'Chưa có đơn','',0,1],
     ['cancel','Đơn hủy',canceled,pct(canceled),'is-cancel'],
     ['cups','Số ly',cups,active.length?(cups/active.length).toFixed(1).replace('.',',')+' ly/đơn':'',''],
     ['avg','Giá trị TB/đơn',active.length?Math.round(revenue/active.length):0,'','',1],
