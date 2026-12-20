@@ -180,3 +180,55 @@ test('dashboard omits the completion-rate KPI while retaining other summary card
   assert.match(html, /\['cups','Số ly'/);
   assert.match(html, /\['money','Doanh thu'/);
 });
+
+
+test('image-import editor compares AI-recognized quantity with the document total and updates live', () => {
+  assert.match(html, /id="oeQuantityCheck"[^>]*role="status"/);
+  assert.match(html, /totalQuantity:Number\(order\.totalQuantity\)\|\|0/);
+  assert.match(html, /function updateOrderQuantityCheck\(\)/);
+  assert.match(html, /Tổng số lượng trên tài liệu:/);
+  assert.match(html, /Không khớp — cần kiểm tra dòng món trước khi lưu/);
+  assert.match(html, /oeSyncRow\(e\.target,false\);updateOrderQuantityCheck\(\)/);
+});
+
+test('image-import editor blocks duplicate lines for the same app, code and date', () => {
+  assert.match(html, /function importSignature\(row\)/);
+  assert.match(html, /existingOrder=lines\.filter\(function\(l\)/);
+  assert.match(html, /Phát hiện '\+duplicates\.length\+' dòng trùng/);
+  assert.match(html, /Đơn này đã được nhập trước đó/);
+});
+
+test('advanced order filters include status and time range in the collapsible panel', () => {
+  assert.match(html, /id="filterStatus"/);
+  assert.match(html, /id="filterTimeFrom"/);
+  assert.match(html, /id="filterTimeTo"/);
+  assert.match(html, /view\.filterStatus&&g\.status!==view\.filterStatus/);
+  assert.match(html, /view\.timeFrom&&String\(g\.time\|\|''\)<view\.timeFrom/);
+});
+
+test('operation and print histories sync to Firestore with local fallback', () => {
+  assert.match(html, /function initLogSync\(db\)/);
+  assert.match(html, /\[\[AUDIT_KEY,'audit_history'\],\[PRINT_KEY,'print_history'\]\]/);
+  assert.match(html, /collection\.onSnapshot\(/);
+  assert.match(html, /logSyncState==='cloud'/);
+  assert.match(html, /Lưu cục bộ trên thiết bị này/);
+});
+
+test('print center supports unprinted-order queue selection and print-history filters', () => {
+  assert.match(html, /id="btnSelectUnprinted"/);
+  assert.match(html, /function renderPrintQueue\(gs\)/);
+  assert.match(html, /id="printHistorySearch"/);
+  assert.match(html, /id="printHistoryApp"/);
+  assert.match(html, /id="printHistoryFrom"/);
+  assert.match(html, /id="printHistoryTo"/);
+  assert.match(html, /function filteredPrintHistory\(\)/);
+  assert.match(html, /btnExportFilteredPrintHistory/);
+  assert.match(html, /trình duyệt không xác nhận máy in vật lý/);
+});
+
+test('shared component foundation provides consistent dimensions and keyboard focus visibility', () => {
+  assert.match(html, /--component-control-radius:12px/);
+  assert.match(html, /--component-card-radius:18px/);
+  assert.match(html, /--component-control-height:42px/);
+  assert.match(html, /summary:focus-visible/);
+});
