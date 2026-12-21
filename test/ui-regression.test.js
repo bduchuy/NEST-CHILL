@@ -8,12 +8,14 @@ const test = require('node:test');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
-test('audit history panel is compact when collapsed and readable when expanded', () => {
-  assert.match(html, /<details class="card audit-history-card"[^>]*>/);
-  assert.match(html, /\.audit-history-card\{padding:4px 12px/);
-  assert.match(html, /\.audit-history-card>summary\{padding:4px 0!important/);
-  assert.match(html, /\.audit-history-card\[open\]\{padding:10px 12px/);
+test('audit history opens in a dialog from a header icon button next to data backup', () => {
+  assert.match(html, /id="btnAuditHistory"[^>]*aria-label="Lịch sử thao tác"/);
+  assert.match(html, /<symbol id="i-clock-fading"/);
+  assert.match(html, /<dialog class="confirm-dialog audit-history-dialog" id="auditHistoryDialog"/);
+  assert.match(html, /\$\('btnAuditHistory'\)\.addEventListener\('click',function\(\)\{renderAuditHistory\(\);\$\('auditHistoryDialog'\)\.showModal\(\)\}\)/);
   assert.match(html, /id="auditHistory"/);
+  assert.match(html, /id="btnExportAudit"/);
+  assert.doesNotMatch(html, /<details class="card audit-history-card"/);
 });
 
 test('menu admin supports live search without removing existing edit/save/import controls', () => {
