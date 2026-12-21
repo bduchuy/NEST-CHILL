@@ -1018,6 +1018,149 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 .print-history-filters label{display:grid;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
 .print-history-filters input,.print-history-filters select{min-width:0;width:100%}
 @media(max-width:620px){.print-history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.print-queue-tools{align-items:stretch}.print-queue-tools button{width:100%}}
+
+/* Order editor row polish — CSS only; không thay đổi DOM, event hay dữ liệu. */
+#orderEditorDialog .order-editor-row{
+  box-sizing:border-box;
+  gap:10px;
+  padding:14px;
+  border:1px solid color-mix(in srgb,var(--line-strong) 72%,transparent);
+  border-radius:15px;
+  background:color-mix(in srgb,var(--surface) 88%,#fffdf8);
+  box-shadow:0 2px 8px rgba(67,42,24,.045),inset 0 1px 0 rgba(255,255,255,.72);
+}
+#orderEditorDialog .order-editor-row .field{
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  min-width:0;
+}
+#orderEditorDialog .order-editor-row .field>label{
+  display:block;
+  margin:0;
+  color:var(--muted);
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1.25;
+  letter-spacing:.025em;
+}
+#orderEditorDialog .order-editor-row input,
+#orderEditorDialog .order-editor-row select{
+  box-sizing:border-box;
+  display:block;
+  width:100%;
+  min-width:0;
+  min-height:42px;
+  padding:9px 11px;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  background:var(--order-editor-input-bg,#fff);
+  color:var(--ink);
+  font:500 13px/1.35 inherit;
+  box-shadow:0 1px 2px rgba(40,30,20,.035);
+  transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+#orderEditorDialog .order-editor-row input::placeholder{color:var(--muted);opacity:.72}
+#orderEditorDialog .order-editor-row input:hover,
+#orderEditorDialog .order-editor-row select:hover{border-color:var(--bronze,var(--line-strong))}
+#orderEditorDialog .order-editor-row input:focus,
+#orderEditorDialog .order-editor-row select:focus{
+  border-color:var(--accent);
+  outline:0;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent);
+}
+#orderEditorDialog .order-editor-row .row-actions{
+  display:flex;
+  align-items:flex-end;
+  justify-content:flex-end;
+  gap:7px;
+  min-width:0;
+}
+#orderEditorDialog .order-editor-row .row-actions .btn{
+  box-sizing:border-box;
+  display:inline-flex;
+  flex:0 0 42px;
+  align-items:center;
+  justify-content:center;
+  width:42px;
+  min-width:42px;
+  min-height:42px;
+  padding:0;
+  border:1px solid var(--line-strong);
+  border-radius:10px;
+  background:var(--surface);
+  color:var(--btn-outline,var(--ink));
+  box-shadow:0 1px 3px rgba(40,30,20,.06);
+}
+#orderEditorDialog .order-editor-row .row-actions .btn:hover:not(:disabled){
+  border-color:var(--accent);
+  background:var(--accent-soft,var(--surface2));
+  color:var(--accent);
+}
+#orderEditorDialog .order-editor-row .row-actions .btn.danger{
+  border-color:color-mix(in srgb,var(--danger) 38%,var(--line));
+  color:var(--danger);
+}
+#orderEditorDialog .order-editor-row .row-actions .btn.danger:hover:not(:disabled){
+  border-color:var(--danger);
+  background:var(--danger-bg);
+  color:var(--danger);
+}
+#orderEditorDialog .order-editor-row .row-actions .btn svg{
+  display:block;
+  width:18px;
+  height:18px;
+  flex:none;
+}
+#orderEditorDialog .order-editor-row .field-options{
+  padding-top:11px;
+  border-top:1px solid color-mix(in srgb,var(--line) 80%,transparent);
+}
+#orderEditorDialog .order-editor-row .field-options input{min-height:40px}
+#orderEditorDialog .order-editor-row input:focus-visible,
+#orderEditorDialog .order-editor-row select:focus-visible,
+#orderEditorDialog .order-editor-row .row-actions button:focus-visible{
+  outline:2px solid var(--brand);
+  outline-offset:2px;
+}
+@media(max-width:850px){
+  #orderEditorDialog .order-editor-row{
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    align-items:end;
+    gap:10px;
+  }
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(1){grid-column:span 2}
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(2),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(3),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(4),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(5){grid-column:span 1}
+  #orderEditorDialog .order-editor-row>.field-note{grid-column:span 4}
+  #orderEditorDialog .order-editor-row>.row-actions{grid-column:span 2;grid-row:auto}
+  #orderEditorDialog .order-editor-row>.field-options{grid-column:1/-1}
+}
+@media(max-width:520px){
+  #orderEditorDialog .order-editor-row{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:9px;
+    padding:11px;
+    border-radius:13px;
+  }
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(1),
+  #orderEditorDialog .order-editor-row>.field-note,
+  #orderEditorDialog .order-editor-row>.field-options,
+  #orderEditorDialog .order-editor-row>.row-actions{grid-column:1/-1}
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(2),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(3),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(4),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(5){grid-column:span 1}
+  #orderEditorDialog .order-editor-row>.row-actions{justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){
+  #orderEditorDialog .order-editor-row input,
+  #orderEditorDialog .order-editor-row select,
+  #orderEditorDialog .order-editor-row .row-actions .btn{transition:none}
+}
+
 </style>
 
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></symbol><symbol id="i-arrow-up-down" viewBox="0 0 24 24"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></symbol><symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></symbol><symbol id="i-badge-info" viewBox="0 0 24 24"><path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76"/><line x1="12" x2="12" y1="16" y2="12"/><line x1="12" x2="12.01" y1="8" y2="8"/></symbol><symbol id="i-calendar-clock" viewBox="0 0 24 24"><path d="M16 2v3"/><path d="M17 15.5v1.7l1 .625"/><path d="M21 8.936V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.935"/><path d="M3 9h9.873"/><path d="M8 2v3"/><circle cx="17" cy="17" r="5"/></symbol><symbol id="i-calendar-days" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></symbol><symbol id="i-circle-check-big" viewBox="0 0 24 24"><path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/></symbol><symbol id="i-circle-chevron-down" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 10-4 4-4-4"/></symbol><symbol id="i-circle-chevron-left" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m14 16-4-4 4-4"/></symbol><symbol id="i-circle-chevron-right" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 4 4-4 4"/></symbol><symbol id="i-circle-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M17 12h.01"/><path d="M12 12h.01"/><path d="M7 12h.01"/></symbol><symbol id="i-circle-minus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></symbol><symbol id="i-circle-question-mark" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-database-arrow-down" viewBox="0 0 24 24"><path d="m16 19 3 3 3-3"/><path d="M19 16v6"/><path d="M21 12.536V5"/><path d="M3 12a9 3 0 0 0 12.182 2.806"/><path d="M3 5v14a9 3 0 0 0 10.318 2.968"/><ellipse cx="12" cy="5" rx="9" ry="3"/></symbol><symbol id="i-database-arrow-up" viewBox="0 0 24 24"><path d="M19 22v-6"/><path d="M21 12.536V5"/><path d="m22 19-3-3-3 3"/><path d="M3 12a9 3 0 0 0 11.457 2.886"/><path d="M3 5v14a9 3 0 0 0 10.318 2.968"/><ellipse cx="12" cy="5" rx="9" ry="3"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol><symbol id="i-file-down" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol><symbol id="i-funnel" viewBox="0 0 24 24"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"/></symbol><symbol id="i-printer-x" viewBox="0 0 24 24"><path d="M12.531 22H7a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h6.377"/><path d="m16.5 16.5 5 5"/><path d="m16.5 21.5 5-5"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v1.5"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/></symbol><symbol id="i-printer-check-printed" viewBox="0 0 24 24"><path d="M13.5 22H7a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v.5"/><path d="m16 19 2 2 4-4"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></symbol><symbol id="i-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol><symbol id="i-scan-search" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/><path d="m16 16-1.9-1.9"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol><symbol id="i-shopping-cart-plus" viewBox="0 0 24 24"><path d="M16 5h6"/><path d="M19 2v6"/><path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/><path d="M4.564 5H12"/><path d="M6.25 14h12.712a2 2 0 0 0 1.991-1.57l.172-1.041"/><circle cx="18" cy="20" r="2"/><circle cx="8" cy="20" r="2"/></symbol><symbol id="i-square-pen" viewBox="0 0 24 24"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol><symbol id="i-triangle-exclamation-point" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol></svg>
