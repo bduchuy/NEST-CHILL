@@ -376,7 +376,6 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
   box-shadow:none!important;
 }
 #orderEditorDialog input,
-#orderEditorDialog select,
 #orderEditorDialog textarea{
   background-color:var(--order-editor-input-bg)!important;
   background-image:none!important;
@@ -1180,6 +1179,36 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
   #orderEditorDialog .order-editor-row select,
   #orderEditorDialog .order-editor-row .row-actions .btn{transition:none}
 }
+
+
+/* Order Editor: đồng bộ select tuỳ biến với input; ẩn select gốc nằm dưới nút hiển thị. */
+#orderEditorDialog .order-editor-row .selwrap{
+  display:block;position:relative;width:100%;min-width:0;
+}
+#orderEditorDialog .order-editor-row .selwrap>select{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  opacity:0!important;pointer-events:none!important;border:0!important;box-shadow:none!important;
+}
+#orderEditorDialog .order-editor-row .selwrap>.seltrigger{
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+  width:100%;min-width:0;min-height:42px;padding:9px 11px;
+  border:1px solid var(--line-strong);border-radius:10px;
+  background:var(--order-editor-input-bg,#fff);color:var(--ink);
+  font-family:inherit;font-size:13px;font-weight:500;line-height:1.35;text-align:left;
+  box-shadow:none;transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+#orderEditorDialog .order-editor-row .selwrap>.seltrigger:hover{
+  border-color:var(--bronze,var(--line-strong));
+}
+#orderEditorDialog .order-editor-row .selwrap>.seltrigger:focus-visible,
+#orderEditorDialog .order-editor-row .selwrap.open>.seltrigger{
+  border-color:var(--accent);outline:0;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent);
+}
+#orderEditorDialog .order-editor-row .seltrigger>span{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+#orderEditorDialog .order-editor-row .seltrigger>svg{flex:none;width:16px;height:16px}
 
 </style>
 
