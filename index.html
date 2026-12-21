@@ -968,6 +968,10 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 .popmenu button:hover{background:var(--surface2)}
 .popmenu button[aria-current="true"]{background:var(--surface2);font-weight:700}
 .popmenu button.danger{color:var(--danger)}
+.popmenu button .preview-icon{width:18px;height:18px;flex:none}
+.popmenu button:disabled{opacity:.45;cursor:not-allowed}
+.popmenu button:disabled:hover{background:transparent}
+.foot-tools .popmenu{min-width:max-content}.foot-tools .popmenu button{white-space:nowrap}
 .popmenu .s-new .i{color:var(--new)}.popmenu .s-printed .i{color:var(--printed)}.popmenu .s-done .i{color:var(--done)}.popmenu .s-cancel .i{color:var(--cancel)}
 .order:has(.popmenu:not([hidden])){position:relative;z-index:40}
 .navdropdown:has(.popmenu:not([hidden])){z-index:60}
@@ -2158,11 +2162,15 @@ function footActionsHTML(g,sm){
   var tem=g.qty?'<button class="btn small ibtn'+(chosen?' primary':'')+'" data-sel="1" type="button" aria-label="'+(chosen?'Đang xem tem ':'Xem tem ')+rng+'" title="'+(chosen?'Đang xem tem ':'Xem tem ')+rng+'">'+ic('tag')+'<span>'+rng+'</span></button>':'';
   var stat='<div class="pop"><button type="button" class="btn small ibtn statuspill s-'+sm.c+'" data-pop aria-haspopup="menu" aria-expanded="false" aria-label="Đổi trạng thái đơn '+esc(g.code)+' (đang là '+sm.lab+')" title="Đổi trạng thái"'+(locked?' disabled':'')+'>'+ic(STATUS_IC[sm.c])+(locked?'':ic('circle-chevron-down','chev'))+'</button>'+
     '<div class="popmenu left" role="menu" hidden>'+STATUS.map(function(x){return '<button type="button" role="menuitem" class="s-'+x.c+'" data-set="'+x.k+'"'+(g.status===x.k?' aria-current="true"':'')+'>'+ic(STATUS_IC[x.c])+'<span>'+x.lab+'</span></button>'}).join('')+'</div></div>';
+  var dis=cancelled?' disabled':'';
+  var copyPlus='<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy-plus preview-icon" aria-hidden="true"><line x1="15" x2="15" y1="12" y2="18"/><line x1="12" x2="18" y1="15" y2="15"/><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
   var more='<div class="pop"><button type="button" class="btn small ico-btn" data-pop aria-haspopup="menu" aria-expanded="false" aria-label="Thêm thao tác cho đơn '+esc(g.code)+'" title="Thêm thao tác">'+ic('circle-ellipsis')+'</button>'+
-    '<div class="popmenu" role="menu" hidden><button type="button" role="menuitem" data-edit-datetime="1">'+ic('calendar-clock')+'<span>Sửa ngày giờ</span></button>'+
+    '<div class="popmenu" role="menu" hidden>'+
+    '<button type="button" role="menuitem" data-edit-order="1" aria-label="Chỉnh sửa toàn bộ đơn '+esc(g.code)+'"'+dis+'>'+ic('square-pen')+'<span>Chỉnh sửa toàn bộ đơn</span></button>'+
+    '<button type="button" role="menuitem" data-duplicate-order="1" aria-label="Nhân bản đơn '+esc(g.code)+'" title="Nhân bản đơn"'+dis+'>'+copyPlus+'<span>Nhân bản đơn</span></button>'+
+    '<button type="button" role="menuitem" data-add="'+esc(g.code)+'" aria-label="Thêm món vào đơn '+esc(g.code)+'"'+dis+'>'+ic('shopping-cart-plus')+'<span>Thêm món vào đơn</span></button>'+
     '<button type="button" role="menuitem" class="danger" data-delete-order>'+ic('trash')+'<span>Xóa đơn</span></button></div></div>';
-  return '<div class="foot-actions"><div class="foot-status">'+tem+stat+'</div><div class="foot-tools">'+
-    '<button class="btn small ico-btn" data-edit-order="1" type="button" aria-label="Chỉnh sửa toàn bộ đơn '+esc(g.code)+'" title="Chỉnh sửa toàn bộ đơn"'+(cancelled?' disabled':'')+'>'+ic('square-pen')+'</button><button class="btn small ico-btn" data-duplicate-order="1" type="button" aria-label="Nhân bản đơn '+esc(g.code)+'" title="Nhân bản đơn"'+(cancelled?' disabled':'')+'><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-copy-plus preview-icon"><line x1="15" x2="15" y1="12" y2="18"/><line x1="12" x2="18" y1="15" y2="15"/><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button><button class="btn small ico-btn" data-add="'+esc(g.code)+'" type="button" aria-label="Thêm món vào đơn '+esc(g.code)+'" title="Thêm món vào đơn này"'+(cancelled?' disabled':'')+'>'+ic('shopping-cart-plus')+'</button>'+more+'</div></div>';
+  return '<div class="foot-actions"><div class="foot-status">'+tem+stat+'</div><div class="foot-tools">'+more+'</div></div>';
 }
 function renderList(gs){
   var q=view.q.trim().toLowerCase();
