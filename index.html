@@ -2031,7 +2031,61 @@ function printFile(tems){
    '.l1{font-size:6.5pt;font-weight:700}.l1 span{font-weight:400}.l2{font-size:6pt;color:#6b6b6b}.l3{font-size:10pt;font-weight:700;margin:.3mm 0}.l4,.l5{font-size:7.5pt}.l6{font-size:6pt;font-style:italic}'+
    '.bar{padding:10px;font:14px Arial;background:#eee}.bar button{font:inherit;padding:8px 14px}'+
    '@media screen{body{background:#ddd}.tem{margin:10px auto;box-shadow:0 1px 4px #0004}}@media print{.bar{display:none}}'+
-   '</style></head><body><div class="bar"><button onclick="print()">In '+tems.length+' tem</button> Chọn khổ giấy 50 x 30 mm, lề 0 trong cửa sổ in.</div>'+body+
+   '
+/* KPI cards — responsive grid with equal card sizing across mobile/tablet/desktop. */
+#stats.stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-auto-rows:minmax(112px,auto);
+  align-items:stretch;
+  gap:12px;
+}
+#stats.stats>.stat{
+  box-sizing:border-box;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:flex-start;
+  width:100%;
+  min-width:0;
+  min-height:112px;
+  height:100%;
+  padding:14px 16px;
+  overflow:hidden;
+}
+#stats.stats>.stat>b{
+  max-width:100%;
+  font-size:clamp(24px,2.2vw,32px);
+  line-height:1.08;
+  overflow-wrap:anywhere;
+}
+#stats.stats>.stat>span{
+  max-width:100%;
+  margin-top:7px;
+  font-size:13px;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+#stats.stats>.stat.money{grid-column:span 2}
+#stats.stats>.stat.money>b{font-size:clamp(20px,2.15vw,30px);letter-spacing:-.025em}
+@media(max-width:1100px){
+  #stats.stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  #stats.stats>.stat.money{grid-column:span 3}
+}
+@media(max-width:700px){
+  #stats.stats{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(104px,auto);gap:9px}
+  #stats.stats>.stat{min-height:104px;padding:12px}
+  #stats.stats>.stat>b{font-size:26px}
+  #stats.stats>.stat.money{grid-column:1/-1}
+  #stats.stats>.stat.money>b{font-size:clamp(20px,5.5vw,27px)}
+}
+@media(max-width:360px){
+  #stats.stats{gap:7px}
+  #stats.stats>.stat{min-height:98px;padding:10px}
+  #stats.stats>.stat>span{font-size:12px}
+}
+
+</style></head><body><div class="bar"><button onclick="print()">In '+tems.length+' tem</button> Chọn khổ giấy 50 x 30 mm, lề 0 trong cửa sổ in.</div>'+body+
    '<script>document.querySelectorAll(".fit").forEach(function(e){var s=parseFloat(getComputedStyle(e).fontSize),n=0;while(e.scrollWidth>e.clientWidth+1&&s>4&&n<40){s-=.4;e.style.fontSize=s+"px";n++}})<\/script></body></html>';
 }
 
