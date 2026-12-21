@@ -25,7 +25,72 @@
 @keyframes orderImageLoading{to{transform:rotate(360deg)}}
 
 
-</style></head><body>
+</style><style id="heritage-luxury-preview">
+/* NEST-CHILL — Heritage Luxury redesign preview (functionality-preserving layer) */
+:root{
+ --canvas:#f5f0e6;--bg:#f5f0e6;--surface:#fffdf8;--surface2:#eee5d7;
+ --ink:#292321;--body:#51443e;--muted:#82736a;--placeholder:#97877c;
+ --line:#e6d8c6;--line-strong:#cdb99b;
+ --accent:#761b27;--accent-active:#56131d;--accent-ink:#fffaf2;--accent-soft:#f3e3df;
+ --brand:#761b27;--btn-outline:#8a6a4b;--gold:#c6a15b;--gold-dark:#9b763c;
+ --bronze:#a58978;--bronze-dark:#624536;--bronze-light:#d9c7aa;
+ --shadow:0 5px 20px rgba(65,38,27,.07);--shadow-pop:0 18px 48px rgba(50,25,20,.18);
+ --r-xs:6px;--r-sm:9px;--r-md:13px;--r-lg:18px;
+ --font:'Be Vietnam Pro',system-ui,sans-serif;--serif:'Fraunces',Georgia,serif;
+}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 82% 0%,rgba(198,161,91,.13),transparent 32%),var(--bg);color:var(--ink);letter-spacing:-.012em}
+.wrap{max-width:1440px}
+.top{padding-top:16px}
+.banner{border-radius:18px;box-shadow:0 8px 28px rgba(75,31,31,.10);border:1px solid rgba(198,161,91,.3)}
+.navdropdown{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,253,248,.9);box-shadow:0 4px 18px rgba(65,38,27,.05)}
+.navdropdown-panel{gap:7px}
+.navdropdown-panel button,.navdropdown-panel a{border-radius:10px;transition:background .2s ease,color .2s ease,transform .2s ease}
+.navdropdown-panel button:hover,.navdropdown-panel a:hover{transform:translateY(-1px)}
+.titlebar{padding-top:24px;padding-bottom:16px}
+.titlebar h1,.titlebar h2{font-family:var(--serif);font-weight:650;letter-spacing:-.035em;color:var(--accent);font-size:clamp(25px,3vw,36px)}
+.toolbar-caption{color:var(--muted)}
+.stats{gap:12px}
+.stat{border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,#fffdf9,#f8f0e5);box-shadow:var(--shadow);padding:16px 18px;transition:transform .2s ease,box-shadow .2s ease}
+.stat:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(65,38,27,.10)}
+.stat .money{font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.layout{gap:18px}
+.card,.form,.order,.print-history-card{border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+.form{padding:20px}
+.form h2,.section-title{font-family:var(--serif);color:var(--accent);font-size:21px;letter-spacing:-.025em}
+.order{padding:15px 17px;margin-bottom:10px;transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+.order:hover{border-color:#c6a15b;box-shadow:0 8px 24px rgba(65,38,27,.09);transform:translateY(-1px)}
+.order .code{font-weight:800;letter-spacing:.015em}
+.order .pr{font-weight:600;color:#292321;font-variant-numeric:tabular-nums}
+.order .foot-status,.order .stt{font-weight:650}
+.btn{border-radius:10px;transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fffaf2;box-shadow:0 3px 9px rgba(118,27,39,.16)}
+.btn.primary:hover{background:#5f1420;box-shadow:0 5px 14px rgba(118,27,39,.22)}
+.btn.ghost{background:#fffdf8;border-color:var(--line-strong);color:var(--body)}
+input,select,textarea,.seltrigger{border-radius:10px!important;border-color:var(--line-strong)!important;background:#fffdf9}
+input:focus,select:focus,textarea:focus,.seltrigger:focus{border-color:var(--gold)!important;box-shadow:0 0 0 3px rgba(198,161,91,.16)}
+.chip,.pill{border-radius:999px}
+.filter-advanced{border:1px solid var(--line);border-radius:14px;background:#fbf7ef}
+.audit-history-dialog,.dialog,.modal{border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow-pop)}
+/* dashboard, print centre and reports share the same surface, spacing and typography */
+#dashboard,#reports,#printCenter,.dashboard,.report-section{color:var(--ink)}
+#dashboard h2,#reports h2,#printCenter h2,.dashboard h2,.report-section h2{font-family:var(--serif);color:var(--accent)}
+@media(max-width:760px){
+ body{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+ .top{padding-top:10px}.banner{border-radius:12px;min-height:64px}
+ .navdropdown{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px;border-radius:0 0 12px 12px}
+ .titlebar{padding-top:18px}
+ .stat{padding:12px;border-radius:13px}
+ .order{padding:12px;border-radius:13px}
+ .form{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head><body>
 <a class="skip-link" href="#mainContent">Bỏ qua điều hướng, đến danh sách đơn hàng</a>
 <meta name="claude:search" content="Công cụ nhập đơn từ GrabFood, ShopeeFood, beFood, Xanh SM cho quán nước yến, cà phê, matcha, trà. Nhập món, chọn size, xem tem 50x30mm, tải file in tem, theo dõi trạng thái đơn và doanh thu trong ngày. Có bộ lọc trạng thái đơn và xuất báo cáo Excel theo ngày, tuần, tháng.">
 <meta name="claude:viewport-fit-sides" content="cover">
