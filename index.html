@@ -1020,6 +1020,23 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 @media(max-width:620px){.print-history-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.print-queue-tools{align-items:stretch}.print-queue-tools button{width:100%}}
 
 /* Order editor row polish — CSS only; không thay đổi DOM, event hay dữ liệu. */
+
+/* Fix tràn cột thao tác: hai nút 42px + khoảng cách cần tối thiểu 91px. */
+#orderEditorDialog .order-editor-row{
+  grid-template-columns:minmax(190px,1.4fr) 100px 78px 120px 120px minmax(150px,1fr) 98px;
+  column-gap:10px;
+}
+#orderEditorDialog .order-editor-row>.row-actions{
+  box-sizing:border-box;
+  min-width:98px;
+  gap:7px;
+}
+#orderEditorDialog .order-editor-row>.row-actions .btn{flex:0 0 42px}
+@media(max-width:850px){
+  #orderEditorDialog .order-editor-row{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #orderEditorDialog .order-editor-row>.row-actions{min-width:0}
+}
+
 #orderEditorDialog .order-editor-row{
   box-sizing:border-box;
   gap:10px;
