@@ -1210,6 +1210,39 @@ input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,input[type=
 }
 #orderEditorDialog .order-editor-row .seltrigger>svg{flex:none;width:16px;height:16px}
 
+/* ---------- Responsive fixes: chống tràn khi kéo dãn/thu nhỏ cửa sổ ---------- */
+/* Thẻ doanh thu: cỡ chữ co theo bề rộng thẻ (container query) để số tiền không bao giờ tràn.
+   Trình duyệt chưa hỗ trợ cqi sẽ bỏ qua dòng clamp và giữ cỡ chữ cũ. */
+.stats .stat.money{container-type:inline-size;overflow:hidden}
+.stats .stat.money b{white-space:nowrap;max-width:100%;font-size:32px;font-size:clamp(16px,calc((100cqi - 4px)/6.4),32px)}
+@media (max-width:1000px){.stats .stat.money{grid-column:span 2}}
+@media (max-width:700px){.stats .stat.money{grid-column:span 3}}
+/* Order editor: chuyển sang bố cục 6 cột theo bề rộng thực của danh sách món (không phụ thuộc bề rộng cửa sổ).
+   Bố cục 7 cột cần tối thiểu ~946px; hẹp hơn thì cột Ghi chú và nút thao tác bị đẩy ra ngoài khung. */
+.order-editor-list{container-type:inline-size;container-name:oe}
+@container oe (max-width:960px){
+  #orderEditorDialog .order-editor-row{grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(1){grid-column:span 2}
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(2),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(3),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(4),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(5){grid-column:span 1}
+  #orderEditorDialog .order-editor-row>.field-note{grid-column:span 4}
+  #orderEditorDialog .order-editor-row>.row-actions{grid-column:span 2;grid-row:auto;min-width:0}
+  #orderEditorDialog .order-editor-row>.field-options{grid-column:1/-1}
+}
+@container oe (max-width:480px){
+  #orderEditorDialog .order-editor-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(1),
+  #orderEditorDialog .order-editor-row>.field-note,
+  #orderEditorDialog .order-editor-row>.field-options,
+  #orderEditorDialog .order-editor-row>.row-actions{grid-column:1/-1}
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(2),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(3),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(4),
+  #orderEditorDialog .order-editor-row>.field:nth-of-type(5){grid-column:span 1}
+}
+
 
 </style>
 
