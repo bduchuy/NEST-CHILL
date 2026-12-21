@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-2560.webp" type="image/webp" media="(max-width:1699px) and (max-resolution:1.49dppx)"><link rel="preload" as="image" href="assets/nest-chill-bg.webp" type="image/webp" media="(min-width:1700px), (min-resolution:1.5dppx)"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+<!doctype html><html lang="vi"><head><meta charset=utf8><title>Nest Chill · Quản lý đơn Food Apps</title><meta name="theme-color" content="#f3eddf"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="icon" type="image/png" href="favicon.png"><link rel="preload" as="image" href="assets/nest-chill-bg-1672.webp" type="image/webp"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#f3eddf;color:#1c1c1b}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* Chỉ style trạng thái đọc ảnh; không thay đổi giao diện trang Đơn hàng. */
 /* Thanh tiến trình đọc ảnh: màu thương hiệu, phần trăm rõ ràng và tương phản cao. */
 #btnImportImage[aria-busy="true"]{opacity:.65;cursor:wait}
@@ -767,12 +767,13 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
 
 /* ==========================================================================
    Nest Chill — nền tranh thủy mặc + kính mờ (frosted glass)
-   - Ảnh nền là file thật trong /assets (WebP 2560px, nâng lên 3840px cho màn lớn/retina),
-     vẽ một lần ở lớp cố định phía sau, không bị phóng to từ ảnh nhỏ nên giữ độ nét.
+   - Ảnh nền là file thật trong /assets (WebP lossless 1672x941), vẽ một lần ở lớp cố định phía sau
+     và hiển thị đúng kích thước gốc nên giữ độ nét.
    - Thẻ, khung nhập liệu, thanh điều hướng, khu vực báo cáo: nền trắng bán trong suốt + blur nhẹ.
    ========================================================================== */
 :root{
-  --bg-img:url("assets/nest-chill-bg-2560.webp");
+  --bg-img:url("assets/nest-chill-bg-1672.webp");
+  --bg-w:1672px;--bg-h:941px;
   --glass-blur:10px;
   --glass-blur-strong:16px;
   --glass-edge:rgba(255,255,255,.72);
@@ -782,15 +783,20 @@ select{appearance:none;-webkit-appearance:none;padding-right:34px;background-ima
   --line:rgba(95,54,25,.18);
   --line-strong:rgba(95,54,25,.32);
 }
-@media (min-width:1700px),(min-resolution:1.5dppx){
-  :root{--bg-img:url("assets/nest-chill-bg.webp")}
-}
-html{background:#efe7d8}
+html{background:#fbf1de}
 body{background:transparent;position:relative;isolation:isolate}
+/* Ảnh nền hiển thị đúng kích thước gốc 1672x941 (1 pixel ảnh = 1 pixel CSS), không phóng to/thu nhỏ nên luôn sắc nét.
+   Ảnh căn giữa ngang, sát đáy cửa sổ; phần dư (màn hình lớn hơn ảnh) hòa vào màu giấy kem bằng dải mờ ở mép trái/phải/trên. */
 body::before{
-  content:"";position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:-1;pointer-events:none;
-  background:var(--bg-img) center center/cover no-repeat;
+  content:"";position:fixed;bottom:0;left:calc(50% - var(--bg-w)/2);width:var(--bg-w);height:var(--bg-h);z-index:-1;pointer-events:none;
+  background:var(--bg-img) 0 0/var(--bg-w) var(--bg-h) no-repeat;
+  --bg-fade-x:linear-gradient(#000,#000);--bg-fade-y:linear-gradient(#000,#000);
+  -webkit-mask-image:var(--bg-fade-x),var(--bg-fade-y);-webkit-mask-composite:source-in;
+  mask-image:var(--bg-fade-x),var(--bg-fade-y);mask-composite:intersect;
 }
+/* Chỉ làm mờ mép khi cửa sổ lớn hơn ảnh (có phần dư cần hòa vào nền kem). */
+@media (min-width:1673px){body::before{--bg-fade-x:linear-gradient(to right,transparent,#000 120px,#000 calc(100% - 120px),transparent)}}
+@media (min-height:942px){body::before{--bg-fade-y:linear-gradient(to bottom,transparent,#000 120px)}}
 
 /* Kính mờ: nền trắng bán trong suốt, blur nhẹ để vẫn thấy tranh phía sau nhưng chữ dễ đọc */
 .card,.stat,.order,.foot-summary,.temgrid,.confirm-dialog,.import-preview,
