@@ -1955,7 +1955,7 @@ function temsOf(g){
   var out=[];
   if(g.status==='Hủy')return out;
   g.lines.filter(function(l){return l.status!=='Hủy'}).forEach(function(l){
-    for(var i=1;i<=(l.qty||1);i++)out.push({app:g.app,code:g.code,date:g.date,time:g.time,stt:g.stt,item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,note:l.note,i:i,n:l.qty||1});
+    for(var i=1;i<=(l.qty||1);i++)out.push({app:g.app,code:g.code,date:g.date,time:g.time,stt:g.stt,item:l.item,size:l.size,ice:l.ice,sweet:l.sweet,note:l.note,options:oeOptionsText(l.options||{}),i:i,n:l.qty||1});
   });
   return out;
 }
@@ -2021,7 +2021,8 @@ function printFile(tems){
       '<div class="fit l3">'+esc(t.item)+' ('+esc(t.size)+')</div>'+
       (t.ice?'<div class="fit l4">+ Đá: '+esc(t.ice)+'</div>':'')+
       (t.sweet?'<div class="fit l5">+ Đường: '+esc(t.sweet)+'</div>':'')+
-      (t.note?'<div class="fit l6">Ghi chú: '+esc(t.note)+'</div>':'')+'</div></section>';
+      (t.note?'<div class="fit l6">Ghi chú: '+esc(t.note)+'</div>':'')+
+      (t.options?'<div class="fit l7">Tùy chọn: '+esc(t.options)+'</div>':'')+'</div></section>';
   }).join('');
   return '<!doctype html><html lang="vi"><head><meta charset="utf-8"><title>Tem '+tems.length+' ly</title><style>'+
    '@page{size:50mm 30mm;margin:0}*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#000}'+
@@ -2029,7 +2030,7 @@ function printFile(tems){
    '.tem:last-of-type{page-break-after:auto;break-after:auto}'+
    '.tem-logo{display:block;flex:none;height:6.5mm;width:auto;max-width:100%;margin:0 auto .5mm}.tem-body{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center}'+
    '.fit{display:block;width:100%;white-space:nowrap;overflow:hidden}'+
-   '.l1{font-size:6.5pt;font-weight:700}.l1 span{font-weight:400}.l2{font-size:6pt;color:#6b6b6b}.l3{font-size:10pt;font-weight:700;margin:.3mm 0}.l4,.l5{font-size:7.5pt}.l6{font-size:6pt;font-style:italic}'+
+   '.l1{font-size:6.5pt;font-weight:700}.l1 span{font-weight:400}.l2{font-size:6pt;color:#6b6b6b}.l3{font-size:10pt;font-weight:700;margin:.3mm 0}.l4,.l5{font-size:7.5pt}.l6{font-size:6pt;font-style:italic}.l7{font-size:5.5pt;line-height:1.15;white-space:normal;overflow-wrap:anywhere;max-height:2.3em;overflow:hidden}'+
    '.bar{padding:10px;font:14px Arial;background:#eee}.bar button{font:inherit;padding:8px 14px}'+
    '@media screen{body{background:#ddd}.tem{margin:10px auto;box-shadow:0 1px 4px #0004}}@media print{.bar{display:none}}'+
    '</style></head><body><div class="bar"><button onclick="print()">In '+tems.length+' tem</button> Chọn khổ giấy 50 x 30 mm, lề 0 trong cửa sổ in.</div>'+body+
@@ -2322,10 +2323,16 @@ function compressOrderImage(file,maxEdge,quality){
 /* ---------- Order Editor: bản nháp chỉnh sửa toàn bộ đơn ---------- */
 var orderEditorState=null;
 function oeMenu(name){return MENU.find(function(m){return m.n===name||m.label===name})||null}
-function oeOptionsText(options){return Object.keys(options||{}).filter(function(k){return options[k]!==''&&options[k]!=null}).map(function(k){return k+': '+options[k]}).join(', ')}
+function oeOptionsText(options){
+ var keys=Object.keys(options||{}).filter(function(k){return options[k]!==''&&options[k]!=null});
+ if(keys.length===1&&keys[0]==='Khác')return String(options.Khác||'');
+ return keys.map(function(k){return k+': '+options[k]}).join(', ');
+}
 function oeParseOptions(value){
- var out={};String(value||'').split(',').forEach(function(part){var i=part.indexOf(':');if(i>0){var k=part.slice(0,i).trim(),v=part.slice(i+1).trim();if(k&&v)out[k]=v}});
- return out;
+ var raw=String(value||'').trim(),out={};if(!raw)return out;
+ var parts=raw.split(/[,;\n]+/),parsed=parts.map(function(part){var i=part.indexOf(':');return i>0?{key:part.slice(0,i).trim(),value:part.slice(i+1).trim()}:null});
+ if(parsed.some(function(part){return !part||!part.key||!part.value})){out.Khác=raw;return out}
+ parsed.forEach(function(part){out[part.key]=part.value});return out;
 }
 function oeMoney(n){return money(n||0)}
 function oeRowDefaults(line){
